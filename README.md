@@ -21,9 +21,11 @@ Digital stimuli and trial scoring for running VB-MAPP milestone assessments on a
 | LRFFC | Function, feature, class and community-helper questions with clean distractors |
 | Scenes | Six picture scenes for tacting, searching and free description |
 | Reading, writing & math | Letters, sight words, word–picture match, numbers, counting, give-me-N, more/fewer, number–quantity match, tracing pad |
-| Session data | Summary by domain, full log, Share CSV file / Copy CSV / Copy summary |
+| Session data | Results by milestone and by task, tagging for untagged trials, full log, Share CSV file / Copy CSV / Copy summary |
 
 ## Using it in a session
+
+- **Pick a milestone tag** (top left of every task, e.g. Tact 5 or Listener 8) before scoring. Every trial is tagged with it, and Session data groups results by milestone in the same codes the BCBA scores in the VB-MAPP app. Trials logged without a tag can be tagged afterward from Session data.
 
 - **Present** hides the menus for the learner-facing view. Exit by pressing and holding the button for about a second, so a quick tap from the learner doesn't leave the view.
 - Score with the bar at the bottom: Correct, Prompted, Incorrect, No response. In arrays, the learner's tap scores itself.
