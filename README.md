@@ -65,3 +65,7 @@ Each task suggests the areas that usually fit it, and every area of the instrume
 - This kit supplies stimuli and trial records. Item wording, criteria and scoring come from each instrument's published protocol; the kit stores only area names and codes. It is not affiliated with or endorsed by the publishers of VB-MAPP, ABLLS-R, AFLS or PEAK.
 - Built-in pictures are emoji artwork (Apple's set on iPads, Noto Color Emoji elsewhere). Coins, bills, signs and clocks are simplified generic drawings; practice with the real thing too.
 - Files: `index.html` (the app), `sw.js` (offline cache), `manifest.webmanifest` and icons (home-screen install).
+
+## Tests
+
+Browser tests (Playwright) cover every page in every skin, tagging, the photo library, iPad sizes and offline use. Run them from the repo root with `bash tests/run_all.sh`.
