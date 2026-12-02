@@ -4,13 +4,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="VB-MAPP Kit">
+<meta name="apple-mobile-web-app-title" content="Stimulus Kit">
 <meta name="theme-color" content="#16181d">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>VB-MAPP Stimulus Kit</title>
+<title>Digital Stimulus Kit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <script>/* Apple devices use their built-in emoji (offline, crisp); everyone else gets Noto for a consistent look */
@@ -36,6 +36,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:max(10px,env(safe-area-inset-top)) max(2vw,12px,env(safe-area-inset-right)) 10px max(2vw,12px,env(safe-area-inset-left));background:var(--rail);color:var(--railInk)}
 header h1{font-size:18px;margin:0;letter-spacing:.01em;white-space:nowrap}
 header h1 small{font-weight:400;opacity:.65;margin-left:6px}
+.skin{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.95}.skin span{opacity:.7}.skin select{background:#262a32;color:#fff;border:1px solid #3a3f49;border-radius:8px;min-height:40px;padding:0 10px;font-size:16px;font-weight:700}
+.tools .msl.tn select,.tools .msl.tn input{width:84px}
 .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
 .meta input{background:#262a32;border:1px solid #3a3f49;color:#fff;border-radius:8px;padding:8px 10px;width:150px;font-size:16px}
 .pill{background:#262a32;border-radius:99px;padding:6px 12px;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
@@ -82,7 +84,7 @@ main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;height
 /* arrays */
 .trial{width:100%;max-width:1100px;display:grid;gap:16px;justify-items:center}
 .prompt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:clamp(20px,3.2cqw,30px);font-weight:700;text-align:center}
-.sample{background:var(--card);border-radius:18px;padding:10px;box-shadow:0 10px 24px -14px rgba(0,0,0,.35);width:min(220px,38cqw);aspect-ratio:1;display:grid;place-items:center;container-type:inline-size;color:var(--cink)}
+.sample{background:var(--card);border-radius:18px;padding:10px;box-shadow:0 10px 24px -14px rgba(0,0,0,.35);width:min(220px,38cqw,24vh);aspect-ratio:1;display:grid;place-items:center;container-type:inline-size;color:var(--cink)}
 .sample.wide{width:min(760px,94cqw);aspect-ratio:auto;padding:14px 18px}
 .sample .emo{font-size:62cqw}.sample .svg{width:80cqw}.sample .svg svg{width:100%;height:auto;display:block}.sample .t{font-size:46cqw;font-weight:700}.sample .t.w{font-size:20cqw}
 .arr{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:clamp(8px,1.6cqw,18px);width:100%;max-width:min(calc(var(--c)*230px),calc((100dvh - 330px)*var(--c)/var(--r,1)))}
@@ -166,6 +168,37 @@ canvas.trace{background:#fff;border-radius:18px;width:min(900px,94cqw);height:mi
 .exdel{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;border-radius:12px;border:0;background:#333;color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0 6px}.exdel.sure{background:var(--no)}
 .exadd{width:60px;height:60px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font-size:28px;color:var(--mut);cursor:pointer}
 .chk.sm{display:flex;gap:6px;align-items:center;font-size:14px}.chk.sm input{width:20px;height:20px}
+
+.mi.pk{outline:4px solid var(--acc);outline-offset:-4px}
+.emo.sm{font-size:28px;vertical-align:middle}.ph.sm{width:32px;height:32px;object-fit:cover;border-radius:6px;vertical-align:middle}
+.ta{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+.ta li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.ta li::before{content:counter(s);font-weight:700;color:var(--mut);min-width:1.4em;text-align:right}
+.ta .emo{font-size:30px}.ta .seg button{min-width:40px;padding:0 8px}
+@media(max-width:640px){.ta li{grid-template-columns:auto auto minmax(0,1fr)}.ta .seg{grid-column:1/-1}}
+.card.vs{border:0;cursor:pointer;display:grid;place-items:center;align-content:center;gap:3cqw;padding:5cqw}.card.vs .emo{font-size:46cqw}.card.vs .vt{font-size:6.4cqw;font-weight:700;text-align:center}.card.vs.ok{box-shadow:0 0 0 6px var(--ok)}
+.seqg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%}
+.seqc{position:relative;background:var(--card);color:var(--cink);border:3px solid transparent;border-radius:16px;padding:14px 10px;display:grid;gap:8px;justify-items:center;cursor:pointer;box-shadow:0 8px 18px -12px rgba(0,0,0,.35)}
+.seqc .emo{font-size:56px}.seqc .vt{font-size:15px;font-weight:700;text-align:center}.seqc.got{border-color:var(--ok);opacity:.7}.seqc .num{position:absolute;top:6px;left:8px;background:var(--ok);color:#fff;border-radius:99px;min-width:28px;line-height:28px;font-size:16px}
+.wal{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:10px}
+.wal .coin svg,.mk .coin svg{width:64px;height:64px}.wal .bill svg,.mk .bill svg{width:140px;height:66px}
+.wal button,.mk button{background:none;border:0;padding:0;cursor:pointer}
+.mk{min-height:110px;width:100%;border:2px dashed var(--line);border-radius:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px;background:var(--panel)}
+.tray{border-top:1px solid var(--line)}
+.card .wal{padding:6cqw;gap:3cqw}.card .wal .coin svg{width:18cqw;height:18cqw}.card .wal .bill svg{width:38cqw;height:18cqw}
+.sample.wide .wal .coin svg{width:56px;height:56px}
+.setc{width:min(320px,70cqw)}.setc svg{width:100%;height:auto}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:min(640px,96cqw);background:var(--card);color:var(--cink);padding:12px;border-radius:16px}
+.calg .cm{grid-column:1/-1;text-align:center;font-size:20px}.calg i{font-style:normal;text-align:center;font-size:13px;color:#666}
+.calg button{aspect-ratio:1;border:1px solid #ddd;border-radius:8px;background:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;color:#1d1d1f}.calg button.good{background:#d3f5df;border-color:var(--ok)}.calg button.bad{background:#fde2e2;border-color:var(--no)}
+.slots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.slot{width:52px;height:60px;border-bottom:4px solid var(--ink);display:grid;place-items:center;font-size:36px;font-weight:700}
+.slots.good .slot{border-color:var(--ok);color:var(--ok)}.slots.bad .slot{border-color:var(--no);color:var(--no)}
+.tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:640px}.tile{width:56px;height:56px;border-radius:12px;border:0;background:var(--card);color:var(--cink);font-size:30px;font-weight:700;box-shadow:0 6px 14px -10px rgba(0,0,0,.5);cursor:pointer}.tile:disabled{opacity:.25}
+.pair{display:flex;gap:10cqw;justify-content:center;align-items:center;padding:4cqw}.pair .emo{font-size:20cqw}.pair .ph{width:26cqw;height:26cqw;object-fit:contain}
+.stmt{font-size:clamp(20px,4cqw,30px);font-weight:700;text-align:center;line-height:2}.ig{display:inline-block;width:2.3em;height:2.3em;vertical-align:middle;background:#fff;border:2px solid #ddd;border-radius:8px;margin:0 .15em}.ig svg{width:100%;height:100%}
+.eql{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px}.eql span{display:flex;align-items:center;gap:6px}.eql i{display:inline-grid;width:34px;height:34px;background:#fff;border-radius:6px;place-items:center;overflow:hidden}.eql i .emo{font-size:26px}.eql i .svg,.eql i svg{width:30px;height:30px}.eql i .ph{width:34px;height:34px;object-fit:cover}
+.tools .msl input{min-height:42px;border:2px solid var(--acc);border-radius:9px;background:var(--panel);padding:0 10px;font-size:16px;font-weight:700;color:var(--ink);width:96px}
+.tools .tb{align-self:end}
 /* data */
 .data{width:100%;max-width:1100px;display:grid;gap:18px;align-self:start}
 .data h2{margin:0;font-size:22px}
@@ -197,7 +230,8 @@ body.present #present{position:relative;overflow:hidden}body.present #present::a
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
 <header>
- <h1>VB-MAPP Stimulus Kit <small>digital stimuli &amp; scoring</small></h1>
+ <h1>Digital Stimulus Kit</h1>
+ <label class="skin opt-h"><span>Skin</span><select id="skin" aria-label="Assessment skin"></select></label>
  <div class="meta">
   <input id="learner" class="opt-h" placeholder="Learner initials" aria-label="Learner initials" autocomplete="off" autocapitalize="characters">
   <input id="assessor" class="opt-h" placeholder="Assessor" aria-label="Assessor name" autocomplete="off">
@@ -377,15 +411,46 @@ if(!store.get('start',null))store.set('start',S.start);
 /* ---------- VB-MAPP milestone codes (domain + number only; criteria live in the published Protocol) ---------- */
 const MSD=[['Mand',1,15],['Tact',1,15],['Listener',1,15],['VP-MTS',1,15],['Play',1,15],['Social',1,15],['Imitation',1,10],['Echoic',1,10],['Vocal',1,5],['LRFFC',6,15],['Intraverbal',6,15],['Group',6,15],['Linguistic',6,15],['Reading',11,15],['Writing',11,15],['Math',11,15]];
 const MSNAME={Group:'Classroom routines & group',Linguistic:'Linguistic structure',Vocal:'Spontaneous vocal behavior','VP-MTS':'VP-MTS'};
-const PAGE_MS={mand:['Mand'],tact:['Tact','Linguistic'],listener:['Listener'],vpmts:['VP-MTS'],play:['Play','Social','Group'],imitation:['Imitation'],echoic:['Echoic','Vocal'],lrffc:['LRFFC'],intraverbal:['Intraverbal','Linguistic'],scenes:['Tact','Listener','Linguistic'],academic:['Reading','Writing','Math']};
+const PAGE_MS={mand:['Mand'],tact:['Tact','Linguistic'],listener:['Listener'],vpmts:['VP-MTS'],play:['Play','Social','Group'],imitation:['Imitation'],echoic:['Echoic','Vocal'],lrffc:['LRFFC'],intraverbal:['Intraverbal','Linguistic'],scenes:['Tact','Listener','Linguistic'],academic:['Reading','Writing','Math'],money:['Math'],time:['Math'],spelling:['Writing','Reading'],signs:['Reading','Listener'],sequence:['VP-MTS'],pref:['Mand'],equiv:['VP-MTS','Listener'],frames:['Intraverbal','Listener','LRFFC'],routines:['Imitation','Listener','Group']};
 const lvl=n=>n<=5?1:n<=10?2:3;
 const msOpts=doms=>doms.map(dn=>{const r=MSD.find(x=>x[0]===dn);let o='';for(let n=r[1];n<=r[2];n++)o+=`<option value="${dn} ${n}">${dn} ${n} · L${lvl(n)}</option>`;return `<optgroup label="${esc(MSNAME[dn]||dn)}">${o}</optgroup>`}).join('');
 const ALL_MS=MSD.flatMap(([dn,a,b])=>Array.from({length:b-a+1},(_,i)=>dn+' '+(a+i)));
 const msKey=c=>{if(!c)return 1e6;const i=c.lastIndexOf(' ');const dn=c.slice(0,i),n=+c.slice(i+1);return MSD.findIndex(x=>x[0]===dn)*100+n};
 let CUR='tact';
-const curMs=()=>CUR==='data'?'':cfg(CUR,'ms','');
-function msPill(){const m=curMs();return `<span class="mspill${m?'':' none'}" id="mspill" title="Milestone these trials are tagged to">${m?esc(m):'No milestone tag'}</span>`}
-function rec(domain,task,target,resp,extra=''){const ms=curMs();S.log.push({t:Date.now(),domain,task,target:String(target),resp,extra,ms});store.set('log',S.log);updCount();const l=$('#last');if(l)l.textContent=`Logged ${resp} · ${target}${ms?' · '+ms:''}`}
+/* ---------- skins: one kit, many instruments (names used descriptively; codes only, no protocol text) ---------- */
+const SKINS={
+ vbmapp:{name:'VB-MAPP',acc:'#2a5bd7',tag:'Milestone',group:'milestone'},
+ ablls:{name:'ABLLS-R',acc:'#6741d9',tag:'Skill',group:'skill'},
+ afls:{name:'AFLS',acc:'#c2410c',tag:'Skill area',group:'skill area'},
+ peak:{name:'PEAK',acc:'#0b7285',tag:'Program',group:'program'}};
+let SKIN=store.get('skin','vbmapp');if(!SKINS[SKIN])SKIN='vbmapp';
+const SK=()=>SKINS[SKIN];
+const ABL=[['A','Cooperation & reinforcer effectiveness'],['B','Visual performance'],['C','Receptive language'],['D','Imitation'],['E','Vocal imitation'],['F','Requests'],['G','Labeling'],['H','Intraverbals'],['I','Spontaneous vocalizations'],['J','Syntax & grammar'],['K','Play & leisure'],['L','Social interaction'],['M','Group instruction'],['N','Classroom routines'],['P','Generalized responding'],['Q','Reading'],['R','Math'],['S','Writing'],['T','Spelling'],['U','Dressing'],['V','Eating'],['W','Grooming'],['X','Toileting'],['Y','Gross motor'],['Z','Fine motor']];
+const AFL=[['Basic living',['Self-management','Basic communication','Dressing','Toileting','Grooming','Bathing','Health, safety & first aid','Nighttime routines']],['Home',['Meals at home','Dishes','Clothing & laundry','Housekeeping & chores','Household mechanics','Leisure','Kitchen','Cooking']],['Community',['Basic mobility','Community knowledge','Shopping','Meals in public','Money','Phone','Time','Social awareness & manners']],['School',['Classroom mechanics & routines','Meals at school','Social skills','Technology','Common knowledge','Core academics','Applied academics']],['Vocational',['Vocational (any area)']],['Independent living',['Problem solving','Social interactions','Living with others','Interpersonal relationships','Other area']]];
+const PEAKM=[['DT','Direct training'],['G','Generalization'],['E','Equivalence'],['T','Transformation']];
+const SUG={
+ ablls:{mand:'FA',tact:'GJ',listener:'C',vpmts:'B',play:'KLMN',imitation:'DYZ',echoic:'EI',lrffc:'CH',intraverbal:'HJ',scenes:'GJC',academic:'QRS',spelling:'TS',money:'R',time:'R',signs:'QC',routines:'UVWX',sequence:'BN',pref:'A',equiv:'BP',frames:'CH'},
+ afls:{mand:['Basic living: Basic communication'],tact:['Basic living: Basic communication'],listener:['Basic living: Basic communication'],routines:['Basic living: Dressing','Basic living: Toileting','Basic living: Grooming','Basic living: Bathing','Home: Dishes','Home: Clothing & laundry','Home: Housekeeping & chores','Home: Cooking'],sequence:['Home: Cooking','Home: Housekeeping & chores','Basic living: Self-management'],money:['Community: Money','Community: Shopping'],time:['Community: Time','School: Applied academics'],signs:['Community: Community knowledge','Community: Basic mobility','Basic living: Health, safety & first aid'],pref:['Home: Leisure','Basic living: Self-management'],play:['Community: Social awareness & manners','School: Social skills','Home: Leisure'],vpmts:['Vocational: Vocational (any area)'],academic:['School: Core academics','School: Applied academics'],spelling:['School: Core academics']},
+ peak:{equiv:['E'],frames:['T'],library:['G']}};
+const tagKey=()=>SKIN==='vbmapp'?'ms':'tag:'+SKIN;
+const curMs=()=>(CUR==='data'||CUR==='library')?'':cfg(CUR,tagKey(),'');
+const numOpts=(sel,max=60)=>`<option value="">#</option>`+Array.from({length:max},(_,i)=>`<option value="${i+1}"${String(sel)===String(i+1)?' selected':''}>${i+1}</option>`).join('');
+const aflOpt=(v,sel)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(v.split(': ')[1])}</option>`;
+function tagCtl(d){
+ if(d==='data'||d==='library')return '';
+ if(SKIN==='vbmapp'){const doms=PAGE_MS[d]||MSD.map(x=>x[0]);return `<label class="msl">Milestone tag<select data-tg="ms" aria-label="Milestone tag"><option value="">None</option>${msOpts(doms)}</select></label>`}
+ const A=cfg(d,'tA:'+SKIN,''),N=cfg(d,'tN:'+SKIN,'');
+ if(SKIN==='ablls'){const sug=(SUG.ablls[d]||'').split('').filter(Boolean);const o=l=>{const r=ABL.find(x=>x[0]===l);return `<option value="${l}"${l===A?' selected':''}>${l} · ${esc(r[1])}</option>`};
+  return `<label class="msl">ABLLS-R skill<select data-tg="A" aria-label="ABLLS-R skill area"><option value="">None</option>${sug.length?`<optgroup label="Suggested">${sug.map(o).join('')}</optgroup>`:''}<optgroup label="All areas">${ABL.map(x=>o(x[0])).join('')}</optgroup></select></label><label class="msl tn">Item<select data-tg="N" aria-label="Item number">${numOpts(N)}</select></label>`}
+ if(SKIN==='afls'){const sug=SUG.afls[d]||[];return `<label class="msl">AFLS skill area<select data-tg="A" aria-label="AFLS skill area"><option value="">None</option>${sug.length?`<optgroup label="Suggested">${sug.map(v=>`<option value="${esc(v)}"${v===A?' selected':''}>${esc(v)}</option>`).join('')}</optgroup>`:''}${AFL.map(([m,as])=>`<optgroup label="${esc(m)}">${as.map(a=>aflOpt(m+': '+a,A)).join('')}</optgroup>`).join('')}</select></label><label class="msl tn">Item<select data-tg="N" aria-label="Item number">${numOpts(N)}</select></label>`}
+ if(SKIN==='peak'){const def=(SUG.peak[d]||['DT'])[0];const a=A||'';return `<label class="msl">PEAK module<select data-tg="A" aria-label="PEAK module"><option value="">None</option>${PEAKM.map(([k,l])=>`<option value="${k}"${k===a?' selected':''}>PEAK-${k} · ${l}</option>`).join('')}</select></label><label class="msl tn">Program<input data-tg="N" value="${esc(N)}" maxlength="6" placeholder="e.g. 4K" aria-label="Program code" autocapitalize="characters" autocomplete="off"></label>`}
+ return '';
+}
+function composeTag(d){const A=cfg(d,'tA:'+SKIN,''),N=String(cfg(d,'tN:'+SKIN,'')).trim().toUpperCase();if(!A)return '';
+ if(SKIN==='ablls')return A+(N||'');if(SKIN==='afls')return A+(N?' '+N:'');if(SKIN==='peak')return 'PEAK-'+A+(N?' '+N:'');return ''}
+function retagOpts(d){if(SKIN==='vbmapp')return msOpts(PAGE_MS[d]||MSD.map(x=>x[0]));if(SKIN==='ablls')return ABL.map(([l,n])=>`<option value="${l}">${l} · ${esc(n)}</option>`).join('');if(SKIN==='afls')return AFL.map(([m,as])=>`<optgroup label="${esc(m)}">${as.map(a=>`<option value="${esc(m+': '+a)}">${esc(a)}</option>`).join('')}</optgroup>`).join('');return PEAKM.map(([k,l])=>`<option value="PEAK-${k}">PEAK-${k} · ${l}</option>`).join('')}
+function msPill(){const m=curMs();return `<span class="mspill${m?'':' none'}" id="mspill" title="${esc(SK().tag)} these trials are tagged to">${m?esc(m):'No '+esc(SK().tag.toLowerCase())+' tag'}</span>`}
+function rec(domain,task,target,resp,extra=''){const ms=curMs();S.log.push({t:Date.now(),domain,task,target:String(target),resp,extra,ms,inst:SKIN});store.set('log',S.log);updCount();const l=$('#last');if(l)l.textContent=`Logged ${resp} · ${target}${ms?' · '+ms:''}`}
 function updCount(){$('#count').textContent=S.log.length+(S.log.length===1?' trial':' trials')}
 $('#learner').value=store.get('learner','');$('#assessor').value=store.get('assessor','');
 $('#learner').oninput=e=>store.set('learner',e.target.value);$('#assessor').oninput=e=>store.set('assessor',e.target.value);
@@ -411,16 +476,21 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 const CFG=store.get('cfg',{});
 const cfg=(d,k,def)=>(CFG[d]&&CFG[d][k]!==undefined)?CFG[d][k]:def;
 const setCfg=(d,k,v)=>{CFG[d]=CFG[d]||{};CFG[d][k]=v;store.set('cfg',CFG)};
-let KEYS={};let cleanup=[];
+let KEYS={};let cleanup=[];let NAVT=0;
+const later=(fn,ms)=>{const tok=NAVT;return setTimeout(()=>{if(tok===NAVT)fn()},ms)};
+const TBTN={};
 function tools(d,ctrls,note=''){
- const msSel=PAGE_MS[d]?`<label class="msl">Milestone tag<select data-k="ms" aria-label="Milestone tag"><option value="">None</option>${msOpts(PAGE_MS[d])}</select></label>`:'';
- $('#tools').innerHTML=msSel+ctrls.map(c=>{
+ $('#tools').innerHTML=tagCtl(d)+ctrls.map(c=>{
+  if(c.type==='btn'){TBTN[c.k]=c.fn;return `<button class="b sm tb" data-btn="${c.k}">${esc(c.label)}</button>`}
   if(c.type==='sel')return `<label>${esc(c.label)}<select data-k="${c.k}">${c.opts.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(cfg(d,c.k,c.def))?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
   if(c.type==='chk')return `<label class="chk"><input type="checkbox" data-k="${c.k}"${cfg(d,c.k,c.def)?' checked':''}>${esc(c.label)}</label>`;
   return '';
  }).join('')+(note?`<p>${note}</p>`:'');
- $('#tools').onchange=e=>{const k=e.target.dataset.k;if(!k)return;setCfg(d,k,e.target.type==='checkbox'?e.target.checked:e.target.value);if(k==='ms'){const p=$('#mspill');if(p)p.outerHTML=msPill();return}go()};
- const ms=$('#tools select[data-k=ms]');if(ms)ms.value=cfg(d,'ms','');
+ const tg=e=>{const t=e.target,g=t.dataset.tg;if(!g)return false;if(g==='ms')setCfg(d,'ms',t.value);else{setCfg(d,(g==='A'?'tA:':'tN:')+SKIN,t.value);setCfg(d,'tag:'+SKIN,composeTag(d))}const p=$('#mspill');if(p)p.outerHTML=msPill();return true};
+ $('#tools').onchange=e=>{if(tg(e))return;const k=e.target.dataset.k;if(!k)return;setCfg(d,k,e.target.type==='checkbox'?e.target.checked:e.target.value);go()};
+ $('#tools').oninput=e=>{if(e.target.dataset.tg==='N'&&e.target.tagName==='INPUT')tg(e)};
+ $('#tools').onclick=e=>{const b=e.target.closest('[data-btn]');if(b&&TBTN[b.dataset.btn])TBTN[b.dataset.btn]()};
+ const ms=$('#tools select[data-tg=ms]');if(ms)ms.value=cfg(d,'ms','');
 }
 const C=(d,k,def)=>cfg(d,k,def);
 
@@ -469,13 +539,13 @@ function scoreBar(fn,extra='',onx){
 
 /* ---------- generic array trial ---------- */
 function arrTask(o){
- let t,done=false,timer;const st=$('#stage');const fb=()=>C(o.domain,'fb',false);
+ let t,done=false,timer;const st=$('#stage');const fb=()=>o.fb!==undefined?o.fb:C(o.domain,'fb',false);
  const newT=()=>{clearTimeout(timer);t=o.gen();done=false;draw();say(t.say||t.prompt)};
- const draw=()=>{const n=t.opts.length;st.innerHTML=`<div class="trial"><div class="prompt"><span>${esc(t.prompt)}</span><button class="b sm" data-a="say">Repeat</button></div>${t.sample?`<div class="sample${t.wide?' wide':''}">${t.sample}</div>`:''}<div class="arr" style="--c:${cols(n)};--r:${Math.ceil(n/cols(n))+(t.sample?1:0)}">${t.opts.map((h,k)=>`<button class="opt" data-k="${k}" aria-label="Option ${k+1}">${h}</button>`).join('')}</div></div>`};
+ const draw=()=>{const n=t.opts.length;st.innerHTML=`<div class="trial"><div class="prompt"><span>${esc(t.prompt)}</span><button class="b sm" data-a="say">Repeat</button></div>${t.sample?`<div class="sample${t.wide?' wide':''}">${t.sample}</div>`:''}${t.foot?`<p class="note">${t.foot}</p>`:''}<div class="arr" style="--c:${cols(n)};--r:${Math.ceil(n/cols(n))+(t.sample?1:0)}">${t.opts.map((h,k)=>`<button class="opt" data-k="${k}" aria-label="Option ${k+1}">${h}</button>`).join('')}</div></div>`};
  st.onclick=e=>{if(e.target.closest('[data-a=say]')){say(t.say||t.prompt);return}const b=e.target.closest('.opt');if(!b||done)return;done=true;const k=+b.dataset.k,ok=k===t.ci;
   rec(o.domain,o.task,t.target,ok?'+':'-',[ok?'':'chose '+(t.names?t.names[k]:'#'+(k+1)),t.note||''].filter(Boolean).join('; '));
   if(fb()){b.classList.add(ok?'good':'bad');if(!ok)st.querySelectorAll('.opt')[t.ci].classList.add('good')}else b.classList.add('key');
-  timer=setTimeout(newT,fb()?900:450)};
+  timer=later(newT,fb()?900:450)};
  scoreBar(r=>{rec(o.domain,o.task,t.target,r,'scored by assessor');newT()},'<button class="b" data-x="skip">Skip</button><button class="b" data-x="key">Show key</button>',x=>{if(x==='skip')newT();if(x==='key')st.querySelectorAll('.opt')[t.ci]?.classList.toggle('good')});
  KEYS.right=newT;KEYS.space=()=>say(t.say||t.prompt);
  newT();
@@ -583,7 +653,7 @@ function sortTask(d){
  const POOL=setPool('objects','all');const cats=take(['animal','food','clothing','toy','vehicle','body','school','drink','household'].filter(c=>POOL.filter(o=>o.cls===c).length>=per),nb);
  let items=shuf(cats.flatMap(c=>take(POOL.filter(o=>o.cls===c),per))),sel=null,err=0,placed=0;const t0=Date.now();const placedIn={};cats.forEach(c=>placedIn[c]=[]);
  const draw=()=>{st.innerHTML=`<div class="board"><div class="prompt">Put them where they go</div><div class="bins" style="--c:${Math.min(nb,cols(nb))}">${cats.map(c=>`<div class="bin" data-c="${c}"><h3>${esc(CLS[c])}</h3>${placedIn[c].map(o=>stim(o)).join('')}</div>`).join('')}</div><div class="tray">${items.map((o,k)=>`<button class="chip${sel===k?' sel':''}" data-k="${k}">${stim(o)}</button>`).join('')}</div>${!items.length?`<p class="ans">Done · ${err} error${err===1?'':'s'} · ${fmt(Date.now()-t0)}</p><button class="b acc" data-a="again">New set</button>`:''}</div>`};
- st.onclick=e=>{if(e.target.closest('[data-a=again]')){sortTask(d);return}const ch=e.target.closest('.chip');if(ch){sel=+ch.dataset.k;draw();return}const b=e.target.closest('.bin');if(b&&sel!=null){const o=items[sel];if(o.cls===b.dataset.c){placedIn[o.cls].push(o);items.splice(sel,1);sel=null;placed++;draw();if(!items.length)rec(d,'Sort '+nb+' categories',cats.map(c=>CLS[c]).join(' / '),err?'-':'+',`${err} errors, ${fmt(Date.now()-t0)}`)}else{err++;const el=st.querySelector(`.chip[data-k="${sel}"]`);el&&el.classList.add('shake');setTimeout(()=>{sel=null;draw()},360)}}};
+ st.onclick=e=>{if(e.target.closest('[data-a=again]')){sortTask(d);return}const ch=e.target.closest('.chip');if(ch){sel=+ch.dataset.k;draw();return}const b=e.target.closest('.bin');if(b&&sel!=null){const o=items[sel];if(o.cls===b.dataset.c){placedIn[o.cls].push(o);items.splice(sel,1);sel=null;placed++;draw();if(!items.length)rec(d,'Sort '+nb+' categories',cats.map(c=>CLS[c]).join(' / '),err?'-':'+',`${err} errors, ${fmt(Date.now()-t0)}`)}else{err++;const el=st.querySelector(`.chip[data-k="${sel}"]`);el&&el.classList.add('shake');later(()=>{sel=null;draw()},360)}}};
  scoreBar(r=>{rec(d,'Sort (assessor)',cats.map(c=>CLS[c]).join(' / '),r);sortTask(d)},'<button class="b" data-x="new">New set</button>',x=>sortTask(d));
  draw();
 }
@@ -688,7 +758,7 @@ R.scenes=()=>{
   scoreBar(r=>{rec(d,'Scene tact · '+S2.name,items[q[i]].label,r);i=(i+1)%q.length;draw()});KEYS.right=()=>{i=(i+1)%q.length;draw()};draw();
  }else if(mode==='find'){let tg,done=false;
   const nt=()=>{tg=pick(items.filter((x,k,a)=>a.findIndex(y=>y.label===x.label)===k));done=false;st.innerHTML=`<div class="trial"><div class="prompt"><span>Find the ${esc(tg.label)}</span><button class="b sm" data-a="say">Repeat</button></div>${html()}</div>`;say('Find the '+tg.label)};
-  st.onclick=e=>{if(e.target.closest('[data-a=say]')){say('Find the '+tg.label);return}const b=e.target.closest('.it');if(!b||done)return;done=true;const it=items[+b.dataset.k],ok=it.label===tg.label;b.classList.add(ok?'good':'bad');rec(d,'Scene find · '+S2.name,tg.label,ok?'+':'-',ok?'':'chose '+it.label);setTimeout(nt,800)};
+  st.onclick=e=>{if(e.target.closest('[data-a=say]')){say('Find the '+tg.label);return}const b=e.target.closest('.it');if(!b||done)return;done=true;const it=items[+b.dataset.k],ok=it.label===tg.label;b.classList.add(ok?'good':'bad');rec(d,'Scene find · '+S2.name,tg.label,ok?'+':'-',ok?'':'chose '+it.label);later(nt,800)};
   scoreBar(r=>{rec(d,'Scene find · '+S2.name,tg.label,r);nt()},'<button class="b" data-x="skip">Skip</button>',nt);KEYS.right=nt;nt();
  }else{const named=new Set();
   const draw=()=>{st.innerHTML=`<div class="deck">${html((it,k)=>named.has(k)?'done':'')}<p class="ans">${named.size} item${named.size===1?'':'s'} named</p><div class="nav"><button class="b acc" data-a="save">Save</button><button class="b" data-a="clr">Clear</button></div></div>`};
@@ -745,6 +815,255 @@ function traceTask(d,tc){
 }
 
 
+/* =================== shared new-page helpers =================== */
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function glyph(seed){const r=mulberry(seed*9973+7);const P=()=>[12+r()*76|0,12+r()*76|0];let d='';const n=2+(r()*2|0);for(let i=0;i<n;i++){const k=r();if(k<.4){const [a,b]=P(),[c,e]=P();d+=`M${a} ${b}L${c} ${e}`}else if(k<.75){const [a,b]=P(),[c,e]=P(),[f,g]=P();d+=`M${a} ${b}Q${c} ${e} ${f} ${g}`}else{const [a,b]=P();const rr=8+r()*14|0;d+=`M${a-rr} ${b}a${rr} ${rr} 0 1 0 ${rr*2} 0a${rr} ${rr} 0 1 0 ${-rr*2} 0`}}const [dx,dy]=P();return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" fill="none" stroke="#1d1d1f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${dx}" cy="${dy}" r="5" fill="#1d1d1f"/></svg>`}
+const NONSENSE=['ZOL','VEK','MIB','TUF','DAX','KEP','LUM','RIV','SOG','BEF','FEP','TOV','YAD','JOM','KAZ','MOF'];
+const txtStim=t=>stim({txt:t});
+const segBtns=(name,opts,val)=>`<span class="seg" role="group" aria-label="${esc(name)}">${opts.map(([k,l])=>`<button data-sv="${esc(k)}" aria-pressed="${k===val}">${esc(l)}</button>`).join('')}</span>`;
+
+/* =================== preference assessment =================== */
+R.pref=()=>{
+ const d='pref',mode=C(d,'mode','paired'),rounds=+C(d,'rounds',3);
+ tools(d,[{type:'sel',k:'mode',label:'Method',opts:[['paired','Paired choice'],['mswo','Multiple stimulus without replacement (MSWO)']],def:'paired'},{type:'sel',k:'rounds',label:'MSWO rounds',opts:[[1,'1'],[2,'2'],[3,'3'],[5,'5']],def:3}],'Pick 4–8 items and start. Offer the real items (or let the learner touch the pictures) and tap what they choose. The ranking builds as you go. Add your own reinforcer photos in Stimulus library → Reinforcers.');
+ const all=[...libPool('reinforcers'),...libPool('objects',o=>['toy','food','music','drink'].includes(o.cls))].filter((x,i,a)=>a.findIndex(y=>y.label===x.label)===i);
+ const item=l=>all.find(u=>u.label===l)||{label:l};
+ let sel=store.get('prefSel',[]).filter(l=>all.some(u=>u.label===l));
+ const st=$('#stage');let R0=null;
+ const setup=()=>{R0=null;st.innerHTML=`<div class="lib"><div class="prompt">Pick 4–8 items to compare</div><p class="note">${sel.length} selected.</p><div class="mb">${all.map(it=>`<button class="mi${sel.includes(it.label)?' pk':''}" data-p="${esc(it.label)}" aria-pressed="${sel.includes(it.label)}">${stim(it)}<b>${esc(it.label)}</b></button>`).join('')}</div><div class="nav"><button class="b acc" data-a="start"${sel.length<2?' disabled':''}>Start ${mode==='paired'?'paired choice':'MSWO'}</button><button class="b" data-a="clear">Clear selection</button></div></div>`};
+ const start=()=>{const items=sel.slice(0,8);const tally=Object.fromEntries(items.map(l=>[l,{c:0,o:0,ranks:[]}]));
+  if(mode==='paired'){const pairs=[];for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)pairs.push(Math.random()<.5?[items[i],items[j]]:[items[j],items[i]]);R0={mode,items,tally,pairs:shuf(pairs),k:0}}
+  else R0={mode,items,tally,round:1,left:shuf(items),order:[]};trial()};
+ const results=()=>{const T=R0.tally;const rows=R0.items.map(l=>{const t=T[l];const pct=t.o?Math.round(t.c/t.o*100):0;const ar=t.ranks.length?t.ranks.reduce((a,b)=>a+b,0)/t.ranks.length:null;return{l,pct,c:t.c,o:t.o,ar}}).sort((a,b)=>R0.mode==='paired'?b.pct-a.pct:(a.ar??99)-(b.ar??99));rows.forEach((r,i)=>r.rank=i+1);return rows};
+ const showResults=()=>{const rows=results();st.innerHTML=`<div class="data"><h2>${R0.mode==='paired'?'Paired choice':'MSWO'} results</h2><div class="scroll"><table class="stack"><thead><tr><th class="n">Rank</th><th>Item</th><th class="n">Chosen</th><th class="n">% chosen</th>${R0.mode==='mswo'?'<th class="n">Avg position</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td class="n">${r.rank}</td><td>${stim(item(r.l)).replace('class="emo"','class="emo sm"').replace('class="ph"','class="ph sm"')} ${esc(r.l)}</td><td class="n">${r.c}/${r.o}</td><td class="n">${r.pct}%</td>${R0.mode==='mswo'?`<td class="n">${r.ar==null?'—':r.ar.toFixed(1)}</td>`:''}</tr>`).join('')}</tbody></table></div><p class="note">Higher selection percentages${R0.mode==='mswo'?' and earlier average positions':''} suggest stronger preferences. Re-run preference assessments regularly; preferences shift.</p><div class="nav" style="justify-content:flex-start"><button class="b acc" data-a="save">Save to session</button><button class="b" data-a="again">Run again</button><button class="b" data-a="setup">Change items</button></div></div>`};
+ const trial=()=>{
+  if(R0.mode==='paired'){if(R0.k>=R0.pairs.length){showResults();return}const [a,b]=R0.pairs[R0.k];st.innerHTML=`<div class="trial"><div class="prompt">Which one? <span class="note">Pair ${R0.k+1} of ${R0.pairs.length}</span></div><div class="arr" style="--c:2;max-width:640px">${[a,b].map(l=>`<button class="opt" data-ch="${esc(l)}">${stim(item(l))}</button>`).join('')}</div><div class="nav"><button class="b" data-a="none">No choice</button><button class="b" data-a="stop">Stop and show results</button></div></div>`;say('Pick one')}
+  else{if(R0.left.length<=1||R0.order.length&&R0.done){finishRound();return}st.innerHTML=`<div class="trial"><div class="prompt">Pick one <span class="note">Round ${R0.round} of ${rounds}</span></div><div class="arr" style="--c:${cols(R0.left.length)}">${R0.left.map(l=>`<button class="opt" data-ch="${esc(l)}">${stim(item(l))}</button>`).join('')}</div><div class="nav"><button class="b" data-a="none">No choice (end round)</button><button class="b" data-a="stop">Stop and show results</button></div></div>`;say('Pick one')}};
+ const finishRound=()=>{const T=R0.tally;R0.left.forEach(l=>{T[l].o++;T[l].ranks.push(R0.items.length)});R0.order.forEach((l,i)=>T[l].ranks.push(i+1));if(R0.round>=rounds){showResults();return}R0.round++;R0.left=shuf(R0.items);R0.order=[];R0.done=false;trial()};
+ st.onclick=e=>{const p=e.target.closest('[data-p]');if(p&&!R0){const l=p.dataset.p;sel=sel.includes(l)?sel.filter(x=>x!==l):sel.length<8?[...sel,l]:sel;store.set('prefSel',sel);setup();return}
+  const a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='start'){start();return}if(a==='clear'){sel=[];store.set('prefSel',sel);setup();return}if(a==='setup'){setup();return}if(a==='again'){start();return}
+  if(a==='stop'){showResults();return}
+  if(a==='save'){results().forEach(r=>rec(d,(R0.mode==='paired'?'Paired choice':'MSWO')+' preference',r.l,'pct',`rank ${r.rank}; chosen ${r.c}/${r.o} (${r.pct}%)`));const l=$('#last');if(l)l.textContent='Saved preference results';return}
+  if(a==='none'){if(R0.mode==='paired'){R0.pairs[R0.k].forEach(l=>R0.tally[l].o++);R0.k++;trial()}else{finishRound()}return}
+  const ch=e.target.closest('[data-ch]');if(ch&&R0){const l=ch.dataset.ch;if(R0.mode==='paired'){R0.pairs[R0.k].forEach(x=>R0.tally[x].o++);R0.tally[l].c++;R0.k++;trial()}else{R0.left.forEach(x=>R0.tally[x].o++);R0.tally[l].c++;R0.order.push(l);R0.left=R0.left.filter(x=>x!==l);if(R0.left.length===1){R0.order.push(R0.left[0]);R0.tally[R0.left[0]].o++;R0.left=[];finishRound()}else trial()}}};
+ $('#score').innerHTML=msPill()+'<span class="last" id="last"></span>';
+ setup();
+};
+
+/* =================== routines: task analyses + visual schedules =================== */
+const ROUT=[
+ ['Wash hands','Basic living',[['🚰','Turn on the water'],['💧','Wet your hands'],['🧼','Put soap on your hands'],['👐','Scrub hands, fronts and backs, for 20 seconds'],['🚿','Rinse off the soap'],['🚰','Turn off the water'],['🧻','Dry your hands'],['🗑️','Throw the paper towel away']]],
+ ['Brush teeth','Basic living',[['🪥','Get your toothbrush'],['🧴','Put a small dot of toothpaste on the brush'],['😁','Brush the top teeth'],['😬','Brush the bottom teeth'],['👅','Brush your tongue'],['💦','Spit in the sink'],['🥤','Rinse your mouth'],['🚰','Rinse the toothbrush'],['📥','Put the toothbrush away']]],
+ ['Put on a shirt','Basic living',[['👕','Lay the shirt down, tag at the back'],['🙆','Put your head through the neck hole'],['💪','Push one arm through a sleeve'],['💪','Push the other arm through a sleeve'],['⬇️','Pull the shirt down']]],
+ ['Put on pants','Basic living',[['👖','Hold the pants with the front facing away'],['🦵','Put one leg in'],['🦵','Put the other leg in'],['⬆️','Pull the pants up to your waist'],['🔘','Close the button, snap or zipper']]],
+ ['Put on socks and shoes','Basic living',[['🧦','Scrunch up a sock'],['🦶','Pull the sock over your toes and heel'],['🧦','Do the other sock'],['👟','Loosen the shoe and open it'],['🦶','Push your foot into the shoe'],['🎀','Fasten the strap or tie the laces'],['👟','Do the other shoe']]],
+ ['Use the toilet','Basic living',[['🚽','Go to the toilet'],['⬇️','Pull pants down'],['🪑','Sit on the toilet'],['🧻','Wipe with toilet paper'],['⬆️','Pull pants up'],['🚽','Flush'],['🧼','Wash your hands']]],
+ ['Wash face','Basic living',[['🚰','Turn on warm water'],['💧','Splash water on your face'],['🧼','Rub a little soap on your face'],['💦','Rinse the soap off'],['🚰','Turn off the water'],['🧺','Pat your face dry with a towel']]],
+ ['Brush hair','Basic living',[['🪞','Stand at the mirror'],['🪮','Pick up the brush or comb'],['⬇️','Brush the front from top to bottom'],['↔️','Brush both sides'],['🔙','Brush the back'],['📥','Put the brush away']]],
+ ['Eat with a spoon','Basic living',[['🥄','Hold the spoon by the handle'],['🥣','Scoop some food'],['😮','Bring the spoon to your mouth'],['😋','Eat the food off the spoon'],['🍽️','Put the spoon back in the bowl']]],
+ ['Get ready for bed','Basic living',[['🛁','Take a bath or shower'],['🩳','Put on pajamas'],['🪥','Brush your teeth'],['🚽','Use the toilet'],['📖','Read a book'],['💡','Turn off the light'],['🛏️','Get into bed']]],
+ ['Set the table','Home',[['🍽️','Put a plate at each seat'],['🍴','Put the fork on the left of the plate'],['🔪','Put the knife on the right of the plate'],['🥄','Put the spoon next to the knife'],['🥤','Put a cup above the knife'],['🧻','Put a napkin under the fork']]],
+ ['Make a sandwich','Home',[['🧼','Wash your hands'],['🍞','Get two slices of bread'],['🧈','Spread the filling on one slice'],['🧀','Add cheese or meat'],['🥪','Put the other slice on top'],['🍽️','Put the sandwich on a plate'],['🧽','Put food away and wipe the counter']]],
+ ['Pour a drink','Home',[['🥤','Put a cup on the table'],['🥛','Get the milk or juice'],['🫗','Open the lid'],['⬇️','Pour slowly until the cup is almost full'],['🔒','Close the lid'],['📥','Put the container away']]],
+ ['Wash dishes','Home',[['🚰','Fill the sink with warm soapy water'],['🍽️','Put the dishes in the water'],['🧽','Scrub each dish with a sponge'],['💦','Rinse each dish'],['🗄️','Put each dish in the drying rack'],['🚰','Drain the sink']]],
+ ['Start a load of laundry','Home',[['🧺','Bring the dirty clothes to the washer'],['👕','Put the clothes in the washer'],['🧴','Add one cap of detergent'],['🚪','Close the lid or door'],['🔘','Choose the setting'],['▶️','Press start']]],
+ ['Fold a towel','Home',[['🧺','Lay the towel flat'],['↔️','Fold it in half the long way'],['↕️','Fold it in half again'],['↕️','Fold it one more time'],['📥','Put it on the shelf']]],
+ ['Make the bed','Home',[['🛏️','Pull the sheet up to the top'],['🛌','Pull the blanket up'],['🫳','Smooth out the wrinkles'],['🛏️','Put the pillow at the top'],['🧸','Put stuffed animals on the bed']]],
+ ['Wipe the table','Home',[['🗑️','Clear trash and dishes off the table'],['🧽','Get a wet cloth or wipe'],['🔄','Wipe the whole table in circles'],['🗑️','Wipe crumbs into your hand and throw them away'],['🧺','Put the cloth in the laundry or trash']]],
+ ['Cross the street','Community',[['🛑','Stop at the curb'],['🚦','Wait for the walk signal'],['👀','Look left'],['👀','Look right'],['👀','Look left again'],['🚶','Walk straight across'],['🏁','Step up onto the far sidewalk']]],
+ ['Pay at a store','Community',[['🛒','Put items on the counter'],['👂','Listen for the total'],['💵','Hand over money or tap the card'],['🧾','Wait for the change and receipt'],['🛍️','Take your bag'],['🙂','Say thank you']]],
+ ['Order at a restaurant','Community',[['📋','Look at the menu'],['🤔','Choose what you want'],['🙋','Wait for your turn'],['🗣️','Say your order'],['💵','Pay'],['🙂','Say thank you'],['🍔','Wait for your food']]],
+ ['Call for help','Community',[['📱','Unlock the phone'],['☎️','Open the phone app'],['🔢','Dial the number'],['🗣️','Say your name'],['📍','Say where you are'],['❓','Say what you need']]],
+ ['Arrive at school','School',[['🚪','Walk into the classroom'],['👋','Say hi to your teacher'],['🎒','Hang up your backpack'],['📁','Put your folder in the bin'],['🪑','Go to your seat'],['✏️','Start the morning work']]],
+ ['Assemble a packet','Vocational',[['📄','Take one sheet from each pile'],['🔢','Put them in order'],['📎','Line up the edges'],['🖇️','Staple the corner'],['📥','Put the packet in the finished box']]]
+];
+const routAll=()=>[...ROUT,...store.get('routCustom',[])];
+const PL=[['I','Independent'],['V','Verbal'],['G','Gestural'],['M','Model'],['P','Physical'],['X','Not done']];
+R.routines=()=>{
+ const d='routines',all=routAll(),mode=C(d,'mode','score');let name=C(d,'r',all[0][0]);let r=all.find(x=>x[0]===name);if(!r){r=all[0];name=r[0]}
+ tools(d,[{type:'sel',k:'r',label:'Routine',opts:all.map(x=>[x[0],x[0]+' · '+x[1]]),def:all[0][0]},{type:'sel',k:'mode',label:'View',opts:[['score','Score each step (task analysis)'],['visual','Visual schedule for the learner'],['edit','Make your own routine']],def:'score'}],
+  {score:'Score each step with the least help the learner needed. % independent is the share of steps done with no prompt.',visual:'Learner-facing: one big step at a time. Tap the picture to hear the step; tap Done to check it off.',edit:'Write one step per line. Start a line with an emoji to give that step a picture. Your routines are saved on this device.'}[mode]);
+ const st=$('#stage'),steps=r[2];
+ if(mode==='score'){let sc=Array(steps.length).fill(null);
+  const draw=()=>{const done=sc.filter(Boolean).length,ind=sc.filter(x=>x==='I').length;st.innerHTML=`<div class="data"><h2>${esc(r[0])}</h2><p class="note">${r[1]} · ${steps.length} steps · scored ${done} · ${done?Math.round(ind/steps.length*100):0}% independent</p><ol class="ta">${steps.map((s,i)=>`<li><span class="emo">${s[0]}</span><span class="tx">${esc(s[1])}</span>${segBtns('Prompt level for step '+(i+1),PL.map(([k,l])=>[i+':'+k,k]),sc[i]?i+':'+sc[i]:'')}</li>`).join('')}</ol><p class="note">I independent · V verbal · G gestural · M model · P physical · X not done</p><div class="nav" style="justify-content:flex-start"><button class="b acc" data-a="save"${done?'':' disabled'}>Save to session</button><button class="b" data-a="reset">Clear</button></div></div>`};
+  st.onclick=e=>{const b=e.target.closest('[data-sv]');if(b){const [i,k]=b.dataset.sv.split(':');sc[+i]=sc[+i]===k?null:k;draw();return}const a=e.target.closest('[data-a]')?.dataset.a;if(a==='reset'){sc=Array(steps.length).fill(null);draw()}if(a==='save'){sc.forEach((k,i)=>{if(!k)return;rec(d,'Task analysis · '+r[0],`${i+1}. ${steps[i][1]}`,k==='I'?'+':k==='X'?'-':'P',PL.find(x=>x[0]===k)[1])});const ind=sc.filter(x=>x==='I').length;rec(d,'Task analysis · '+r[0],'Whole routine','pct',`${Math.round(ind/steps.length*100)}% of ${steps.length} steps independent`);sc=Array(steps.length).fill(null);draw()}};
+  $('#score').innerHTML=msPill()+'<span class="last" id="last"></span>';draw();return}
+ if(mode==='visual'){let i=0,chk=new Set();
+  const draw=()=>{const s=steps[i];st.innerHTML=`<div class="deck"><p class="note">${esc(r[0])} · step ${i+1} of ${steps.length}</p><button class="card vs${chk.has(i)?' ok':''}" data-a="say" aria-label="${esc(s[1])}"><span class="emo">${s[0]}</span><span class="vt">${esc(s[1])}</span></button><div class="dots">${steps.map((_,k)=>`<i class="${chk.has(k)?'y':''}"></i>`).join('')}</div><div class="nav"><button class="b" data-a="prev">‹ Back</button><button class="b ok" data-a="done">${chk.has(i)?'Done ✓':'Done'}</button><button class="b" data-a="next">Next ›</button><button class="b" data-a="restart">Start over</button></div></div>`;say(s[1])};
+  st.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='say')say(steps[i][1]);if(a==='prev'&&i>0){i--;draw()}if(a==='next'&&i<steps.length-1){i++;draw()}if(a==='done'){chk.add(i);if(i<steps.length-1)i++;draw();if(chk.size===steps.length){say('All done!');rec(d,'Visual schedule · '+r[0],'Whole routine','count',`${steps.length} steps checked off`)}}if(a==='restart'){i=0;chk=new Set();draw()}};
+  KEYS.right=()=>{if(i<steps.length-1){i++;draw()}};KEYS.left=()=>{if(i>0){i--;draw()}};
+  $('#score').innerHTML='';draw();return}
+ const cust=store.get('routCustom',[]);
+ st.innerHTML=`<div class="lib"><form class="pend" id="rf"><b>New routine</b><input id="rn" placeholder="Routine name, e.g. Feed the dog" required style="min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--panel);color:var(--ink)"><select id="rc" style="min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--panel);color:var(--ink)">${['Basic living','Home','Community','School','Vocational'].map(x=>`<option>${x}</option>`).join('')}</select><textarea id="rs" rows="8" placeholder="🥣 Get the dog bowl&#10;🐶 Scoop one cup of food&#10;💧 Fill the water bowl" style="border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;background:var(--panel);color:var(--ink)"></textarea><div class="nav" style="justify-content:flex-start"><button class="b acc">Save routine</button><span id="rmsg" class="note"></span></div></form>${cust.length?`<div class="dlg"><b>Your routines</b>${cust.map(c=>`<span class="pill" style="background:var(--panel);border:1px solid var(--line)">${esc(c[0])} <button class="b sm" data-del="${esc(c[0])}">Delete</button></span>`).join('')}</div>`:''}</div>`;
+ st.onsubmit=e=>{e.preventDefault();const n=$('#rn').value.trim(),lines=$('#rs').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!n||lines.length<2){$('#rmsg').textContent='Give it a name and at least two steps.';return}const stp=lines.map(l=>{const m=l.match(/^(\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}]*)\s*(.*)$/u);return m?[m[1],m[2]||m[1]]:['▫️',l]});const c=store.get('routCustom',[]).filter(x=>x[0]!==n);c.push([n,$('#rc').value,stp]);store.set('routCustom',c);setCfg(d,'r',n);setCfg(d,'mode','score');go()};
+ st.onclick=e=>{const b=e.target.closest('[data-del]');if(b){store.set('routCustom',store.get('routCustom',[]).filter(x=>x[0]!==b.dataset.del));go()}};
+ $('#score').innerHTML='';
+};
+R.sequence=()=>{
+ const d='sequence',all=routAll().filter(x=>x[2].length>=3);const n=C(d,'n','4');let name=C(d,'r','any');
+ tools(d,[{type:'sel',k:'r',label:'Routine',opts:[['any','Any routine (random)'],...all.map(x=>[x[0],x[0]])],def:'any'},{type:'sel',k:'n',label:'Steps',opts:[['3','3'],['4','4'],['5','5'],['6','6'],['all','Whole routine']],def:'4'},{type:'chk',k:'words',label:'Show words on the cards',def:true}],'Tap the pictures in the order they happen. Correct taps are numbered; out-of-order taps are counted as errors.');
+ const st=$('#stage');
+ const nt=()=>{const r=name==='any'?pick(all):(all.find(x=>x[0]===name)||all[0]);const k=n==='all'?r[2].length:Math.min(+n,r[2].length);const s0=ri(0,r[2].length-k);const steps=r[2].slice(s0,s0+k).map((s,i)=>({s,i}));const order=shuf(steps);let next=0,err=0;const words=C(d,'words',true);
+  const draw=()=>{st.innerHTML=`<div class="board"><div class="prompt">${esc(r[0])}: what comes first?</div><div class="seqg">${order.map(o=>`<button class="seqc${o.i<next?' got':''}" data-i="${o.i}"><span class="emo">${o.s[0]}</span>${words?`<span class="vt">${esc(o.s[1])}</span>`:''}${o.i<next?`<b class="num">${o.i+1}</b>`:''}</button>`).join('')}</div>${next===k?`<p class="ans">Done · ${err} error${err===1?'':'s'}</p><button class="b acc" data-a="new">Next sequence</button>`:''}</div>`};
+  st.onclick=e=>{if(e.target.closest('[data-a=new]')){nt();return}const b=e.target.closest('[data-i]');if(!b||next===k)return;const i=+b.dataset.i;if(i<next)return;if(i===next){next++;draw();if(next===k)rec(d,'Sequencing '+k+' steps',r[0],err?'-':'+',err?err+' errors':'')}else{err++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),360)}};
+  scoreBar(x=>{rec(d,'Sequencing '+k+' steps (assessor)',r[0],x);nt()},'<button class="b" data-x="new">New sequence</button>',nt);draw()};
+ nt();
+};
+
+/* =================== money =================== */
+const COINS=[{k:'penny',v:1,r:19,f:'#c07a45'},{k:'nickel',v:5,r:21.5,f:'#c9cdd2'},{k:'dime',v:10,r:17.5,f:'#d7dade'},{k:'quarter',v:25,r:24.5,f:'#cfd3d8'}];
+const BILLS=[{k:'one-dollar bill',v:100,t:'$1'},{k:'five-dollar bill',v:500,t:'$5'},{k:'ten-dollar bill',v:1000,t:'$10'},{k:'twenty-dollar bill',v:2000,t:'$20'}];
+const MONEY=[...COINS,...BILLS];
+const fmtM=c=>c>=100?'$'+(c/100).toFixed(2):c+'¢';
+function moneySVG(m){if(m.t)return `<svg viewBox="0 0 120 56" aria-hidden="true"><rect x="2" y="2" width="116" height="52" rx="4" fill="#d6e6cc" stroke="#3d6b35" stroke-width="2.5"/><rect x="8" y="8" width="104" height="40" rx="3" fill="none" stroke="#3d6b35" stroke-width="1"/><ellipse cx="60" cy="28" rx="15" ry="16" fill="#bcd6ae" stroke="#3d6b35"/><text x="14" y="22" font-size="12" font-weight="700" fill="#1f3d1a" font-family="Atkinson Hyperlegible,sans-serif">${m.t}</text><text x="106" y="44" font-size="12" font-weight="700" fill="#1f3d1a" text-anchor="end" font-family="Atkinson Hyperlegible,sans-serif">${m.t}</text><text x="60" y="34" font-size="16" font-weight="700" fill="#1f3d1a" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif">${m.t}</text></svg>`;
+ return `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${m.r}" fill="${m.f}" stroke="#555" stroke-width="2"/><circle cx="30" cy="30" r="${m.r-3.5}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.2" stroke-dasharray="2 2"/><text x="30" y="34.5" font-size="${m.r>20?12:10}" font-weight="700" fill="#222" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif">${m.v}¢</text></svg>`}
+const moneyItem=m=>({label:m.k,svg:moneySVG(m)});
+const wallet=list=>`<div class="wal">${list.map(m=>`<span class="${m.t?'bill':'coin'}">${moneySVG(m)}</span>`).join('')}</div>`;
+function moneySet(level){const pool=level==='pennies'?[COINS[0]]:level==='coins'?COINS:[...BILLS.slice(0,2),...COINS];let list=[],tot=0;const max=level==='pennies'?ri(1,10):level==='coins'?ri(2,7):ri(2,6);for(let i=0;i<max;i++){const m=pick(pool);list.push(m);tot+=m.v}list.sort((a,b)=>b.v-a.v);return{list,tot}}
+R.money=()=>{
+ const d='money',t=C(d,'task','id-tact'),lv=C(d,'lvl','coins');
+ tools(d,[{type:'sel',k:'task',label:'Task',opts:[['id-tact','Name coins and bills'],['id-lr','Touch the coin or bill'],['value','How much is it worth?'],['count','Count the money'],['make','Make an amount'],['enough','Do you have enough?'],['next','Next-dollar (how many dollars to hand over)']],def:'id-tact'},{type:'sel',k:'lvl',label:'Level',opts:[['pennies','Pennies'],['coins','Coins'],['bills','Bills and coins']],def:'coins'},fieldCtl(4),fbCtl],'Pictures are simplified generic coins and bills drawn to scale with each other; use real money too, for generalization.');
+ const st=$('#stage');
+ if(t==='id-tact')return deck({domain:d,task:'Money names',items:MONEY.map(moneyItem),face:stim,ans:x=>x.label,speak:x=>x.label});
+ if(t==='value')return deck({domain:d,task:'Money values',items:MONEY.map(m=>({...moneyItem(m),v:m.v})),face:stim,ans:x=>fmtM(x.v),speak:()=>'How much is it worth?'});
+ if(t==='id-lr')return arrTask({domain:d,task:'Touch the coin or bill',gen:()=>{const o=take(MONEY,Math.min(+C(d,'n',4),MONEY.length)),tg=o[0],s=shuf(o);return{prompt:'Touch the '+tg.k,target:tg.k,opts:s.map(m=>stim(moneyItem(m))),names:s.map(m=>m.k),ci:s.indexOf(tg)}}});
+ if(t==='count')return deck({domain:d,task:'Count money · '+lv,items:Array.from({length:30},()=>moneySet(lv)),face:x=>wallet(x.list),ans:x=>fmtM(x.tot),speak:()=>'How much money is this?'});
+ if(t==='next')return deck({domain:d,task:'Next-dollar',items:Array.from({length:30},()=>{const c=ri(1,19)*100+ri(1,99);return{c}}),face:x=>`<div class="q">It costs ${fmtM(x.c)}.<small>How many dollar bills do you hand over?</small></div>`,ans:x=>`${Math.ceil(x.c/100)} dollars`,speak:x=>`It costs ${fmtM(x.c)}. How many dollars do you give?`,textual:1});
+ if(t==='enough')return arrTask({domain:d,task:'Enough money?',gen:()=>{const w=moneySet(lv==='pennies'?'coins':lv);const price=Math.max(1,w.tot+(Math.random()<.5?-ri(1,Math.max(1,w.tot>>1)):ri(1,Math.max(5,w.tot>>1))));const yes=w.tot>=price;return{prompt:`It costs ${fmtM(price)}. Do you have enough?`,wide:1,sample:wallet(w.list),target:`${fmtM(w.tot)} vs ${fmtM(price)}`,opts:['Yes','No'].map(txtStim),names:['Yes','No'],ci:yes?0:1}}});
+ // make an amount
+ let tg,pickd;const tray=lv==='pennies'?[COINS[0]]:lv==='coins'?COINS:MONEY;
+ const nt=()=>{tg=lv==='pennies'?ri(1,10):lv==='coins'?ri(2,19)*5:ri(2,40)*25;pickd=[];draw();say('Show me '+fmtM(tg))};
+ const sum=()=>pickd.reduce((a,m)=>a+m.v,0);
+ const draw=()=>{st.innerHTML=`<div class="board"><div class="prompt"><span>Make ${fmtM(tg)}</span><button class="b sm" data-a="say">Repeat</button></div><div class="mk">${pickd.length?pickd.map((m,i)=>`<button class="${m.t?'bill':'coin'}" data-rm="${i}" aria-label="Remove ${m.k}">${moneySVG(m)}</button>`).join(''):'<span class="note">Tap money below to add it here. Tap it here to take it back.</span>'}</div>${C(d,'fb',false)?`<p class="note">Total so far: ${fmtM(sum())}</p>`:''}<div class="wal tray">${tray.map((m,i)=>`<button class="${m.t?'bill':'coin'}" data-add="${i}" aria-label="Add ${m.k}">${moneySVG(m)}</button>`).join('')}</div><div class="nav"><button class="b acc" data-a="done">Done</button><button class="b" data-a="clear">Clear</button></div></div>`};
+ st.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='say'){say('Show me '+fmtM(tg));return}if(a==='clear'){pickd=[];draw();return}if(a==='done'){const s=sum();rec(d,'Make an amount · '+lv,fmtM(tg),s===tg?'+':'-',s===tg?pickd.length+' pieces':'made '+fmtM(s));nt();return}const ad=e.target.closest('[data-add]');if(ad){pickd.push(tray[+ad.dataset.add]);draw();return}const rm=e.target.closest('[data-rm]');if(rm){pickd.splice(+rm.dataset.rm,1);draw()}};
+ scoreBar(x=>{rec(d,'Make an amount (assessor)',fmtM(tg),x);nt()},'<button class="b" data-x="new">New amount</button>',nt);nt();
+};
+
+/* =================== time & calendar =================== */
+function clockSVG(h,m){let t='';for(let i=1;i<=12;i++){const a=(i*30-90)*Math.PI/180;t+=`<text x="${(50+36*Math.cos(a)).toFixed(1)}" y="${(50+36*Math.sin(a)+4.5).toFixed(1)}" font-size="11" font-weight="700" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" fill="#1d1d1f">${i}</text>`}let tk='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?44:42;tk+=`<line x1="${(50+r1*Math.cos(a)).toFixed(1)}" y1="${(50+r1*Math.sin(a)).toFixed(1)}" x2="${(50+46*Math.cos(a)).toFixed(1)}" y2="${(50+46*Math.sin(a)).toFixed(1)}" stroke="#444" stroke-width="${i%5?.6:1.4}"/>`}
+ const ha=((h%12)+m/60)*30,ma=m*6;return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#1d1d1f" stroke-width="3"/>${tk}${t}<line x1="50" y1="50" x2="50" y2="27" stroke="#1d1d1f" stroke-width="4.5" stroke-linecap="round" transform="rotate(${ha} 50 50)"/><line x1="50" y1="50" x2="50" y2="13" stroke="#2a5bd7" stroke-width="3" stroke-linecap="round" transform="rotate(${ma} 50 50)"/><circle cx="50" cy="50" r="3" fill="#1d1d1f"/></svg>`}
+const tStr=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
+const tRand=lv=>{const h=ri(1,12);const m=lv==='hour'?0:lv==='half'?pick([0,30]):lv==='quarter'?pick([0,15,30,45]):lv==='five'?ri(0,11)*5:ri(0,59);return{h,m}};
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+R.time=()=>{
+ const d='time',t=C(d,'task','read'),lv=C(d,'lvl','half');
+ tools(d,[{type:'sel',k:'task',label:'Task',opts:[['read','Read the clock'],['match','Match digital to clock'],['set','Set the clock'],['days','Days and months questions'],['cal','Find it on the calendar']],def:'read'},{type:'sel',k:'lvl',label:'Clock level',opts:[['hour','On the hour'],['half','Hour and half hour'],['quarter','Quarter hours'],['five','Five minutes'],['minute','Any minute']],def:'half'},fieldCtl(3),fbCtl]);
+ const st=$('#stage');
+ if(t==='read')return deck({domain:d,task:'Read the clock · '+lv,items:Array.from({length:30},()=>tRand(lv)),face:x=>`<span class="svg">${clockSVG(x.h,x.m)}</span>`,ans:x=>tStr(x.h,x.m),speak:()=>'What time is it?'});
+ if(t==='match')return arrTask({domain:d,task:'Match digital to clock · '+lv,gen:()=>{const n=+C(d,'n',3);const o=[];while(o.length<n){const x=tRand(lv);if(!o.some(y=>y.h===x.h&&y.m===x.m))o.push(x)}const tg=o[0],s=shuf(o);return{prompt:'Find '+tStr(tg.h,tg.m),sample:stim({txt:tStr(tg.h,tg.m)}),target:tStr(tg.h,tg.m),opts:s.map(x=>`<span class="svg">${clockSVG(x.h,x.m)}</span>`),names:s.map(x=>tStr(x.h,x.m)),ci:s.indexOf(tg)}}});
+ if(t==='days'){const qs=[];DAYS.forEach((x,i)=>{qs.push([`What day comes after ${x}?`,DAYS[(i+1)%7]],[`What day comes before ${x}?`,DAYS[(i+6)%7]],[`If today is ${x}, what day was yesterday?`,DAYS[(i+6)%7]],[`If today is ${x}, what day is tomorrow?`,DAYS[(i+1)%7]])});MONTHS.forEach((x,i)=>qs.push([`What month comes after ${x}?`,MONTHS[(i+1)%12]],[`What month comes before ${x}?`,MONTHS[(i+11)%12]]));qs.push(['How many days are in a week?','7'],['How many months are in a year?','12'],['What are the weekend days?','Saturday and Sunday'],['What day is it today?',DAYS[new Date().getDay()]],['What month is it?',MONTHS[new Date().getMonth()]]);
+  return deck({domain:d,task:'Days and months',items:qs,face:x=>`<div class="q">${esc(x[0])}</div>`,ans:x=>x[1],speak:x=>x[0],textual:1,autoSay:false})}
+ if(t==='cal'){const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate();let tg,q,done;
+  const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
+  const nt=()=>{done=false;const k=Math.random();if(k<.5){tg=ri(1,dim);q=`Touch the ${ord(tg)}`}else{const wd=ri(0,6),nth=ri(1,3);const firstOf=1+((wd-first+7)%7);tg=firstOf+(nth-1)*7;q=`Touch the ${['first','second','third'][nth-1]} ${DAYS[wd]}`}draw();say(q)};
+  const draw=()=>{let cells='';for(let i=0;i<first;i++)cells+='<span></span>';for(let n=1;n<=dim;n++)cells+=`<button data-n="${n}">${n}</button>`;st.innerHTML=`<div class="trial"><div class="prompt"><span>${esc(q)}</span><button class="b sm" data-a="say">Repeat</button></div><div class="calg"><b class="cm">${MONTHS[mo]} ${y}</b>${DAYS.map(x=>`<i>${x.slice(0,3)}</i>`).join('')}${cells}</div></div>`};
+  st.onclick=e=>{if(e.target.closest('[data-a=say]')){say(q);return}const b=e.target.closest('[data-n]');if(!b||done)return;done=true;const ok=+b.dataset.n===tg;b.classList.add(ok?'good':'bad');rec(d,'Calendar',q,ok?'+':'-',ok?'':'chose '+b.dataset.n);later(nt,ok?600:1000)};
+  scoreBar(x=>{rec(d,'Calendar (assessor)',q,x);nt()},'<button class="b" data-x="skip">Skip</button>',nt);return nt()}
+ // set the clock
+ let tg,h,m;const step=lv==='minute'?1:lv==='five'?5:lv==='quarter'?15:lv==='half'?30:60;
+ const nt=()=>{tg=tRand(lv);h=12;m=0;draw();say('Make it '+tStr(tg.h,tg.m))};
+ const draw=()=>{st.innerHTML=`<div class="board"><div class="prompt"><span>Set the clock to ${tStr(tg.h,tg.m)}</span><button class="b sm" data-a="say">Repeat</button></div><div class="setc"><span class="svg">${clockSVG(h,m)}</span></div><div class="nav"><button class="b" data-a="h-">Hour −</button><button class="b" data-a="h+">Hour +</button><button class="b" data-a="m-">Minutes −</button><button class="b" data-a="m+">Minutes +</button><button class="b acc" data-a="done">Done</button></div></div>`};
+ st.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='say')say('Make it '+tStr(tg.h,tg.m));if(a==='h+')h=h%12+1;if(a==='h-')h=(h+10)%12+1;if(a==='m+'){m+=step;if(m>=60){m-=60;h=h%12+1}}if(a==='m-'){m-=step;if(m<0){m+=60;h=(h+10)%12+1}}if(a==='done'){const ok=h===tg.h&&m===tg.m;rec(d,'Set the clock · '+lv,tStr(tg.h,tg.m),ok?'+':'-',ok?'':'set '+tStr(h,m));nt();return}draw()};
+ scoreBar(x=>{rec(d,'Set the clock (assessor)',tStr(tg.h,tg.m),x);nt()},'<button class="b" data-x="new">New time</button>',nt);nt();
+};
+
+/* =================== community signs =================== */
+const sgn=(txt,bg,ink,shape='rect',border)=>{const sh=shape==='oct'?`<path d="${poly(8,46,-112.5)}" fill="${bg}" stroke="#fff" stroke-width="3"/><path d="${poly(8,42,-112.5)}" fill="none" stroke="#fff" stroke-width="2"/>`:shape==='tri'?`<path d="M6 12H94L50 90Z" fill="#fff" stroke="${border||bg}" stroke-width="9" stroke-linejoin="round"/>`:shape==='dia'?`<path d="M50 4L96 50L50 96L4 50Z" fill="${bg}" stroke="#1d1d1f" stroke-width="3"/>`:`<rect x="4" y="26" width="92" height="48" rx="5" fill="${bg}" stroke="${border||'#1d1d1f'}" stroke-width="2.5"/>`;const lines=txt.split('|');const fs=Math.min(22,170/Math.max(...lines.map(l=>l.length))/1.05);const fz=shape==='dia'?Math.min(fs,14):fs;const y0=shape==='tri'?40:50-(lines.length-1)*fz*.55;return `<svg viewBox="0 0 100 100" aria-hidden="true">${sh}${lines.map((l,i)=>`<text x="50" y="${(y0+i*fz*1.1+fz*.36).toFixed(1)}" font-size="${shape==='tri'?Math.min(fs,13):shape==='dia'?Math.min(fs,14):fs}" font-weight="800" text-anchor="middle" fill="${ink}" font-family="Atkinson Hyperlegible,Arial,sans-serif" letter-spacing=".5">${esc(l)}</text>`).join('')}</svg>`};
+const SIGNS=[
+ {label:'stop',svg:sgn('STOP','#d62828','#fff','oct'),mean:'Stop and wait until it is safe to go'},
+ {label:'yield',svg:sgn('YIELD','#d62828','#d62828','tri','#d62828'),mean:'Slow down and let others go first'},
+ {label:'exit',svg:sgn('EXIT','#1b7f3b','#fff'),mean:'This is the way out'},
+ {label:'enter',svg:sgn('ENTER','#1c64f2','#fff'),mean:'This is the way in'},
+ {label:'open',svg:sgn('OPEN','#fff','#1b7f3b'),mean:'The store is open; you can go in'},
+ {label:'closed',svg:sgn('CLOSED','#fff','#d62828'),mean:'The store is closed; come back later'},
+ {label:'push',svg:sgn('PUSH','#fff','#1d1d1f'),mean:'Push the door to open it'},
+ {label:'pull',svg:sgn('PULL','#fff','#1d1d1f'),mean:'Pull the door to open it'},
+ {label:'danger',svg:sgn('DANGER','#d62828','#fff'),mean:'Stay away; it is not safe'},
+ {label:'caution',svg:sgn('CAUTION','#ffd60a','#1d1d1f'),mean:'Be careful'},
+ {label:'wet floor',svg:sgn('WET|FLOOR','#ffd60a','#1d1d1f','dia'),mean:'Walk slowly; the floor is slippery'},
+ {label:'walk',svg:sgn('WALK','#1d1d1f','#fff'),mean:'You may cross the street now'},
+ {label:"don't walk",svg:sgn("DON'T|WALK",'#1d1d1f','#ff8a1f'),mean:'Wait on the curb; do not cross'},
+ {label:'fire alarm',svg:sgn('FIRE|ALARM','#d62828','#fff'),mean:'Pull only if there is a fire'},
+ {label:'do not enter',e:'⛔',mean:'Do not go in here'},
+ {label:'poison',e:'☠️',mean:'Do not eat, drink or touch it'},
+ {label:'restroom',e:'🚻',mean:'This is the bathroom'},
+ {label:"men's room",e:'🚹',mean:'Bathroom for men and boys'},
+ {label:"women's room",e:'🚺',mean:'Bathroom for women and girls'},
+ {label:'accessible',e:'♿',mean:'For people who use a wheelchair'},
+ {label:'no smoking',e:'🚭',mean:'Do not smoke here'},
+ {label:'hospital',e:'🏥',mean:'Go here when someone is hurt or sick'},
+ {label:'bus stop',e:'🚏',mean:'Wait here for the bus'},
+ {label:'information',e:'ℹ️',mean:'Ask questions or get help here'},
+ {label:'traffic light',e:'🚦',mean:'Red means stop, yellow means slow down, green means go'},
+ {label:'school crossing',e:'🚸',mean:'Watch for children crossing the street'}
+];
+R.signs=()=>{
+ const d='signs',t=C(d,'task','tact');
+ tools(d,[{type:'sel',k:'task',label:'Task',opts:[['tact','Name the sign'],['lr','Touch the sign'],['mean','What does it mean?'],['which','Which sign means…?']],def:'tact'},fieldCtl(4),fbCtl],'Signs are simplified generic versions. Practice with real signs in the community too.');
+ if(t==='tact')return deck({domain:d,task:'Sign names',items:SIGNS,face:stim,ans:x=>x.label,speak:()=>'What sign is this?'});
+ if(t==='mean')return deck({domain:d,task:'Sign meanings',items:SIGNS,face:stim,ans:x=>x.mean,sub:x=>x.label,speak:()=>'What does this sign mean?'});
+ const n=()=>Math.min(+C(d,'n',4),SIGNS.length);
+ if(t==='lr')return arrTask({domain:d,task:'Touch the sign',gen:()=>{const o=take(SIGNS,n()),tg=o[0],s=shuf(o);return{prompt:`Touch the ${tg.label} sign`,target:tg.label,opts:s.map(stim),names:s.map(x=>x.label),ci:s.indexOf(tg)}}});
+ return arrTask({domain:d,task:'Which sign means…',gen:()=>{const o=take(SIGNS,n()),tg=o[0],s=shuf(o);return{prompt:'Which sign means: '+tg.mean.toLowerCase()+'?',target:tg.label,opts:s.map(stim),names:s.map(x=>x.label),ci:s.indexOf(tg)}}});
+};
+
+/* =================== spelling =================== */
+R.spelling=()=>{
+ const d='spelling',lv=C(d,'lvl','short'),dn=+C(d,'dis',2),copy=C(d,'copy',false);
+ tools(d,[{type:'sel',k:'lvl',label:'Words',opts:[['short','Short picture words (3–4 letters)'],['medium','Medium (5–6 letters)'],['long','Long (7+ letters)'],['sight','Sight words (spoken, no picture)']],def:'short'},{type:'sel',k:'dis',label:'Extra letters',opts:[[0,'None'],[2,'2'],[4,'4'],[6,'6']],def:2},{type:'chk',k:'copy',label:'Show the word to copy',def:false}],'Tap letters in order to spell the word. Undo takes back the last letter.');
+ const st=$('#stage');const ok=w=>/^[a-z]+$/.test(w);
+ const pool=lv==='sight'?SIGHT.filter(w=>w.length>=2&&ok(w)).map(w=>({label:w,sight:1})):setPool('objects','all').filter(o=>ok(o.label)&&(lv==='short'?o.label.length<=4&&o.label.length>=3:lv==='medium'?o.label.length>=5&&o.label.length<=6:o.label.length>=7));
+ let w,it,got,tiles;
+ const nt=()=>{it=pick(pool);w=it.label;got=[];const extra=take('abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>!w.includes(c)),dn);tiles=shuf([...w.split(''),...extra]).map((c,i)=>({c,i,used:false}));draw();say(it.sight?'Spell '+w:'Spell it')};
+ const draw=()=>{st.innerHTML=`<div class="board">${it.sight?`<button class="card tx" data-a="say" style="min-height:120px"><div class="q">Spell the word you hear</div></button>`:`<div class="sample">${stim(it)}</div>`}${copy?`<p class="ans" style="font-size:28px;letter-spacing:.08em">${esc(w)}</p>`:''}<div class="slots">${w.split('').map((_,i)=>`<span class="slot">${got[i]!=null?esc(tiles[got[i]].c):''}</span>`).join('')}</div><div class="tiles">${tiles.map((t,k)=>`<button class="tile" data-t="${k}"${t.used?' disabled':''}>${esc(t.c)}</button>`).join('')}</div><div class="nav"><button class="b" data-a="undo">Undo</button><button class="b" data-a="clear">Clear</button><button class="b" data-a="say">Speak</button><button class="b acc" data-a="check">Check</button></div></div>`};
+ st.onclick=e=>{const tb=e.target.closest('[data-t]');if(tb&&got.length<w.length){const k=+tb.dataset.t;tiles[k].used=true;got.push(k);draw();if(got.length===w.length)later(()=>check(),250);return}const a=e.target.closest('[data-a]')?.dataset.a;if(a==='undo'&&got.length){tiles[got.pop()].used=false;draw()}if(a==='clear'){got.forEach(k=>tiles[k].used=false);got=[];draw()}if(a==='say')say(it.sight?w:'Spell it');if(a==='check')check()};
+ const check=()=>{const sp=got.map(k=>tiles[k].c).join('');if(!sp)return;const good=sp===w;rec(d,'Spelling · '+lv+(copy?' (copy)':''),w,good?'+':'-',good?exNote(it):'spelled '+sp);st.querySelector('.slots')?.classList.add(good?'good':'bad');later(nt,good?700:1200)};
+ scoreBar(x=>{rec(d,'Spelling (assessor)',w,x);nt()},'<button class="b" data-x="skip">Skip</button>',nt);
+ if(!pool.length){st.innerHTML='<p class="note">No words at this level.</p>';return}nt();
+};
+
+/* =================== PEAK-E style equivalence =================== */
+function eqNew(n){const objs=take(setPool('objects','all').filter(o=>o.e||o._ex),n);const ws=take(NONSENSE,n);return{n,cls:objs.map((o,i)=>({a:{label:o.label,_ex:o._ex,e:o.e},g:ri(1,1e6),w:ws[i]}))}}
+const eqMem=(c,X)=>X==='A'?stim(c.a):X==='B'?`<span class="svg">${glyph(c.g)}</span>`:stim({txt:c.w});
+const REL=[['AB','Train A → B (picture → symbol)',1],['BC','Train B → C (symbol → word)',1],['AA','Test reflexivity A → A',0],['BB','Test reflexivity B → B',0],['BA','Test symmetry B → A',0],['CB','Test symmetry C → B',0],['AC','Test transitivity A → C',0],['CA','Test equivalence C → A',0],['MIX','Test all derived relations (mixed)',0]];
+R.equiv=()=>{
+ const d='equiv',ph=C(d,'ph','AB'),nc=+C(d,'nc',3);let E=store.get('eqSet',null);if(!E||E.n!==nc){E=eqNew(nc);store.set('eqSet',E)}
+ const legend=C(d,'legend',false);
+ tools(d,[{type:'sel',k:'ph',label:'Phase',opts:REL.map(x=>[x[0],x[1]]),def:'AB'},{type:'sel',k:'nc',label:'Classes',opts:[[2,'2'],[3,'3'],[4,'4']],def:3},{type:'chk',k:'legend',label:'Show the stimulus classes (assessor)',def:false},{type:'btn',k:'neweq',label:'New stimulus set',fn:()=>{store.set('eqSet',eqNew(nc));go()}}],
+  `Each class pairs a picture (A) with an abstract symbol (B) and a made-up word (C). Train A→B and B→C with feedback, then test untrained relations with no feedback.${legend?`<span class="eql">${E.cls.map((c,i)=>`<span>Class ${i+1}: <i>${eqMem(c,'A')}</i><i>${eqMem(c,'B')}</i><b>${esc(c.w)}</b></span>`).join('')}</span>`:''}`);
+ const train=REL.find(x=>x[0]===ph)[2]===1;const t0=Date.now();
+ const task=r=>'Equivalence · '+r;
+ arrTask({domain:d,task:task(ph),fb:train,gen:()=>{let rel=ph;if(ph==='MIX')rel=pick(['BA','CB','AC','CA']);const [SA,XA]=rel.split('');const ci=ri(0,E.n-1);const ord=shuf(E.cls.map((c,i)=>i));
+  const mine=S.log.filter(x=>x.domain===d&&x.task===task(ph)&&x.t>=t0);const last=mine.slice(-10);
+  return{prompt:'Match',say:'Match',sample:eqMem(E.cls[ci],SA),target:`${rel} class ${ci+1}`,opts:ord.map(i=>eqMem(E.cls[i],XA)),names:ord.map(i=>'class '+(i+1)),ci:ord.indexOf(ci),foot:`${train?'Training (feedback on)':'Test (no feedback)'} · ${rel.split('').join(' → ')} · last ${last.length}: ${last.filter(x=>x.resp==='+').length} correct`}}});
+};
+
+/* =================== PEAK-T style relational frames =================== */
+const OPP=[['hot','cold'],['big','little'],['up','down'],['open','closed'],['wet','dry'],['fast','slow'],['happy','sad'],['day','night'],['in','out'],['on','off'],['full','empty'],['loud','quiet'],['tall','short'],['push','pull'],['front','back'],['first','last'],['light','dark'],['hard','soft'],['clean','dirty'],['young','old'],['early','late'],['top','bottom'],['give','take'],['buy','sell'],['awake','asleep'],['near','far'],['thick','thin'],['heavy','light'],['inside','outside'],['laugh','cry'],['start','finish'],['win','lose']];
+const SIZEP=[['elephant','mouse'],['whale','fish'],['airplane','bike'],['bus','car'],['tree','flower'],['horse','cat'],['giraffe','bunny'],['mountain','rock'],['truck','scooter'],['bear','bee'],['lion','ant'],['cow','chicken'],['ship','sailboat'],['castle','tent'],['house','cup']];
+const DEIC=[
+ ['I have a red ball. You have a blue ball. Which ball do I have?','red ball'],['I have a red ball. You have a blue ball. Which ball do you have?','blue ball'],['I have a red ball. You have a blue ball. If I were you, which ball would I have?','blue ball'],
+ ['I am sitting here. You are sitting there. Where am I sitting?','here'],['I am sitting here. You are sitting there. If I were you, where would I be sitting?','there'],['I am sitting here. You are sitting there. If here were there, where would you be sitting?','here'],
+ ['Yesterday I ate pizza. Today I am eating soup. What am I eating now?','soup'],['Yesterday I ate pizza. Today I am eating soup. What did I eat then?','pizza'],['Yesterday I ate pizza. Today I am eating soup. If now were then, what would I be eating?','pizza'],
+ ['I am wearing a hat. You are wearing a scarf. What are you wearing?','scarf'],['I am wearing a hat. You are wearing a scarf. If you were me, what would you be wearing?','hat'],
+ ['I am happy. You are tired. How do I feel?','happy'],['I am happy. You are tired. If I were you, how would I feel?','tired'],
+ ['I am in the kitchen. You are in the yard. If I were you and you were me, where would I be?','in the yard'],
+ ['Point to me.','learner points to the speaker'],['Point to you.','learner points to self'],['Who am I talking to?','you / me (the learner)']];
+R.frames=()=>{
+ const d='frames',t=C(d,'task','same');
+ tools(d,[{type:'sel',k:'task',label:'Task',opts:[['same','Same or different'],['opp','Opposites'],['size','Comparison: bigger or smaller'],['derived','Derived comparison (symbols)'],['deictic','Perspective: I/you, here/there, now/then']],def:'same'},fbCtl],
+  {same:'Two pictures: are they the same or different?',opp:'Ask for the opposite; both directions of each pair are in the deck.',size:'Pictures are drawn the same size on purpose, so the answer comes from what the learner knows, not what they see.',derived:'Only two comparisons are stated; the answer has to be derived. Symbols are drawn the same size.',deictic:'Read the item aloud; reversals ask the learner to take the other perspective.'}[t]);
+ if(t==='opp'){const items=OPP.flatMap(([a,b])=>[[a,b],[b,a]]);return deck({domain:d,task:'Opposites',items,face:x=>`<div class="q">What is the opposite of “${esc(x[0])}”?</div>`,ans:x=>x[1],speak:x=>`What is the opposite of ${x[0]}?`,textual:1})}
+ if(t==='deictic')return deck({domain:d,task:'Perspective taking',items:DEIC,face:x=>`<div class="q">${esc(x[0])}</div>`,ans:x=>x[1],speak:x=>x[0],textual:1});
+ if(t==='same')return arrTask({domain:d,task:'Same / different',gen:()=>{const pool=setPool('objects','all');const a=pick(pool);const same=Math.random()<.5;const b=same?a:pick(pool.filter(x=>x.label!==a.label));return{prompt:'Same or different?',wide:1,sample:`<div class="pair">${stim(a)}${stim(b)}</div>`,target:same?'same':'different',opts:['Same','Different'].map(txtStim),names:['same','different'],ci:same?0:1}}});
+ if(t==='size')return arrTask({domain:d,task:'Bigger / smaller',gen:()=>{const pool=setPool('objects','all');const prs=SIZEP.map(([a,b])=>[pool.find(x=>x.label===a),pool.find(x=>x.label===b)]).filter(p=>p[0]&&p[1]);const [big,small]=pick(prs);const q=pick(['bigger','smaller']);const o=shuf([big,small]);return{prompt:`Which is ${q}?`,target:`${q}: ${big.label} vs ${small.label}`,opts:o.map(stim),names:o.map(x=>x.label),ci:o.indexOf(q==='bigger'?big:small)}}});
+ return arrTask({domain:d,task:'Derived comparison',gen:()=>{const g=[ri(1,1e6),ri(1,1e6),ri(1,1e6)];const sv=i=>`<span class="ig">${glyph(g[i])}</span>`;const rel=pick(['bigger','smaller']);const q=pick(['est','ac']);
+  const stmt=`<div>${sv(0)} is ${rel} than ${sv(1)}</div><div>${sv(1)} is ${rel} than ${sv(2)}</div>`;
+  if(q==='est'){const want=pick(['biggest','smallest']);const top=rel==='bigger'?0:2;const ans=want==='biggest'?top:2-top;const o=shuf([0,1,2]);return{prompt:`Which one is the ${want}?`,wide:1,sample:`<div class="stmt">${stmt}</div>`,target:`${rel} chain → ${want}`,opts:o.map(i=>`<span class="svg">${glyph(g[i])}</span>`),names:o.map(i=>'symbol '+(i+1)),ci:o.indexOf(ans)}}
+  const ans=rel;return{prompt:'Compared with the last one, is the first one bigger or smaller?',wide:1,sample:`<div class="stmt">${stmt}<div>${sv(0)} is ___ than ${sv(2)}</div></div>`,target:`${rel} chain → first vs last`,opts:['Bigger','Smaller'].map(txtStim),names:['bigger','smaller'],ci:ans==='bigger'?0:1}}});
+};
+
 R.library=()=>{
  const d='library',set=C(d,'set','objects'),cat=C(d,'cat','all'),only=C(d,'only','all');
  tools(d,[{type:'sel',k:'set',label:'Stimulus set',opts:LIBSETS,def:'objects'},...(set==='objects'?[{type:'sel',k:'cat',label:'Category',opts:CATOPTS,def:'all'}]:[]),{type:'sel',k:'only',label:'Show',opts:[['all','All items'],['photos','Items with photos'],['hidden','Hidden items'],['variety','Items with 2+ pictures']],def:'all'}],
@@ -779,45 +1098,47 @@ R.library=()=>{
   const a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='cancelp'){pending=[];draw()}
   if(a==='savep'){if(pending.some(p=>!p.label.trim())){$('#perr').textContent='Give every photo a name first.';return}try{for(const p of pending){await addPhoto(set,p.label,set==='objects'?p.cls:'',p.blob)}pending=[];draw()}catch(err){$('#perr').textContent='This browser won’t let the kit save photos. Open it from the iPad home-screen app.'}}
-  if(a==='exp'){msg('Packing…');try{const photos=[];for(const p of PH)photos.push({set:p.set,label:p.label,cls:p.cls,size:p.blob.size,data:await blobToData(p.blob)});const txt=JSON.stringify({app:'vbmapp-kit',version:1,exported:new Date().toISOString(),photos,sel:SEL});const nm=`vbmapp-library-${new Date().toLocaleDateString('en-CA')}.json`;const f=new File([txt],nm,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});msg(`Shared ${photos.length} photos`)}else{const u=URL.createObjectURL(f);const l=document.createElement('a');l.href=u;l.download=nm;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg(`Saved ${nm}`)}}catch(err){if(err&&err.name==='AbortError'){msg('');return}msg('Could not share: '+err.message)}}};
+  if(a==='exp'){msg('Packing…');try{const photos=[];for(const p of PH)photos.push({set:p.set,label:p.label,cls:p.cls,size:p.blob.size,data:await blobToData(p.blob)});const txt=JSON.stringify({app:'vbmapp-kit',version:1,exported:new Date().toISOString(),photos,sel:SEL});const nm=`stimulus-kit-library-${new Date().toLocaleDateString('en-CA')}.json`;const f=new File([txt],nm,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});msg(`Shared ${photos.length} photos`)}else{const u=URL.createObjectURL(f);const l=document.createElement('a');l.href=u;l.download=nm;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg(`Saved ${nm}`)}}catch(err){if(err&&err.name==='AbortError'){msg('');return}msg('Could not share: '+err.message)}}};
  $('#score').innerHTML='';
  libReady.then(draw);draw();
 };
 
 R.data=()=>{
- $('#tools').innerHTML=`<p>Everything logged on this device for the current session, grouped by VB-MAPP milestone. Share or copy it at the end of the session; the milestone column lines up with where the BCBA scores in the VB-MAPP app.</p>`;
+ $('#tools').innerHTML=`<p>Everything logged on this device for the current session, grouped by the ${esc(SK().name)} ${esc(SK().group)} each trial was tagged to. Share or copy it at the end of the session; the code column lines up with the instrument's own protocol or scoring app.</p>`;
  const L=S.log,SC=['+','P','-','NR'];
  const tally=rows=>{const o={n:rows.length,'+':0,P:0,'-':0,NR:0,o:0};rows.forEach(x=>{if(SC.includes(x.resp))o[x.resp]++;else o.o++});o.s=o['+']+o.P+o['-']+o.NR;o.pct=o.s?Math.round(o['+']/o.s*100):null;return o};
  const group=(f)=>{const m=new Map();L.forEach(x=>{const k=f(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return m};
- const byMs=[...group(x=>x.ms||'').entries()].sort((a,b)=>msKey(a[0])-msKey(b[0]));
+ const tagSort=(a,b)=>{const ka=msKey(a),kb=msKey(b),va=ka>=0&&ka<1e6&&MSD.some(x=>a.startsWith(x[0]+' ')),vb=kb>=0&&kb<1e6&&MSD.some(x=>b.startsWith(x[0]+' '));if(!a)return 1;if(!b)return -1;if(va&&vb)return ka-kb;if(va)return -1;if(vb)return 1;return a.localeCompare(b,undefined,{numeric:true})};
+ const isVB=c=>!!c&&MSD.some(x=>new RegExp('^'+x[0].replace(/[-]/g,'\\-')+' \\d+$').test(c));
+ const byMs=[...group(x=>x.ms||'').entries()].sort((a,b)=>tagSort(a[0],b[0]));
  const byTask=[...group(x=>x.domain+'|'+x.task).entries()];
- const dn=Object.fromEntries(DOMAINS.map(x=>[x.id,x.name]));
+ const dn=Object.fromEntries([...DOMAINS.map(x=>[x.id,x.name]),...navList().map(x=>[x[0],x[1]])]);
  const scored=L.filter(x=>SC.includes(x.resp)),ind=scored.filter(x=>x.resp==='+').length,untag=L.filter(x=>!x.ms).length;
  const nums=t=>`<td class="n">${t.n}</td><td class="n">${t['+']}</td><td class="n">${t.P}</td><td class="n">${t['-']}</td><td class="n">${t.NR}</td><td class="n">${t.pct==null?'—':t.pct+'%'}</td>`;
  const head=first=>`<thead><tr>${first}<th class="n">Trials</th><th class="n">+</th><th class="n">P</th><th class="n">−</th><th class="n">NR</th><th class="n">% +</th></tr></thead>`;
  const tasksIn=rows=>[...new Set(rows.map(x=>x.task))].join(', ');
  const st=$('#stage');
  st.innerHTML=`<div class="data"><h2>${esc($('#learner').value||'Learner')} · session started ${new Date(S.start).toLocaleString()}</h2>
- <div class="kp"><div><b>${L.length}</b><span>entries logged</span></div><div><b>${scored.length?Math.round(ind/scored.length*100):0}%</b><span>scored trials independent (+)</span></div><div><b>${byMs.filter(([k])=>k).length}</b><span>milestones probed</span></div><div><b>${untag}</b><span>entries with no milestone tag</span></div></div>
- <h2>By milestone</h2>
- <div class="scroll"><table class="stack">${head('<th>Milestone</th><th>Tasks</th>')}<tbody>${byMs.length?byMs.map(([k,rows])=>`<tr><td><b>${k?esc(k):'Untagged'}</b>${k?` <span class="note">L${lvl(+k.split(' ').pop())}</span>`:''}</td><td>${esc(tasksIn(rows))}</td>${nums(tally(rows))}</tr>`).join(''):'<tr><td colspan="8">Nothing logged yet. Pick a milestone tag at the top of any task, score a few trials, and they appear here.</td></tr>'}</tbody></table></div>
- ${untag?`<p class="note">Untagged entries: choose a milestone beside a task below to tag every untagged entry from that task.</p>`:''}
+ <div class="kp"><div><b>${L.length}</b><span>entries logged</span></div><div><b>${scored.length?Math.round(ind/scored.length*100):0}%</b><span>scored trials independent (+)</span></div><div><b>${byMs.filter(([k])=>k).length}</b><span>${esc(SK().group)}s tagged</span></div><div><b>${untag}</b><span>entries with no tag</span></div></div>
+ <h2>By ${esc(SK().group)}</h2>
+ <div class="scroll"><table class="stack">${head(`<th>${esc(SK().tag)}</th><th>Tasks</th>`)}<tbody>${byMs.length?byMs.map(([k,rows])=>`<tr><td><b>${k?esc(k):'Untagged'}</b>${isVB(k)?` <span class="note">L${lvl(+k.split(' ').pop())}</span>`:''}</td><td>${esc(tasksIn(rows))}</td>${nums(tally(rows))}</tr>`).join(''):'<tr><td colspan="8">Nothing logged yet. Pick a milestone tag at the top of any task, score a few trials, and they appear here.</td></tr>'}</tbody></table></div>
+ ${untag?`<p class="note">Untagged entries: choose a ${esc(SK().group)} beside a task below to tag every untagged entry from that task.</p>`:''}
  <h2>By task</h2>
- <div class="scroll"><table class="stack">${head('<th>Domain</th><th>Task</th><th>Milestone</th>')}<tbody>${byTask.map(([k,rows])=>{const [d,task]=k.split('|');const tags=[...new Set(rows.map(x=>x.ms).filter(Boolean))];const un=rows.filter(x=>!x.ms).length;return`<tr><td>${esc(dn[d]||d)}</td><td>${esc(task)}</td><td>${esc(tags.join(', '))}${un?`<select class="retag" data-k="${esc(k)}" aria-label="Tag ${un} untagged entries"><option value="">Tag ${un} untagged…</option>${msOpts(PAGE_MS[d]||MSD.map(x=>x[0]))}</select>`:''}</td>${nums(tally(rows))}</tr>`}).join('')}</tbody></table></div>
+ <div class="scroll"><table class="stack">${head(`<th>Page</th><th>Task</th><th>${esc(SK().tag)}</th>`)}<tbody>${byTask.map(([k,rows])=>{const [d,task]=k.split('|');const tags=[...new Set(rows.map(x=>x.ms).filter(Boolean))];const un=rows.filter(x=>!x.ms).length;return`<tr><td>${esc(dn[d]||d)}</td><td>${esc(task)}</td><td>${esc(tags.join(', '))}${un?`<select class="retag" data-k="${esc(k)}" aria-label="Tag ${un} untagged entries"><option value="">Tag ${un} untagged…</option>${retagOpts(d)}</select>`:''}</td>${nums(tally(rows))}</tr>`}).join('')}</tbody></table></div>
  <div class="nav" style="justify-content:flex-start">${canShareFiles()?'<button class="b acc" data-a="share">Share CSV file</button>':''}<button class="b${canShareFiles()?'':' acc'}" data-a="csv">Copy CSV</button><button class="b" data-a="sum">Copy summary</button><button class="b" data-a="new">Start new session</button></div>
  ${!standalone&&isIOS?`<div class="inst"><b>Put this kit on the iPad home screen</b><ol><li>Tap the Share button in Safari’s toolbar.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open it from the home screen. It then runs full screen, works without internet, and keeps its data.</li></ol></div>`:''}
  <textarea class="out" id="out" readonly aria-label="Export text"></textarea>
  <div id="conf"></div>
- <h2>Trial log</h2><div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Milestone</th><th>Domain</th><th>Task</th><th>Target</th><th>Response</th><th>Note</th></tr></thead><tbody>${L.slice().reverse().slice(0,300).map(x=>`<tr><td>${new Date(x.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</td><td>${esc(x.ms||'')}</td><td>${esc(dn[x.domain]||x.domain)}</td><td>${esc(x.task)}</td><td>${esc(x.target)}</td><td>${esc(x.resp)}</td><td>${esc(x.extra)}</td></tr>`).join('')}</tbody></table></div>
- <p class="note">Codes: + correct/independent · P prompted · − incorrect · NR no response · count/pct observation totals. Data is saved on this device only (in the home-screen app it survives restarts and offline use); share or copy it out at the end of each session. This kit supplies stimuli and trial records; milestone criteria and scoring come from the published VB-MAPP Guide and Protocol.</p></div>`;
+ <h2>Trial log</h2><div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Code</th><th>Page</th><th>Task</th><th>Target</th><th>Response</th><th>Note</th></tr></thead><tbody>${L.slice().reverse().slice(0,300).map(x=>`<tr><td>${new Date(x.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</td><td>${esc(x.ms||'')}</td><td>${esc(dn[x.domain]||x.domain)}</td><td>${esc(x.task)}</td><td>${esc(x.target)}</td><td>${esc(x.resp)}</td><td>${esc(x.extra)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note">Codes: + correct/independent · P prompted · − incorrect · NR no response · count/pct observation totals. Data is saved on this device only (in the home-screen app it survives restarts and offline use); share or copy it out at the end of each session. This kit supplies stimuli and trial records; criteria and scoring come from each instrument's published protocol. Not affiliated with the publishers of VB-MAPP, ABLLS-R, AFLS or PEAK.</p></div>`;
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv=()=>['timestamp,learner,assessor,milestone,level,domain,task,target,response,note',...L.map(x=>[new Date(x.t).toLocaleString(),$('#learner').value,$('#assessor').value,x.ms||'',x.ms?'Level '+lvl(+x.ms.split(' ').pop()):'',dn[x.domain]||x.domain,x.task,x.target,x.resp,x.extra].map(q).join(','))].join('\n');
+ const csv=()=>['timestamp,learner,assessor,instrument,code,vbmapp_level,page,task,target,response,note',...L.map(x=>[new Date(x.t).toLocaleString(),$('#learner').value,$('#assessor').value,x.ms?(SKINS[x.inst||'vbmapp']||{}).name:'',x.ms||'',isVB(x.ms)?'Level '+lvl(+x.ms.split(' ').pop()):'',dn[x.domain]||x.domain,x.task,x.target,x.resp,x.extra].map(q).join(','))].join('\n');
  const line=t=>t.s?`${t['+']}/${t.s} independent (${t.pct}%), ${t.P} prompted, ${t['-']} incorrect, ${t.NR} no response`:`${t.n} observation entr${t.n===1?'y':'ies'}`;
- const sum=()=>`VB-MAPP session — ${$('#learner').value||'Learner'} (assessor: ${$('#assessor').value||'—'})\nStarted ${new Date(S.start).toLocaleString()}, ${fmt(Date.now()-S.start)} long, ${L.length} entries.\n\nBY MILESTONE\n`+byMs.map(([k,rows])=>`${k||'Untagged'} — ${line(tally(rows))} [${tasksIn(rows)}]`).join('\n');
+ const sum=()=>`Digital Stimulus Kit session (${SK().name}) — ${$('#learner').value||'Learner'} (assessor: ${$('#assessor').value||'—'})\nStarted ${new Date(S.start).toLocaleString()}, ${fmt(Date.now()-S.start)} long, ${L.length} entries.\n\nBY ${SK().group.toUpperCase()}\n`+byMs.map(([k,rows])=>`${k||'Untagged'} — ${line(tally(rows))} [${tasksIn(rows)}]`).join('\n');
  const rec2=m=>{const l=$('#last');if(l)l.textContent=m};
  const copy=async txt=>{$('#out').value=txt;try{await navigator.clipboard.writeText(txt);rec2('Copied')}catch(e){$('#out').select();rec2('Selected — press Ctrl/Cmd+C')}};
- const shareCsv=async txt=>{try{const nm=`vbmapp-${($('#learner').value||'learner').replace(/[^A-Za-z0-9]+/g,'')}-${new Date().toLocaleDateString('en-CA')}.csv`;const f=new File([txt],nm,{type:'text/csv'});await navigator.share({files:[f],title:nm});rec2('Shared '+nm)}catch(e){if(e&&e.name==='AbortError')return;copy(txt)}};
- st.onchange=e=>{const r=e.target.closest('.retag');if(!r||!r.value)return;const [d,task]=r.dataset.k.split('|');let n=0;S.log.forEach(x=>{if(x.domain===d&&x.task===task&&!x.ms){x.ms=r.value;n++}});store.set('log',S.log);go();rec2(`Tagged ${n} entr${n===1?'y':'ies'} as ${r.value}`)};
+ const shareCsv=async txt=>{try{const nm=`stimulus-kit-${($('#learner').value||'learner').replace(/[^A-Za-z0-9]+/g,'')}-${new Date().toLocaleDateString('en-CA')}.csv`;const f=new File([txt],nm,{type:'text/csv'});await navigator.share({files:[f],title:nm});rec2('Shared '+nm)}catch(e){if(e&&e.name==='AbortError')return;copy(txt)}};
+ st.onchange=e=>{const r=e.target.closest('.retag');if(!r||!r.value)return;const [d,task]=r.dataset.k.split('|');let n=0;S.log.forEach(x=>{if(x.domain===d&&x.task===task&&!x.ms){x.ms=r.value;x.inst=SKIN;n++}});store.set('log',S.log);go();rec2(`Tagged ${n} entr${n===1?'y':'ies'} as ${r.value}`)};
  st.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='csv')copy(csv());if(a==='share')shareCsv(csv());if(a==='sum')copy(sum());
   if(a==='new')$('#conf').innerHTML=`<div class="dlg"><span>Clear ${L.length} entries and start a new session? Share or copy the CSV first if you need it.</span><button class="b no" data-a="yes">Clear and start new</button><button class="b" data-a="no">Cancel</button></div>`;
   if(a==='no')$('#conf').innerHTML='';
@@ -825,25 +1146,22 @@ R.data=()=>{
  $('#score').innerHTML='<span class="last" id="last"></span>';
 };
 
-const DOMAINS=[
- {id:'mand',name:'Mand',sub:'Reinforcer board & tally'},
- {id:'tact',name:'Tact',sub:'Name pictures'},
- {id:'listener',name:'Listener',sub:'Arrays · body parts · directions'},
- {id:'vpmts',name:'Visual perceptual & MTS',sub:'Match, sort, patterns, blocks, puzzles'},
- {id:'play',name:'Play, social & group',sub:'Observation timer & tallies'},
- {id:'imitation',name:'Motor imitation',sub:'Model cards'},
- {id:'echoic',name:'Echoic',sub:'Sounds, words, phrases'},
- {id:'lrffc',name:'LRFFC',sub:'Function, feature, class'},
- {id:'intraverbal',name:'Intraverbal',sub:'Fill-ins & questions'},
- {id:'scenes',name:'Scenes',sub:'Picture scenes to tact & search'},
- {id:'academic',name:'Reading, writing & math',sub:'Letters, words, numbers, tracing'},
- {id:'library',name:'Stimulus library',sub:'Your photos · choose pictures'},
- {id:'data',name:'Session data',sub:'Summary & export'}
-];
-$('#nav').innerHTML=DOMAINS.map(x=>`<a href="#${x.id}" data-id="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.sub)}</span></a>`).join('');
+const NAVS={
+ vbmapp:[['mand','Mand','Reinforcer board & tally'],['tact','Tact','Name pictures'],['listener','Listener','Arrays · body parts · directions'],['vpmts','Visual perceptual & MTS','Match, sort, patterns, blocks, puzzles'],['play','Play, social & group','Observation timer & tallies'],['imitation','Motor imitation','Model cards'],['echoic','Echoic','Sounds, words, phrases'],['lrffc','LRFFC','Function, feature, class'],['intraverbal','Intraverbal','Fill-ins & questions'],['scenes','Scenes','Picture scenes to tact & search'],['academic','Reading, writing & math','Letters, words, numbers, tracing'],['pref','Preference assessment','Paired choice · MSWO']],
+ ablls:[['pref','A · Cooperation & reinforcers','Preference assessment'],['vpmts','B · Visual performance','Match, sort, patterns, blocks, puzzles'],['listener','C · Receptive language','Arrays · body parts · directions'],['imitation','D · Imitation','Motor & object imitation'],['echoic','E · Vocal imitation','Sounds, words, phrases'],['mand','F · Requests','Reinforcer board & tally'],['tact','G · Labeling','Name pictures'],['intraverbal','H · Intraverbals','Fill-ins & questions'],['lrffc','C · H · Function, feature, class','Receptive & intraverbal FFC'],['scenes','J · Syntax & grammar','Describe picture scenes'],['play','K–N · Play, social & group','Observation timer & tallies'],['academic','Q · R · S · Reading, math, writing','Letters, words, numbers, tracing'],['money','R · Money','Coins, bills, making amounts'],['time','R · Time & calendar','Clocks, days, months'],['spelling','T · Spelling','Build words from letter tiles'],['routines','U–X · Self-help','Dressing, eating, grooming, toileting'],['sequence','Sequencing','Put steps in order']],
+ afls:[['routines','Basic living & home routines','Task analyses · visual schedules'],['sequence','Sequencing','Put routine steps in order'],['mand','Basic communication · requests','Reinforcer board & tally'],['tact','Basic communication · labels','Name pictures'],['listener','Basic communication · directions','Arrays · body parts · directions'],['money','Community · money','Coins, bills, paying'],['time','Community · time & calendar','Clocks, days, months'],['signs','Community · signs & safety','Signs and what they mean'],['pref','Leisure · preferences','Preference assessment'],['play','Social & leisure','Observation timer & tallies'],['vpmts','Vocational · matching & sorting','Match, sort, patterns, assembly'],['academic','School · academics','Letters, words, numbers, tracing'],['spelling','School · spelling','Build words from letter tiles']],
+ peak:[['mand','DT · Requests','Reinforcer board & tally'],['tact','DT · Labels','Name pictures'],['listener','DT · Receptive','Arrays · body parts · directions'],['imitation','DT · Imitation','Model cards'],['echoic','DT · Echoic','Sounds, words, phrases'],['vpmts','DT · Matching & perception','Match, sort, patterns, puzzles'],['intraverbal','DT · Intraverbals','Fill-ins & questions'],['lrffc','DT · G · Function, feature, class','Receptive FFC'],['academic','DT · Academics','Letters, words, numbers'],['scenes','G · Scenes','Novel scenes to tact & search'],['equiv','E · Equivalence','Train & test derived relations'],['frames','T · Transformation','Same/different, opposites, comparison, perspective'],['play','Observation','Timer & tallies'],['pref','Preference assessment','Paired choice · MSWO']]
+};
+const TAIL=[['library','Stimulus library','Your photos · choose pictures'],['data','Session data','Summary & export']];
+if(SKIN==='peak')TAIL[0]=['library','G · Stimulus library','Novel exemplars: photos & pictures'];
+const navList=()=>[...NAVS[SKIN],...TAIL.map(x=>x[0]==='library'&&SKIN==='peak'?['library','G · Stimulus library','Novel exemplars: photos & pictures']:x[0]==='library'&&SKIN==='ablls'?['library','P · Generalized responding','Stimulus library: photos & exemplars']:x)];
+const DOMAINS=Object.values(NAVS).flat().concat(TAIL).map(([id,name,sub])=>({id,name,sub})).filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);
+function renderNav(){$('#nav').innerHTML=navList().map(([id,name,sub])=>`<a href="#${id}" data-id="${id}"><b>${esc(name)}</b><span>${esc(sub)}</span></a>`).join('');document.documentElement.style.setProperty('--acc',SK().acc);document.title='Digital Stimulus Kit · '+SK().name;$('#skin').innerHTML=Object.entries(SKINS).map(([k,v])=>`<option value="${k}"${k===SKIN?' selected':''}>${esc(v.name)}</option>`).join('')}
+$('#skin').onchange=e=>{SKIN=e.target.value;store.set('skin',SKIN);renderNav();if(!navList().some(x=>x[0]===location.hash.slice(1)))location.hash=navList()[0][0];else go()};
+renderNav();
 function go(){
- cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];KEYS={};
- let id=location.hash.slice(1);if(!R[id])id='tact';CUR=id;
+ NAVT++;cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];KEYS={};
+ let id=location.hash.slice(1);if(!R[id])id=navList()[0][0];CUR=id;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
  $('#stage').onclick=null;$('#stage').oninput=null;$('#stage').onsubmit=null;$('#score').innerHTML='';
  try{R[id]()}catch(err){$('#stage').innerHTML=`<p class="note">Something went wrong loading this task: ${esc(err.message)}</p>`;console.error(err)}
