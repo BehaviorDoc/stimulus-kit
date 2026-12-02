@@ -1,5 +1,5 @@
 // VB-MAPP Stimulus Kit service worker: the app works offline in clients' homes.
-const VERSION = 'vbk-v2';
+const VERSION = 'vbk-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap';
 // Emoji: Apple devices use the built-in set; other devices cache Noto subsets as they are used.

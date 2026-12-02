@@ -21,6 +21,7 @@ Digital stimuli and trial scoring for running VB-MAPP milestone assessments on a
 | LRFFC | Function, feature, class and community-helper questions with clean distractors |
 | Scenes | Six picture scenes for tacting, searching and free description |
 | Reading, writing & math | Letters, sight words, word–picture match, numbers, counting, give-me-N, more/fewer, number–quantity match, tracing pad |
+| Stimulus library | Take or choose photos, name them to an existing item or a new one, turn each picture on/off per item, hide items, choose photos-first / rotate-all / drawings-only, share a library file to other iPads |
 | Session data | Results by milestone and by task, tagging for untagged trials, full log, Share CSV file / Copy CSV / Copy summary |
 
 ## Using it in a session
@@ -32,8 +33,16 @@ Digital stimuli and trial scoring for running VB-MAPP milestone assessments on a
 - At the end of a session, open **Session data** and tap **Share CSV file** to send it by AirDrop or email, or save it to Drive.
 - Enter learner initials, not full names. Records stay on the iPad until the RBT starts a new session.
 
+## Your own photos
+
+- Open **Stimulus library**, tap **Take photo** or **Choose photos**, and name each photo. An existing name (for example "dog" or "cup") adds the photo as another picture of that item; a new name (for example "Mom" or "blue truck") makes a new item under **My photos**.
+- Tap any picture on an item to turn it on or off. Tasks rotate through the pictures that are on, and the trial log notes when a photo was shown.
+- **Pictures in tasks** sets the default: photos first, rotate every selected picture, or drawings only.
+- Photos are stored on the iPad only. Use **Share library file** to send a library (photos and choices) to other iPads, and **Import library** there. Photos of a learner's family or home are clinical information: keep them on ACT-managed iPads.
+- Reinforcer photos added on the Mand board appear in the library under Reinforcers.
+
 ## Notes
 
 - Criteria and scoring rules come from the published VB-MAPP Guide and Protocol (Sundberg). This kit supplies stimuli and records responses; it doesn't reproduce the protocol.
-- Pictures are emoji artwork. iPads use Apple's built-in set; other devices load Noto Color Emoji.
+- Built-in pictures are emoji artwork (iPads use Apple's built-in set; other devices load Noto Color Emoji). Several items also have alternate drawings, and your photos add to them.
 - Files: `index.html` (the app), `sw.js` (offline cache), `manifest.webmanifest` and icons (home-screen install).

@@ -145,6 +145,27 @@ canvas.trace{background:#fff;border-radius:18px;width:min(900px,94cqw);height:mi
 .ivl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .ivl.due{border-color:var(--acc);box-shadow:0 0 0 3px rgba(42,91,215,.25)}
 .dots{display:flex;flex-wrap:wrap;gap:4px}.dots i{width:14px;height:14px;border-radius:4px;background:var(--line)}.dots i.y{background:var(--ok)}.dots i.n{background:var(--no)}
+
+.card .ph,.opt .ph,.sample .ph{width:90cqw;height:90cqw;object-fit:contain;border-radius:3cqw;display:block}
+.mi .ph{width:64px;height:64px;object-fit:cover;border-radius:10px}.mi .emo{font-size:54px}
+.chip .ph{width:72px;height:72px;object-fit:cover;border-radius:10px}.bin .ph{width:46px;height:46px;object-fit:cover;border-radius:8px}
+.lib{width:100%;max-width:1100px;display:grid;gap:14px;align-self:start}
+.libbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.libbar label.b{display:inline-flex;align-items:center;cursor:pointer}
+.lsel{display:grid;gap:2px;font-size:13px;color:var(--mut)}.lsel select,#lq{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px;padding:0 10px}
+#lq{flex:1 1 200px}
+.pend{background:var(--panel);border:2px solid var(--acc);border-radius:14px;padding:14px;display:grid;gap:10px}
+.prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.prow img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.prow input,.prow select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px;padding:0 10px}.prow input{flex:1 1 160px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+.li.hid{opacity:.55}.lh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.exs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ex{position:relative}.exb{width:60px;height:60px;border-radius:12px;border:3px solid transparent;background:#fff;padding:0;display:grid;place-items:center;cursor:pointer;overflow:hidden;opacity:.4}
+.ex.on .exb{border-color:var(--acc);opacity:1}.exb img{width:100%;height:100%;object-fit:cover}.exb .emo{font-size:38px}
+.exdel{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;border-radius:12px;border:0;background:#333;color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0 6px}.exdel.sure{background:var(--no)}
+.exadd{width:60px;height:60px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font-size:28px;color:var(--mut);cursor:pointer}
+.chk.sm{display:flex;gap:6px;align-items:center;font-size:14px}.chk.sm input{width:20px;height:20px}
 /* data */
 .data{width:100%;max-width:1100px;display:grid;gap:18px;align-self:start}
 .data h2{margin:0;font-size:22px}
@@ -316,6 +337,40 @@ const SCENES={
  street:{name:'Street',bg:'linear-gradient(#bfe3ff 0 46%,#ced4da 46% 56%,#6c757d 56% 86%,#ced4da 86%)',items:[['☁️','cloud',40,12,8],['🏫','school',14,30,15],['🏠','house',40,32,12],['🏥','hospital',66,30,14],['🌳','tree',88,34,12],['🚦','traffic light',54,46,8],['🚶','person walking',28,50,8],['🐕','dog',78,51,7],['🚗','car',18,64,10],['🚌','bus',46,68,13],['🚒','fire truck',78,74,13],['🚓','police car',30,80,10],['🚲','bike',64,93,8]]}
 };
 
+
+/* ---------- stimulus library: photos + exemplar choice ---------- */
+// Photos live in IndexedDB on this device (blobs, resized). Each picture item can have several exemplars:
+// its emoji, emoji variants, and any photos labeled with the same name. SEL holds per-item exclusions and hides.
+const LIBSETS=[['objects','Common objects'],['actions','Actions (verbs)'],['emotions','Emotions'],['helpers','Community helpers'],['reinforcers','Reinforcers (mand board)']];
+const VMAP={dog:VARS[0][1],cat:VARS[1][1],car:VARS[2][1],tree:VARS[3][1],flower:VARS[4][1],bird:VARS[5][1],fish:VARS[6][1],shoes:VARS[7][1],hat:VARS[8][1],ball:VARS[9][1],apple:VARS[10][1],house:VARS[11][1],sailboat:VARS[12][1],phone:VARS[14][1],book:VARS[15][1],star:VARS[17][1],bear:['🐻','🐻‍❄️'],clock:VARS[19][1],'birthday cake':VARS[20][1],monkey:VARS[21][1],horse:VARS[22][1],pig:VARS[23][1],cow:VARS[24][1],ladybug:['🐞','🐛','🐜']};
+let PH=[];let SEL=store.get('sel',{});const saveSel=()=>store.set('sel',SEL);
+const picMode=()=>store.get('picMode','photos');
+const DB={db:null,
+ open(){return new Promise((res,rej)=>{try{if(!('indexedDB' in window))return rej(new Error('no indexedDB'));const r=indexedDB.open('vbk',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('photos'))r.result.createObjectStore('photos',{keyPath:'id'})};r.onsuccess=()=>{DB.db=r.result;res(DB.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+ tx(mode,fn){return new Promise((res,rej)=>{try{const t=DB.db.transaction('photos',mode);const st=t.objectStore('photos');const out=fn(st);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}catch(e){rej(e)}})},
+ all(){return DB.tx('readonly',st=>st.getAll())},put(o){return DB.tx('readwrite',st=>st.put(o))},del(id){return DB.tx('readwrite',st=>st.delete(id))}
+};
+const libReady=DB.open().then(()=>DB.all()).then(rows=>{PH=(rows||[]).map(r=>({...r,url:URL.createObjectURL(r.blob)}));}).catch(()=>{PH=[]});
+const lkey=(set,label)=>set+':'+String(label).toLowerCase();
+const baseItems=set=>set==='objects'?OBJ:set==='actions'?ACTIONS:set==='emotions'?EMOTIONS:set==='helpers'?HELPERS:set==='reinforcers'?REINF.map(([e,label])=>({e,label})):[];
+function customItems(set){const seen=new Set(baseItems(set).map(x=>x.label.toLowerCase()));const out=new Map();PH.filter(p=>p.set===set&&!seen.has(p.label.toLowerCase())).forEach(p=>{const k=p.label.toLowerCase();if(!out.has(k))out.set(k,{label:p.label,cls:p.cls||'custom',fn:'',feats:[],custom:1})});return [...out.values()]}
+function allItems(set){return [...baseItems(set),...customItems(set)]}
+function exemplars(set,it){const out=[];if(it.e)out.push({id:'e',e:it.e});(set==='objects'?VMAP[it.label]||[]:[]).forEach(v=>{if(v!==it.e)out.push({id:'v:'+v,e:v})});PH.filter(p=>p.set===set&&p.label.toLowerCase()===it.label.toLowerCase()).forEach(p=>out.push({id:'p:'+p.id,url:p.url,photo:1}));return out}
+function activeEx(set,it,ignoreMode){const s=SEL[lkey(set,it.label)]||{};const all=exemplars(set,it);let a=all.filter(x=>!(s.x||[]).includes(x.id));if(!a.length)a=all;if(ignoreMode)return a;const m=picMode();if(m==='emoji'){const em=a.filter(x=>x.e);if(em.length)a=em.slice(0,1)}else if(m==='photos'){const ph=a.filter(x=>x.url);if(ph.length)a=ph}return a}
+const isHidden=(set,it)=>!!(SEL[lkey(set,it.label)]||{}).off;
+const withEx=(set,it)=>{const a=activeEx(set,it);return a.length?{...it,_ex:pick(a)}:it};
+const libPool=(set,filter)=>allItems(set).filter(it=>!isHidden(set,it)&&(!filter||filter(it))).map(it=>withEx(set,it));
+const exNote=it=>it&&it._ex?(it._ex.url?'photo':it._ex.id==='e'?'':'alt picture'):'';
+async function shrink(file,max=1000){
+ const draw=(src,w,h)=>{const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.85))};
+ try{if(window.createImageBitmap){const b=await createImageBitmap(file,{imageOrientation:'from-image'});return await draw(b,b.width,b.height)}}catch(e){}
+ return await new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=async()=>{try{res(await draw(im,im.naturalWidth,im.naturalHeight))}catch(e){rej(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Could not read that image'))};im.src=u});
+}
+async function addPhoto(set,label,cls,blob){const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),set,label:label.trim(),cls:cls||'',blob,created:Date.now()};await DB.put(o);PH.push({...o,url:URL.createObjectURL(blob)});return o}
+async function delPhoto(id){await DB.del(id);const i=PH.findIndex(p=>p.id===id);if(i>=0){URL.revokeObjectURL(PH[i].url);PH.splice(i,1)}}
+const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+const dataToBlob=async d=>(await fetch(d)).blob();
+
 /* ---------- session & data ---------- */
 const S={log:store.get('log',[]),start:store.get('start',Date.now())};
 if(!store.get('start',null))store.set('start',S.start);
@@ -371,17 +426,21 @@ const C=(d,k,def)=>cfg(d,k,def);
 
 /* ---------- stimulus rendering ---------- */
 function stim(it){
+ const x=it._ex;
+ if(x&&x.url)return `<img class="ph" src="${x.url}" alt="${esc(it.label||'')}" draggable="false">`;
+ if(x&&x.e)return `<span class="emo" role="img" aria-label="${esc(it.label||'')}">${x.e}</span>`;
  if(it.e)return `<span class="emo" role="img" aria-label="${esc(it.label||'')}">${it.e}</span>`;
  if(it.svg)return `<span class="svg" role="img" aria-label="${esc(it.label||'')}">${it.svg}</span>`;
  if(it.html)return it.html;
  const t=String(it.txt);return `<span class="t${t.length>2?' w':''}">${esc(t)}</span>`;
 }
 const SETNAMES=[['objects','Common objects'],['actions','Actions (verbs)'],['colors','Colors'],['shapes','Shapes'],['adjectives','Adjectives (pairs)'],['preps','Prepositions'],['emotions','Emotions'],['helpers','Community helpers']];
-const CATOPTS=[['all','All categories'],...Object.entries(CLS)];
+const CATOPTS=[['all','All categories'],...Object.entries(CLS),['custom','My photos (new items)']];
+CLS.custom='My photos';
 function setPool(set,cat){
  switch(set){
-  case 'objects':return cat&&cat!=='all'?OBJ.filter(o=>o.cls===cat):OBJ;
-  case 'actions':return ACTIONS;case 'colors':return COLOR_ITEMS;case 'shapes':return SHAPE_ITEMS;case 'adjectives':return ADJ;case 'preps':return PREPS;case 'emotions':return EMOTIONS;case 'helpers':return HELPERS;
+  case 'objects':return libPool('objects',cat&&cat!=='all'?o=>o.cls===cat:null);
+  case 'actions':return libPool('actions');case 'colors':return COLOR_ITEMS;case 'shapes':return SHAPE_ITEMS;case 'adjectives':return ADJ;case 'preps':return PREPS;case 'emotions':return libPool('emotions');case 'helpers':return libPool('helpers');
  }return OBJ;
 }
 function lrPrompt(set,it){
@@ -398,7 +457,7 @@ function deck(o){
  const draw=()=>{const it=order[i];st.innerHTML=`<div class="deck"><div class="card${o.textual?' tx':''}">${o.face(it)}</div><p class="ans${showAns?'':' hid'}">${esc(o.ans(it))}${o.sub&&o.sub(it)?`<small>${esc(o.sub(it))}</small>`:''}</p><div class="nav"><button class="b" data-a="prev" aria-label="Previous card">‹ Prev</button><span class="pos">${i+1} / ${order.length}</span><button class="b" data-a="next" aria-label="Next card">Next ›</button><button class="b" data-a="say">Speak</button><button class="b" data-a="ans">${showAns?'Hide':'Show'} answer</button><button class="b" data-a="shuf">Shuffle</button></div></div>`;if(o.autoSay)say(o.speak?o.speak(it):'')};
  const nx=d=>{i=(i+d+order.length)%order.length;draw()};
  st.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='prev')nx(-1);if(a==='next')nx(1);if(a==='say')say(o.speak?o.speak(order[i]):o.ans(order[i]));if(a==='ans'){showAns=!showAns;store.set('showAns',showAns);draw()}if(a==='shuf'){order=shuf(order);i=0;draw()}};
- scoreBar(r=>{rec(o.domain,o.task,o.ans(order[i]),r);nx(1)});
+ scoreBar(r=>{rec(o.domain,o.task,o.ans(order[i]),r,exNote(order[i]));nx(1)});
  KEYS.left=()=>nx(-1);KEYS.right=()=>nx(1);KEYS.space=()=>say(o.speak?o.speak(order[i]):o.ans(order[i]));
  draw();
 }
@@ -414,7 +473,7 @@ function arrTask(o){
  const newT=()=>{clearTimeout(timer);t=o.gen();done=false;draw();say(t.say||t.prompt)};
  const draw=()=>{const n=t.opts.length;st.innerHTML=`<div class="trial"><div class="prompt"><span>${esc(t.prompt)}</span><button class="b sm" data-a="say">Repeat</button></div>${t.sample?`<div class="sample${t.wide?' wide':''}">${t.sample}</div>`:''}<div class="arr" style="--c:${cols(n)};--r:${Math.ceil(n/cols(n))+(t.sample?1:0)}">${t.opts.map((h,k)=>`<button class="opt" data-k="${k}" aria-label="Option ${k+1}">${h}</button>`).join('')}</div></div>`};
  st.onclick=e=>{if(e.target.closest('[data-a=say]')){say(t.say||t.prompt);return}const b=e.target.closest('.opt');if(!b||done)return;done=true;const k=+b.dataset.k,ok=k===t.ci;
-  rec(o.domain,o.task,t.target,ok?'+':'-',ok?'':'chose '+(t.names?t.names[k]:'#'+(k+1)));
+  rec(o.domain,o.task,t.target,ok?'+':'-',[ok?'':'chose '+(t.names?t.names[k]:'#'+(k+1)),t.note||''].filter(Boolean).join('; '));
   if(fb()){b.classList.add(ok?'good':'bad');if(!ok)st.querySelectorAll('.opt')[t.ci].classList.add('good')}else b.classList.add('key');
   timer=setTimeout(newT,fb()?900:450)};
  scoreBar(r=>{rec(o.domain,o.task,t.target,r,'scored by assessor');newT()},'<button class="b" data-x="skip">Skip</button><button class="b" data-x="key">Show key</button>',x=>{if(x==='skip')newT();if(x==='key')st.querySelectorAll('.opt')[t.ci]?.classList.toggle('good')});
@@ -426,7 +485,7 @@ function lrGen(set,cat,n){
   let pool=setPool(set,cat),target,opts;
   if(set==='adjectives'){target=pick(pool);opts=shuf(pool.filter(a=>a.pair===target.pair))}
   else{target=pick(pool);const others=pool.filter(x=>x.label!==target.label&&x.e!==target.e);opts=shuf([target,...take(others,Math.min(n,pool.length)-1)])}
-  return{prompt:lrPrompt(set,target),target:target.label,opts:opts.map(stim),names:opts.map(x=>x.label),ci:opts.indexOf(target)};
+  return{prompt:lrPrompt(set,target),target:target.label,opts:opts.map(stim),names:opts.map(x=>x.label),ci:opts.indexOf(target),note:exNote(target)};
  };
 }
 
@@ -441,20 +500,21 @@ R.mand=()=>{
  const d='mand';const mode=C(d,'mode','items');
  tools(d,[{type:'sel',k:'mode',label:'Board',opts:[['items','Items & activities'],['actions','Actions & help']],def:'items'}],'Tap an item each time the learner mands for it. Choose the prompt level first; independent mands score +, prompted mands score P.');
  const custom=store.get('mandCustom',[]);
- const base=(mode==='items'?REINF:MAND_ACT).map(([e,l])=>({e,label:l}));
- const items=[...base,...(mode==='items'?custom.map(c=>({...c,custom:1})):[])];
+ const base=mode==='items'?libPool('reinforcers'):MAND_ACT.map(([e,l])=>({e,label:l}));
+ const items=[...base,...(mode==='items'?custom.map(c=>({...c,mc:1})):[])];
  let lvl=store.get('mandLvl','I');const t0=store.get('mandT0',Date.now());store.set('mandT0',t0);
  const counts=()=>{const c={};S.log.filter(x=>x.domain==='mand'&&x.t>=t0).forEach(x=>c[x.target]=(c[x.target]||0)+1);return c};
  const st=$('#stage');
  const draw=()=>{const c=counts(),tot=Object.values(c).reduce((a,b)=>a+b,0),min=Math.max(1,(Date.now()-t0)/60000);
   st.innerHTML=`<div class="obs" style="max-width:1100px"><div class="nav" style="justify-content:flex-start"><span class="seg" role="group" aria-label="Prompt level">${[['I','Independent'],['E','Echoic prompt'],['M','Imitative prompt'],['F','Full prompt']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${lvl===k}">${l}</button>`).join('')}</span><span class="pill" style="background:var(--panel);border:1px solid var(--line)">${tot} mands · ${(tot/min).toFixed(1)}/min</span><button class="b sm" data-a="reset">Reset tally</button></div>
-  <div class="mb">${items.map((it,k)=>`<button class="mi" data-i="${k}">${c[it.label]?`<span class="n">${c[it.label]}</span>`:''}${it.custom?`<span class="x" data-del="${esc(it.label)}" aria-label="Remove">✕</span>`:''}<span class="emo">${esc(it.e||'⭐')}</span><b>${esc(it.label)}</b></button>`).join('')}</div>
-  ${mode==='items'?`<form class="dlg" id="addf"><b>Add a reinforcer</b><input id="ae" placeholder="Emoji (optional)" maxlength="4" style="width:130px;min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--panel)"><input id="al" placeholder="Name, e.g. slime" required style="min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--panel)"><button class="b acc">Add</button></form>`:''}</div>`};
+  <div class="mb">${items.map((it,k)=>`<button class="mi" data-i="${k}">${c[it.label]?`<span class="n">${c[it.label]}</span>`:''}${it.mc?`<span class="x" data-del="${esc(it.label)}" aria-label="Remove">✕</span>`:''}${(it._ex||it.e)?stim(it):'<span class="emo">⭐</span>'}<b>${esc(it.label)}</b></button>`).join('')}</div>
+  ${mode==='items'?`<form class="dlg" id="addf"><b>Add a reinforcer</b><input id="ae" placeholder="Emoji (optional)" maxlength="4" style="width:130px;min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--panel)"><input id="al" placeholder="Name, e.g. slime" required style="min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--panel)"><label class="b" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">Photo <input id="aph" type="file" accept="image/*" style="width:0;height:0;opacity:0;position:absolute"><span id="aphn" class="note"></span></label><button class="b acc">Add</button><span class="note">Manage reinforcer photos in Stimulus library.</span></form>`:''}</div>`};
  st.onclick=e=>{const del=e.target.closest('[data-del]');if(del){e.stopPropagation();store.set('mandCustom',custom.filter(c=>c.label!==del.dataset.del));go();return}
   const l=e.target.closest('[data-l]');if(l){lvl=l.dataset.l;store.set('mandLvl',lvl);draw();return}
   if(e.target.closest('[data-a=reset]')){store.set('mandT0',Date.now());go();return}
   const m=e.target.closest('.mi');if(m){const it=items[+m.dataset.i];rec('mand',mode==='items'?'mand board':'mand for actions',it.label,lvl==='I'?'+':'P',{I:'independent',E:'echoic prompt',M:'imitative prompt',F:'full prompt'}[lvl]);draw()}};
- st.onsubmit=e=>{e.preventDefault();const l=$('#al').value.trim();if(!l)return;custom.push({e:$('#ae').value.trim()||'⭐',label:l});store.set('mandCustom',custom);go()};
+ st.onchange=e=>{if(e.target.id==='aph'){const f=e.target.files[0];$('#aphn').textContent=f?'1 photo':''}};
+ st.onsubmit=async e=>{e.preventDefault();const l=$('#al').value.trim();if(!l)return;const f=$('#aph').files[0];if(f){try{await addPhoto('reinforcers',l,'',await shrink(f))}catch(err){$('#aphn').textContent='Could not read that photo'}go();return}custom.push({e:$('#ae').value.trim()||'⭐',label:l});store.set('mandCustom',custom);go()};
  $('#score').innerHTML=msPill()+'<span class="lab">Each tap logs one mand.</span><span class="last" id="last"></span>';
  draw();
 };
@@ -492,7 +552,7 @@ R.vpmts=()=>{
   arrTask({domain:d,task:'Identical match',gen:()=>{const pool=setPool('objects',C(d,'cat','all'));const t=pick(pool);const o=shuf([t,...take(pool.filter(x=>x!==t),Math.min(+C(d,'n',4),pool.length)-1)]);return{prompt:'Match',say:'Match',sample:stim(t),target:t.label,opts:o.map(stim),names:o.map(x=>x.label),ci:o.indexOf(t)}}});
  }else if(mode==='nonid'){
   tools(d,[modeCtl,fs,fbCtl],'Same item, different picture: a sample dog matches a different-looking dog.');
-  arrTask({domain:d,task:'Non-identical match',gen:()=>{const g=pick(VARS),[a,b]=take(g[1],2);const others=take(VARS.filter(x=>x!==g),+C(d,'n',4)-1).map(x=>({e:pick(x[1]),label:x[0]}));const o=shuf([{e:b,label:g[0]},...others]);return{prompt:'Match',say:'Match',sample:stim({e:a,label:g[0]}),target:g[0],opts:o.map(stim),names:o.map(x=>x.label),ci:o.findIndex(x=>x.e===b)}}});
+  arrTask({domain:d,task:'Non-identical match',gen:()=>{const n=+C(d,'n',4);const items=allItems('objects').filter(it=>!isHidden('objects',it));const grp=items.map(it=>({label:it.label,ex:activeEx('objects',it,true)})).filter(g=>g.ex.length>1);const extra=VARS.filter(v=>!grp.some(g=>g.label===v[0])&&!VMAP[v[0]]).map(v=>({label:v[0],ex:v[1].map(e=>({id:'v:'+e,e}))}));const G=[...grp,...extra];const withPh=G.filter(g=>g.ex.filter(x=>x.url).length>=1);const g=withPh.length&&Math.random()<.6?pick(withPh):pick(G);const pref=g.ex.filter(x=>x.url);const [a,b]=pref.length>=2&&Math.random()<.7?take(pref,2):take(g.ex,2);const others=take(items.filter(it=>it.label!==g.label),n-1).map(it=>withEx('objects',it));const corr={label:g.label,_ex:b};const o=shuf([corr,...others]);return{prompt:'Match',say:'Match',sample:stim({label:g.label,_ex:a}),target:g.label,opts:o.map(stim),names:o.map(x=>x.label),ci:o.indexOf(corr),note:[a,b].some(x=>x.url)?'photo':''}}});
  }else if(mode==='color'){
   tools(d,[modeCtl,fs,fbCtl],'Each option is a different shape, so color is the only thing to match on.');
   arrTask({domain:d,task:'Color match',gen:()=>{const n=+C(d,'n',4);const cs=take(COLORS,n),t=cs[0],sh=take(Object.keys(SHAPES),n+1);const o=shuf(cs.map((c,k)=>({c,s:sh[k+1]})));return{prompt:'Match the color',sample:`<span class="svg">${shapeSVG(sh[0],t[1])}</span>`,target:t[0],opts:o.map(x=>`<span class="svg">${shapeSVG(x.s,x.c[1])}</span>`),names:o.map(x=>x.c[0]),ci:o.findIndex(x=>x.c===t)}}});
@@ -520,8 +580,8 @@ R.vpmts=()=>{
 };
 function sortTask(d){
  const nb=+C(d,'bins',3),per=+C(d,'per',3),st=$('#stage');
- const cats=take(['animal','food','clothing','toy','vehicle','body','school','drink','household'].filter(c=>OBJ.filter(o=>o.cls===c).length>=per),nb);
- let items=shuf(cats.flatMap(c=>take(OBJ.filter(o=>o.cls===c),per))),sel=null,err=0,placed=0;const t0=Date.now();const placedIn={};cats.forEach(c=>placedIn[c]=[]);
+ const POOL=setPool('objects','all');const cats=take(['animal','food','clothing','toy','vehicle','body','school','drink','household'].filter(c=>POOL.filter(o=>o.cls===c).length>=per),nb);
+ let items=shuf(cats.flatMap(c=>take(POOL.filter(o=>o.cls===c),per))),sel=null,err=0,placed=0;const t0=Date.now();const placedIn={};cats.forEach(c=>placedIn[c]=[]);
  const draw=()=>{st.innerHTML=`<div class="board"><div class="prompt">Put them where they go</div><div class="bins" style="--c:${Math.min(nb,cols(nb))}">${cats.map(c=>`<div class="bin" data-c="${c}"><h3>${esc(CLS[c])}</h3>${placedIn[c].map(o=>stim(o)).join('')}</div>`).join('')}</div><div class="tray">${items.map((o,k)=>`<button class="chip${sel===k?' sel':''}" data-k="${k}">${stim(o)}</button>`).join('')}</div>${!items.length?`<p class="ans">Done · ${err} error${err===1?'':'s'} · ${fmt(Date.now()-t0)}</p><button class="b acc" data-a="again">New set</button>`:''}</div>`};
  st.onclick=e=>{if(e.target.closest('[data-a=again]')){sortTask(d);return}const ch=e.target.closest('.chip');if(ch){sel=+ch.dataset.k;draw();return}const b=e.target.closest('.bin');if(b&&sel!=null){const o=items[sel];if(o.cls===b.dataset.c){placedIn[o.cls].push(o);items.splice(sel,1);sel=null;placed++;draw();if(!items.length)rec(d,'Sort '+nb+' categories',cats.map(c=>CLS[c]).join(' / '),err?'-':'+',`${err} errors, ${fmt(Date.now()-t0)}`)}else{err++;const el=st.querySelector(`.chip[data-k="${sel}"]`);el&&el.classList.add('shake');setTimeout(()=>{sel=null;draw()},360)}}};
  scoreBar(r=>{rec(d,'Sort (assessor)',cats.map(c=>CLS[c]).join(' / '),r);sortTask(d)},'<button class="b" data-x="new">New set</button>',x=>sortTask(d));
@@ -595,7 +655,7 @@ R.echoic=()=>{
  const d='echoic';
  tools(d,[{type:'sel',k:'type',label:'Level',opts:[['all','All'],...[...new Set(ECHO.map(x=>x[0]))].map(x=>[x,x[0].toUpperCase()+x.slice(1)]),['nouns','Picture names (objects set)']],def:'all'}],'Say “Say …” and model the sound or word yourself. Speak plays a recorded-voice model if you need one.');
  const ty=C(d,'type','all');
- if(ty==='nouns')deck({domain:d,task:'Echoic · picture names',items:OBJ,face:stim,ans:o=>o.label,speak:o=>'Say '+o.label});
+ if(ty==='nouns')deck({domain:d,task:'Echoic · picture names',items:setPool('objects','all'),face:stim,ans:o=>o.label,speak:o=>'Say '+o.label});
  else deck({domain:d,task:'Echoic · '+ty,items:ECHO.filter(x=>ty==='all'||x[0]===ty),face:x=>`<div class="q">${esc(x[1])}<small>${esc(x[0])}</small></div>`,ans:x=>x[1],speak:x=>x[1].replace(/\(.*\)/,''),textual:1});
 };
 R.lrffc=()=>{
@@ -603,8 +663,9 @@ R.lrffc=()=>{
  tools(d,[{type:'sel',k:'type',label:'Question type',opts:[['mix','Mixed'],['fn','Function (“Which one do you …?”)'],['feat','Feature (“Which one has …?”)'],['class','Class (“Find the animal”)'],['who','Community helpers (“Who …?”)']],def:'mix'},fieldCtl(5),fbCtl],'Distractors never share the function, feature or class being asked about.');
  const ty=C(d,'type','mix'),n=+C(d,'n',5);
  arrTask({domain:d,task:'LRFFC · '+ty,gen:()=>{
+  const OBJ=setPool('objects','all'),HELPERS=setPool('helpers');
   const t=ty==='mix'?pick(['fn','fn','feat','class','who']):ty;let q,target,dis;
-  if(t==='who'){target=pick(HELPERS);q=`Who ${target.who}?`;dis=take(HELPERS.filter(h=>h!==target),n-1)}
+  if(t==='who'){target=pick(HELPERS.filter(h=>h.who));q=`Who ${target.who}?`;dis=take(HELPERS.filter(h=>h.label!==target.label),n-1)}
   else if(t==='class'){const c=pick(Object.keys(CLS_Q));target=pick(OBJ.filter(o=>o.cls===c));q=`Find the ${CLS_Q[c]}`;const ex=[c,...(CEX[c]||[])];dis=take(OBJ.filter(o=>!ex.includes(o.cls)),n-1)}
   else if(t==='feat'){const fs=[...new Set(OBJ.flatMap(o=>o.feats))];const f=pick(fs);target=pick(OBJ.filter(o=>o.feats.includes(f)));q=`Which one ${f}?`;dis=take(OBJ.filter(o=>!o.feats.includes(f)&&(f.startsWith('says')||o.cls!==target.cls)),n-1)}
   else{const fns=[...new Set(OBJ.filter(o=>o.fn).map(o=>o.fn))];const f0=pick(fns);target=pick(OBJ.filter(o=>o.fn===f0));const fn=target.fn;q=`Which one do you ${fn}?`;const ex=FEX[fn]||[];dis=take(OBJ.filter(o=>o.fn!==fn&&o.cls!==target.cls&&!ex.includes(o.cls)),n-1)}
@@ -683,6 +744,46 @@ function traceTask(d,tc){
  scoreBar(r=>{rec(d,'Trace/copy · '+g,list[i]||'free draw',r,C(d,'faint',true)?'with guide':'copy, no guide');i=(i+1)%list.length;guide()});
 }
 
+
+R.library=()=>{
+ const d='library',set=C(d,'set','objects'),cat=C(d,'cat','all'),only=C(d,'only','all');
+ tools(d,[{type:'sel',k:'set',label:'Stimulus set',opts:LIBSETS,def:'objects'},...(set==='objects'?[{type:'sel',k:'cat',label:'Category',opts:CATOPTS,def:'all'}]:[]),{type:'sel',k:'only',label:'Show',opts:[['all','All items'],['photos','Items with photos'],['hidden','Hidden items'],['variety','Items with 2+ pictures']],def:'all'}],
+  'Add your own photos (take one with the camera or pick from Photos), then choose which pictures each item uses. Tasks rotate through the selected pictures, which builds generalization across exemplars. Photos stay on this iPad; use Share library to copy a library to other iPads.');
+ const st=$('#stage');let q=store.get('libq','');let pending=[];let confirmDel=null;
+ const mode=picMode();
+ const items=()=>allItems(set).filter(it=>(set!=='objects'||cat==='all'||it.cls===cat)&&(!q||it.label.toLowerCase().includes(q.toLowerCase()))&&(only==='all'||(only==='photos'&&exemplars(set,it).some(x=>x.url))||(only==='hidden'&&isHidden(set,it))||(only==='variety'&&exemplars(set,it).length>1)));
+ const chip=(set,it,x)=>{const s=SEL[lkey(set,it.label)]||{};const on=!(s.x||[]).includes(x.id);return `<span class="ex${on?' on':''}"><button class="exb" data-tog="${esc(x.id)}" data-lab="${esc(it.label)}" aria-pressed="${on}" aria-label="${on?'Using':'Not using'} this picture of ${esc(it.label)}">${x.url?`<img src="${x.url}" alt="" draggable="false">`:`<span class="emo">${x.e}</span>`}</button>${x.url?`<button class="exdel${confirmDel===x.id?' sure':''}" data-del="${esc(x.id.slice(2))}" aria-label="Delete photo">${confirmDel===x.id?'Delete?':'×'}</button>`:''}</span>`};
+ const draw=()=>{const list=items();const nPh=PH.filter(p=>p.set===set).length;
+  st.innerHTML=`<div class="lib">
+  <div class="libbar"><label class="b acc">Take photo<input type="file" accept="image/*" capture="environment" data-add="cam" hidden></label><label class="b">Choose photos<input type="file" accept="image/*" multiple data-add="pick" hidden></label>
+   <label class="lsel">Pictures in tasks<select id="pm"><option value="photos"${mode==='photos'?' selected':''}>Photos first, rotate them</option><option value="all"${mode==='all'?' selected':''}>Rotate every selected picture</option><option value="emoji"${mode==='emoji'?' selected':''}>Drawings only</option></select></label>
+   <input id="lq" type="search" placeholder="Search ${esc(LIBSETS.find(x=>x[0]===set)[1].toLowerCase())}" value="${esc(q)}" aria-label="Search items"></div>
+  ${pending.length?`<div class="pend"><b>Name ${pending.length===1?'this photo':'these photos'}</b><p class="note">Use an existing name (it appears as you type) to add the photo as another picture of that item, or type a new name to make a new item.</p>${pending.map((p,k)=>`<div class="prow"><img src="${p.url}" alt=""><input data-pl="${k}" value="${esc(p.label)}" placeholder="Name, e.g. cup" list="labs" autocapitalize="none">${set==='objects'?`<select data-pc="${k}">${Object.entries(CLS).map(([v,l])=>`<option value="${v}"${p.cls===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`:''}<button class="b sm" data-drop="${k}">Remove</button></div>`).join('')}<datalist id="labs">${allItems(set).map(it=>`<option value="${esc(it.label)}">`).join('')}</datalist><div class="nav" style="justify-content:flex-start"><button class="b acc" data-a="savep">Save ${pending.length} photo${pending.length===1?'':'s'}</button><button class="b" data-a="cancelp">Cancel</button><span id="perr" class="note"></span></div></div>`:''}
+  <p class="note">${list.length} item${list.length===1?'':'s'} · ${nPh} photo${nPh===1?'':'s'} in this set. Tap a picture to turn it on or off for that item.</p>
+  <div class="lgrid">${list.map(it=>{const ex=exemplars(set,it),hid=isHidden(set,it);return `<div class="li${hid?' hid':''}"><div class="lh"><b>${esc(it.label)}</b>${it.cls&&set==='objects'?`<span class="note">${esc(CLS[it.cls]||it.cls)}</span>`:''}</div><div class="exs">${ex.map(x=>chip(set,it,x)).join('')}<label class="exadd" title="Add a photo of ${esc(it.label)}">+<input type="file" accept="image/*" data-for="${esc(it.label)}" data-cls="${esc(it.cls||'')}" hidden></label></div><label class="chk sm"><input type="checkbox" data-hide="${esc(it.label)}"${hid?'':' checked'}> Use in tasks</label></div>`}).join('')||'<p class="note">No items match.</p>'}</div>
+  <div class="dlg"><b>Share this library</b><span class="note">Send every photo and picture choice to another iPad (AirDrop, Drive, email), then open the file there with Import.</span><button class="b" data-a="exp">Share library file</button><label class="b">Import library<input type="file" accept=".json,application/json" data-imp hidden></label><span id="lmsg" class="note"></span></div>
+  </div>`;};
+ const msg=t=>{const m=$('#lmsg');if(m)m.textContent=t};
+ const takeFiles=async(files,forLabel,cls)=>{for(const f of files){try{const b=await shrink(f);if(forLabel){try{await addPhoto(set,forLabel,cls,b)}catch(err){pending.push({blob:b,url:URL.createObjectURL(b),label:forLabel,cls})}}else pending.push({blob:b,url:URL.createObjectURL(b),label:'',cls:cat!=='all'&&cat!=='custom'?cat:'custom'})}catch(e){}}draw()};
+ st.onchange=async e=>{const t=e.target;
+  if(t.id==='pm'){store.set('picMode',t.value);return}
+  if(t.dataset.add){await takeFiles([...t.files]);return}
+  if(t.dataset.for!==undefined){await takeFiles([...t.files],t.dataset.for,t.dataset.cls);return}
+  if(t.dataset.hide!==undefined){const k=lkey(set,t.dataset.hide);SEL[k]=SEL[k]||{};SEL[k].off=!t.checked;saveSel();draw();return}
+  if(t.dataset.pc!==undefined){pending[+t.dataset.pc].cls=t.value;return}
+  if(t.dataset.imp!==undefined){const f=t.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.photos))throw new Error('Not a VB-MAPP Kit library file');let n=0;for(const p of j.photos){if(!p||!p.data||!p.label||!/^data:image\//.test(p.data))continue;if(PH.some(x=>x.set===p.set&&x.label===p.label&&x.blob&&x.blob.size===p.size&&p.size))continue;const b=await dataToBlob(p.data);const o=await addPhoto(String(p.set||'objects'),String(p.label).slice(0,60),String(p.cls||''),b);n++}if(j.sel&&typeof j.sel==='object'){for(const [k,v] of Object.entries(j.sel)){if(v&&typeof v==='object')SEL[k]={off:!!v.off,x:Array.isArray(v.x)?v.x.filter(s=>typeof s==='string'&&!s.startsWith('p:')):[]}}saveSel()}draw();msg(`Imported ${n} photo${n===1?'':'s'}`)}catch(err){msg('Could not import: '+err.message)}}};
+ st.oninput=e=>{const t=e.target;if(t.id==='lq'){q=t.value;store.set('libq',q);const pos=t.selectionStart;draw();const n=$('#lq');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}if(t.dataset.pl!==undefined)pending[+t.dataset.pl].label=t.value};
+ st.onclick=async e=>{const tg=e.target.closest('[data-tog]');if(tg){const k=lkey(set,tg.dataset.lab);SEL[k]=SEL[k]||{};const x=new Set(SEL[k].x||[]);const id=tg.dataset.tog;x.has(id)?x.delete(id):x.add(id);const it=allItems(set).find(i=>i.label===tg.dataset.lab);if(it&&exemplars(set,it).every(ex=>x.has(ex.id))){x.delete(id)}SEL[k].x=[...x];saveSel();draw();return}
+  const dl=e.target.closest('[data-del]');if(dl){const id='p:'+dl.dataset.del;if(confirmDel!==id){confirmDel=id;draw();return}confirmDel=null;await delPhoto(dl.dataset.del);draw();return}
+  const dr=e.target.closest('[data-drop]');if(dr){pending.splice(+dr.dataset.drop,1);draw();return}
+  const a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='cancelp'){pending=[];draw()}
+  if(a==='savep'){if(pending.some(p=>!p.label.trim())){$('#perr').textContent='Give every photo a name first.';return}try{for(const p of pending){await addPhoto(set,p.label,set==='objects'?p.cls:'',p.blob)}pending=[];draw()}catch(err){$('#perr').textContent='This browser won’t let the kit save photos. Open it from the iPad home-screen app.'}}
+  if(a==='exp'){msg('Packing…');try{const photos=[];for(const p of PH)photos.push({set:p.set,label:p.label,cls:p.cls,size:p.blob.size,data:await blobToData(p.blob)});const txt=JSON.stringify({app:'vbmapp-kit',version:1,exported:new Date().toISOString(),photos,sel:SEL});const nm=`vbmapp-library-${new Date().toLocaleDateString('en-CA')}.json`;const f=new File([txt],nm,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});msg(`Shared ${photos.length} photos`)}else{const u=URL.createObjectURL(f);const l=document.createElement('a');l.href=u;l.download=nm;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg(`Saved ${nm}`)}}catch(err){if(err&&err.name==='AbortError'){msg('');return}msg('Could not share: '+err.message)}}};
+ $('#score').innerHTML='';
+ libReady.then(draw);draw();
+};
+
 R.data=()=>{
  $('#tools').innerHTML=`<p>Everything logged on this device for the current session, grouped by VB-MAPP milestone. Share or copy it at the end of the session; the milestone column lines up with where the BCBA scores in the VB-MAPP app.</p>`;
  const L=S.log,SC=['+','P','-','NR'];
@@ -736,6 +837,7 @@ const DOMAINS=[
  {id:'intraverbal',name:'Intraverbal',sub:'Fill-ins & questions'},
  {id:'scenes',name:'Scenes',sub:'Picture scenes to tact & search'},
  {id:'academic',name:'Reading, writing & math',sub:'Letters, words, numbers, tracing'},
+ {id:'library',name:'Stimulus library',sub:'Your photos · choose pictures'},
  {id:'data',name:'Session data',sub:'Summary & export'}
 ];
 $('#nav').innerHTML=DOMAINS.map(x=>`<a href="#${x.id}" data-id="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.sub)}</span></a>`).join('');
@@ -748,7 +850,8 @@ function go(){
 }
 window.addEventListener('hashchange',go);
 window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const m={'1':'+','2':'P','3':'-','4':'NR'};if(m[e.key]&&KEYS.score){e.preventDefault();KEYS.score(m[e.key])}else if(e.key==='ArrowRight'&&KEYS.right){KEYS.right()}else if(e.key==='ArrowLeft'&&KEYS.left){KEYS.left()}else if(e.key===' '&&KEYS.space){e.preventDefault();KEYS.space()}});
-updCount();go();
+window.__vbk={PH:()=>PH,SEL:()=>SEL,setPool,isHidden,allItems};
+updCount();go();libReady.then(()=>{if(PH.length&&CUR!=='data')go()});
 }
 </script>
 </body></html>
