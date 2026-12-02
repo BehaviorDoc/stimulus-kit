@@ -1,0 +1,37 @@
+# VB-MAPP Stimulus Kit
+
+Digital stimuli and trial scoring for running VB-MAPP milestone assessments on an iPad (or any tablet or computer). It works offline once it has been opened online, and data stays on the device.
+
+## On an RBT iPad mini
+
+1. Open the site in Safari.
+2. Tap **Share**, then **Add to Home Screen**, then **Add**.
+3. Launch it from the home screen icon. It runs full screen, works without internet in clients' homes, and keeps its session data between launches.
+
+## What's inside
+
+| Domain | Stimuli and tools |
+| --- | --- |
+| Mand | Reinforcer board and action board, prompt levels, mands per minute, custom reinforcers |
+| Tact | ~250 objects in 14 categories, 40 actions, colors, shapes, adjective pairs, prepositions, emotions, community helpers |
+| Listener | Arrays (field 2–10, spoken instruction, auto-scored tap), own body parts, directions at three levels |
+| Visual perceptual & MTS | Identical, non-identical, color and shape matching; category sorting; bead patterns; block design; size order; inset puzzles |
+| Play, social & group | Session timer, renamable tallies, interval sampling with a beep |
+| Motor imitation, echoic, intraverbal | Leveled card decks with answer keys |
+| LRFFC | Function, feature, class and community-helper questions with clean distractors |
+| Scenes | Six picture scenes for tacting, searching and free description |
+| Reading, writing & math | Letters, sight words, word–picture match, numbers, counting, give-me-N, more/fewer, number–quantity match, tracing pad |
+| Session data | Summary by domain, full log, Share CSV file / Copy CSV / Copy summary |
+
+## Using it in a session
+
+- **Present** hides the menus for the learner-facing view. Exit by pressing and holding the button for about a second, so a quick tap from the learner doesn't leave the view.
+- Score with the bar at the bottom: Correct, Prompted, Incorrect, No response. In arrays, the learner's tap scores itself.
+- At the end of a session, open **Session data** and tap **Share CSV file** to send it by AirDrop or email, or save it to Drive.
+- Enter learner initials, not full names. Records stay on the iPad until the RBT starts a new session.
+
+## Notes
+
+- Criteria and scoring rules come from the published VB-MAPP Guide and Protocol (Sundberg). This kit supplies stimuli and records responses; it doesn't reproduce the protocol.
+- Pictures are emoji artwork. iPads use Apple's built-in set; other devices load Noto Color Emoji.
+- Files: `index.html` (the app), `sw.js` (offline cache), `manifest.webmanifest` and icons (home-screen install).
