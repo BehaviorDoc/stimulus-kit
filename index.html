@@ -152,6 +152,14 @@ canvas.trace{background:#fff;border-radius:18px;width:min(900px,94cqw);height:mi
 .mi .ph{width:64px;height:64px;object-fit:cover;border-radius:10px}.mi .emo{font-size:54px}
 .chip .ph{width:72px;height:72px;object-fit:cover;border-radius:10px}.bin .ph{width:46px;height:46px;object-fit:cover;border-radius:8px}
 .lib{width:100%;max-width:1100px;display:grid;gap:14px;align-self:start}
+.bkbar{display:flex;gap:10px;align-items:center;margin-bottom:12px}.bkbar input{min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 12px;background:var(--panel);color:var(--ink);font-size:16px;flex:1;max-width:360px}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%}
+.bkc{background:var(--card);color:var(--cink);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;gap:4px;cursor:pointer;font:inherit;text-align:center}
+.bkc img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:9px;background:#fff}.bkc span{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.bkzoom{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.72);display:grid;place-content:center;justify-items:center;gap:10px;cursor:pointer}.bkzoom[hidden]{display:none}.bkzoom .ans{color:#fff}
+.exbank{position:absolute;left:4px;bottom:4px;background:rgba(22,24,29,.75);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px;pointer-events:none}
+.seqrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}.seqslot{width:min(150px,22vw);aspect-ratio:1;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;background:var(--card);container-type:inline-size}.seqslot .ph{width:92cqw;height:92cqw;object-fit:contain}.seqn{font-size:34px;font-weight:700;color:#9aa0a6}
+.opt.bad{border-color:var(--no)}
 .libbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .libbar label.b{display:inline-flex;align-items:center;cursor:pointer}
 .lsel{display:grid;gap:2px;font-size:13px;color:var(--mut)}.lsel select,#lq{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px;padding:0 10px}
@@ -389,7 +397,7 @@ const lkey=(set,label)=>set+':'+String(label).toLowerCase();
 const baseItems=set=>set==='objects'?OBJ:set==='actions'?ACTIONS:set==='emotions'?EMOTIONS:set==='helpers'?HELPERS:set==='reinforcers'?REINF.map(([e,label])=>({e,label})):[];
 function customItems(set){const seen=new Set(baseItems(set).map(x=>x.label.toLowerCase()));const out=new Map();PH.filter(p=>p.set===set&&!seen.has(p.label.toLowerCase())).forEach(p=>{const k=p.label.toLowerCase();if(!out.has(k))out.set(k,{label:p.label,cls:p.cls||'custom',fn:'',feats:[],custom:1})});return [...out.values()]}
 function allItems(set){return [...baseItems(set),...customItems(set)]}
-function exemplars(set,it){const out=[];if(it.e)out.push({id:'e',e:it.e});(set==='objects'?VMAP[it.label]||[]:[]).forEach(v=>{if(v!==it.e)out.push({id:'v:'+v,e:v})});PH.filter(p=>p.set===set&&p.label.toLowerCase()===it.label.toLowerCase()).forEach(p=>out.push({id:'p:'+p.id,url:p.url,photo:1}));return out}
+function exemplars(set,it){const out=[];if(it.e)out.push({id:'e',e:it.e});(set==='objects'?VMAP[it.label]||[]:[]).forEach(v=>{if(v!==it.e)out.push({id:'v:'+v,e:v})});PH.filter(p=>p.set===set&&p.label.toLowerCase()===it.label.toLowerCase()).forEach(p=>out.push({id:'p:'+p.id,url:p.url,photo:1}));bankEx(set,it.label).forEach(b=>out.push(b));return out}
 function activeEx(set,it,ignoreMode){const s=SEL[lkey(set,it.label)]||{};const all=exemplars(set,it);let a=all.filter(x=>!(s.x||[]).includes(x.id));if(!a.length)a=all;if(ignoreMode)return a;const m=picMode();if(m==='emoji'){const em=a.filter(x=>x.e);if(em.length)a=em.slice(0,1)}else if(m==='photos'){const ph=a.filter(x=>x.url);if(ph.length)a=ph}return a}
 const isHidden=(set,it)=>!!(SEL[lkey(set,it.label)]||{}).off;
 const withEx=(set,it)=>{const a=activeEx(set,it);return a.length?{...it,_ex:pick(a)}:it};
@@ -405,13 +413,48 @@ async function delPhoto(id){await DB.del(id);const i=PH.findIndex(p=>p.id===id);
 const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 const dataToBlob=async d=>(await fetch(d)).blob();
 
+/* ---------- picture bank: ACT's photo library (bank/bank.json + bank/<topic>/*.jpg) ---------- */
+// ~2,100 real photos sorted by topic. They are their own page (Picture bank) and also attach as extra
+// pictures to matching built-in items (dog, cup, running, happy …) so every task can rotate real photos.
+let BANK={topics:[],items:[]};const BMAP={objects:new Map(),actions:new Map(),emotions:new Map()};
+const bankOn=()=>store.get('bankInTasks',true);
+const BANK_CACHE='vbk-bank-v1';
+const bnorm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const bsing=s=>s.replace(/(ies)$/,'y').replace(/(oes|ches|shes|sses|xes)$/,m=>m.slice(0,-2)).replace(/([^s])s$/,'$1');
+const BALIAS={objects:{bicycle:'bike',bunny:'bunny',rabbit:'bunny',puppy:'dog',kitten:'cat',sofa:'couch',telephone:'phone','cell phone':'phone',airplane:'airplane',plane:'airplane',firetruck:'fire truck','fire truck with ladder':'fire truck',boat:'sailboat',crayons:'crayon',pencils:'pencil',shoe:'shoes',sock:'socks',jeans:'pants','jean pant':'pants',jacket:'coat',glove:'gloves',bananas:'banana',carrots:'carrot',grape:'grapes',strawberries:'strawberry',cookies:'cookie',lego:'blocks',balloons:'balloon',refrigerator:'fridge',bathtubb:'bathtub',cup:'cup',drum:'drum',guitar:'guitar',ball:'ball',baseball:'ball',football:'ball',soccer:'ball'},
+ actions:{kicking:'kicking',sleeping:'sleeping',running:'running',walking:'walking',swimming:'swimming',climbing:'climbing',dancing:'dancing',clapping:'clapping',waving:'waving',crying:'crying',laughing:'laughing',sitting:'sitting',typing:'typing',riding:'riding a bike',eating:'eating',hugging:'hugging','playing guitar':'singing',cooking:'cooking',coloring:'painting',painting:'painting',writing:'writing',throwing:'throwing',sneezing:'sneezing',yawning:'yawning'},
+ emotions:{angry:'mad',mad:'mad',sleepy:'tired',tired:'tired',happy:'happy',sad:'sad',scared:'scared',surprised:'surprised'}};
+// Topics whose photos can stand in for built-in objects (others are text, pairs, scenes or abstract).
+const BOBJ_TOPICS=new Set(['animals','food','clothes','vehicles','play','furniture','everyday','school','baby','nature','categories','body','fair']);
+function indexBank(){
+ BMAP.objects.clear();BMAP.actions.clear();BMAP.emotions.clear();
+ const objLabels=new Map();OBJ.forEach(o=>{const n=bnorm(o.label);objLabels.set(n,o.label);objLabels.set(bsing(n),o.label)});
+ const actLabels=new Map(ACTIONS.map(a=>[bnorm(a.label),a.label]));
+ const emoLabels=new Map(EMOTIONS.map(a=>[bnorm(a.label),a.label]));
+ const add=(set,label,it)=>{const k=label.toLowerCase();if(!BMAP[set].has(k))BMAP[set].set(k,[]);BMAP[set].get(k).push(it)};
+ for(const it of BANK.items){
+  const n=bnorm(it.l).replace(/\b(toy|puppet|stuffed|plastic)\b/g,' ').replace(/\s+/g,' ').trim()||bnorm(it.l);
+  if(BOBJ_TOPICS.has(it.t)){const look=k=>objLabels.get(k)||objLabels.get(bsing(k))||(BALIAS.objects[k]&&objLabels.get(bnorm(BALIAS.objects[k])))||(BALIAS.objects[bsing(k)]&&objLabels.get(bnorm(BALIAS.objects[bsing(k)])));
+   // "black cat" -> cat, "big red ball" -> ball: drop leading describing words until something matches (min 1 word)
+   let hit=look(n);const w=n.split(' ');for(let k=1;!hit&&k<w.length;k++)hit=look(w.slice(k).join(' '));if(hit)add('objects',hit,it)}
+  if(it.t==='actions'){const a=actLabels.get(n)||actLabels.get(bnorm(BALIAS.actions[n]||''))||actLabels.get(bnorm(BALIAS.actions[n.split(' ')[0]]||''))||actLabels.get(n.split(' ')[0]);if(a)add('actions',a,it)}
+  if(it.t==='emotions'){const e=emoLabels.get(n)||emoLabels.get(bnorm(BALIAS.emotions[n]||''));if(e)add('emotions',e,it)}
+ }
+}
+const bankEx=(set,label)=>bankOn()&&BMAP[set]?(BMAP[set].get(String(label).toLowerCase())||[]).map(b=>({id:'b:'+b.f,url:b.f,photo:1,bank:1})):[];
+const bankReady=(location.protocol==='file:'?Promise.resolve(null):fetch('bank/bank.json')).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.items)){BANK=j;indexBank()}}).catch(()=>{});
+const bankTopic=id=>BANK.topics.find(t=>t.id===id);
+const bankItems=(topic,sub)=>BANK.items.filter(i=>i.t===topic&&(!sub||sub==='all'||(i.s||'')===sub));
+const bstim=i=>`<img class="ph" src="${esc(i.f)}" alt="${esc(i.l)}" draggable="false" loading="eager" decoding="async">`;
+async function bankCachedCount(){try{if(!('caches' in window))return -1;const c=await caches.open(BANK_CACHE);return (await c.keys()).length}catch(e){return -1}}
+
 /* ---------- session & data ---------- */
 const S={log:store.get('log',[]),start:store.get('start',Date.now())};
 if(!store.get('start',null))store.set('start',S.start);
 /* ---------- VB-MAPP milestone codes (domain + number only; criteria live in the published Protocol) ---------- */
 const MSD=[['Mand',1,15],['Tact',1,15],['Listener',1,15],['VP-MTS',1,15],['Play',1,15],['Social',1,15],['Imitation',1,10],['Echoic',1,10],['Vocal',1,5],['LRFFC',6,15],['Intraverbal',6,15],['Group',6,15],['Linguistic',6,15],['Reading',11,15],['Writing',11,15],['Math',11,15]];
 const MSNAME={Group:'Classroom routines & group',Linguistic:'Linguistic structure',Vocal:'Spontaneous vocal behavior','VP-MTS':'VP-MTS'};
-const PAGE_MS={mand:['Mand'],tact:['Tact','Linguistic'],listener:['Listener'],vpmts:['VP-MTS'],play:['Play','Social','Group'],imitation:['Imitation'],echoic:['Echoic','Vocal'],lrffc:['LRFFC'],intraverbal:['Intraverbal','Linguistic'],scenes:['Tact','Listener','Linguistic'],academic:['Reading','Writing','Math'],money:['Math'],time:['Math'],spelling:['Writing','Reading'],signs:['Reading','Listener'],sequence:['VP-MTS'],pref:['Mand'],equiv:['VP-MTS','Listener'],frames:['Intraverbal','Listener','LRFFC'],routines:['Imitation','Listener','Group']};
+const PAGE_MS={mand:['Mand'],tact:['Tact','Linguistic'],listener:['Listener'],vpmts:['VP-MTS'],play:['Play','Social','Group'],imitation:['Imitation'],echoic:['Echoic','Vocal'],lrffc:['LRFFC'],intraverbal:['Intraverbal','Linguistic'],scenes:['Tact','Listener','Linguistic'],academic:['Reading','Writing','Math'],bank:['Tact','Listener','VP-MTS','LRFFC','Linguistic','Reading','Math'],money:['Math'],time:['Math'],spelling:['Writing','Reading'],signs:['Reading','Listener'],sequence:['VP-MTS'],pref:['Mand'],equiv:['VP-MTS','Listener'],frames:['Intraverbal','Listener','LRFFC'],routines:['Imitation','Listener','Group']};
 const lvl=n=>n<=5?1:n<=10?2:3;
 const msOpts=doms=>doms.map(dn=>{const r=MSD.find(x=>x[0]===dn);let o='';for(let n=r[1];n<=r[2];n++)o+=`<option value="${dn} ${n}">${dn} ${n} · L${lvl(n)}</option>`;return `<optgroup label="${esc(MSNAME[dn]||dn)}">${o}</optgroup>`}).join('');
 const ALL_MS=MSD.flatMap(([dn,a,b])=>Array.from({length:b-a+1},(_,i)=>dn+' '+(a+i)));
@@ -1064,6 +1107,70 @@ R.frames=()=>{
   const ans=rel;return{prompt:'Compared with the last one, is the first one bigger or smaller?',wide:1,sample:`<div class="stmt">${stmt}<div>${sv(0)} is ___ than ${sv(2)}</div></div>`,target:`${rel} chain → first vs last`,opts:['Bigger','Smaller'].map(txtStim),names:['bigger','smaller'],ci:ans==='bigger'?0:1}}});
 };
 
+R.bank=()=>{
+ const d='bank',st=$('#stage');
+ if(!BANK.items.length){tools(d,[],'');st.innerHTML='<p class="note">Loading the picture bank… If this stays empty, open the kit once while online so the picture list can download.</p>';bankReady.then(()=>{if(CUR==='bank'&&BANK.items.length)go()});return}
+ const topics=BANK.topics,topic=bankTopic(C(d,'topic','animals'))?C(d,'topic','animals'):topics[0].id,T=bankTopic(topic);
+ const subs=[...new Set(bankItems(topic).map(i=>i.s||''))].filter(Boolean);
+ const sub=subs.includes(C(d,'sub','all'))?C(d,'sub','all'):'all';
+ const MODES={noun:[['browse','Browse photos'],['tact','Tact (name it)'],['lr','Listener (touch the named one)'],['match','Match identical'],['nonid','Match non-identical']],
+  text:[['browse','Browse'],['tact','Name / read it'],['lr','Touch the named one'],['match','Match identical']],
+  pair:[['browse','Browse photos'],['pairs',topic==='opposites'?'Match the opposite':'What goes with it?'],['tact','Tact (name it)'],['lr','Listener (touch the named one)']],
+  seq:[['browse','Browse photos'],['seq','Put the steps in order'],['tact','Tact (describe each step)']]}[T.kind]||[['browse','Browse photos']];
+ const mode=MODES.some(m=>m[0]===C(d,'mode','tact'))?C(d,'mode','tact'):MODES[1]?MODES[1][0]:'browse';
+ const ctrls=[{type:'sel',k:'topic',label:'Topic',opts:topics.map(t=>[t.id,`${t.name} (${t.count})`]),def:'animals'},...(subs.length?[{type:'sel',k:'sub',label:'Set',opts:[['all','All sets'],...subs.map(x=>[x,x])],def:'all'}]:[]),{type:'sel',k:'mode',label:'Task',opts:MODES,def:MODES[1]?MODES[1][0]:'browse'},...(['lr','match','nonid','pairs'].includes(mode)?[fieldCtl(mode==='pairs'?3:4),fbCtl]:[]),...(mode==='tact'?[{type:'chk',k:'auto',label:'Speak the name when the card appears',def:false}]:[]),...(mode==='seq'?[{type:'sel',k:'len',label:'Steps',opts:[[3,'3'],[4,'4'],[5,'5'],[6,'6']],def:4}]:[])];
+ const notes={browse:'Every photo in this topic. Tap a photo to show it large; tap again to close.',tact:'Ask “What is it?” and score. The answer line is for you; it hides in Present mode.',lr:'The instruction is spoken and shown; the learner taps a photo and the tap scores itself.',match:'The learner matches the photo at the top to the same photo below.',nonid:'Same item, different photo: the learner matches the sample to another photo of the same thing.',pairs:topic==='opposites'?'Show one photo; the learner finds its opposite.':'Show one photo; the learner finds the one that goes with it.',seq:'Steps appear shuffled. The learner taps them in order; the trial scores when the last step is placed.'};
+ tools(d,ctrls,notes[mode]+` <span class="note">${T.count} photos from ACT’s picture bank.</span> <button class="b sm" id="bkoff" type="button">Save for offline</button> <span class="note" id="bkoffn"></span>`);
+ const pool=bankItems(topic,sub);
+ const label=i=>i.l;
+ const lrP=i=>topic==='actions'||topic==='emotions'?`Who is ${i.l}?`:['prepositions','colors','descriptions','sightwords','alphabet','numbers','coins','time','samediff','colorshape','blocks','opposites'].includes(topic)?`Touch ${i.l}`:`Touch the ${i.l}`;
+ const task=`Picture bank · ${T.name}${sub!=='all'?' · '+sub:''}`;
+ const distract=(tg,n,src)=>{const others=(src||pool).filter(x=>bnorm(x.l)!==bnorm(tg.l));const byL=new Map();shuf(others).forEach(x=>{const k=bnorm(x.l);if(!byL.has(k))byL.set(k,x)});return take([...byL.values()],n)};
+ // offline caching of the whole bank
+ const offBtn=$('#bkoff'),offN=$('#bkoffn');
+ bankCachedCount().then(n=>{if(offN&&n>=0)offN.textContent=n>=BANK.items.length?'Saved on this iPad':n?`${n.toLocaleString()} of ${BANK.items.length.toLocaleString()} photos saved`:''});
+ if(offBtn)offBtn.onclick=async()=>{if(!('caches' in window)){offN.textContent='This browser can’t save photos offline';return}offBtn.disabled=true;try{const c=await caches.open(BANK_CACHE);const have=new Set((await c.keys()).map(r=>new URL(r.url).pathname));const todo=BANK.items.filter(i=>!have.has(new URL(i.f,location.href).pathname));let done=BANK.items.length-todo.length,fail=0;const step=async()=>{while(todo.length){const i=todo.shift();try{const r=await fetch(i.f);if(r.ok){await c.put(i.f,r)}else fail++}catch(e){fail++}done++;if(offN)offN.textContent=`Saving… ${done.toLocaleString()} / ${BANK.items.length.toLocaleString()}`}};await Promise.all([step(),step(),step(),step(),step(),step()]);offN.textContent=fail?`Saved, ${fail} photos failed (try again online)`:'Saved on this iPad'}catch(e){offN.textContent='Could not save: '+e.message}offBtn.disabled=false};
+ if(!pool.length){st.innerHTML='<p class="note">No photos in this set.</p>';return}
+ if(mode==='browse'){
+  let q='';
+  const draw=()=>{const list=pool.filter(i=>!q||i.l.toLowerCase().includes(q.toLowerCase()));st.innerHTML=`<div class="bkbar"><input id="bkq" type="search" placeholder="Search ${esc(T.name.toLowerCase())}" value="${esc(q)}" aria-label="Search photos"><span class="note">${list.length} photo${list.length===1?'':'s'}</span></div><div class="bkgrid">${list.map(i=>`<button class="bkc" data-f="${esc(i.f)}"><img src="${esc(i.f)}" alt="" loading="lazy" decoding="async" draggable="false"><span>${esc(i.l)}</span></button>`).join('')}</div><div class="bkzoom" id="bkz" hidden></div>`};
+  draw();
+  st.oninput=e=>{if(e.target.id==='bkq'){q=e.target.value;const pos=e.target.selectionStart;draw();const n=$('#bkq');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}};
+  st.onclick=e=>{const z=$('#bkz');if(e.target.closest('#bkz')){z.hidden=true;return}const c=e.target.closest('.bkc');if(!c)return;const i=pool.find(x=>x.f===c.dataset.f);z.innerHTML=`<div class="card">${bstim(i)}</div><p class="ans">${esc(i.l)}${i.s?`<small>${esc(i.s)}</small>`:''}</p>`;z.hidden=false;say(i.l)};
+  return;
+ }
+ if(mode==='tact'){deck({domain:d,task,items:pool,face:bstim,ans:label,speak:label,autoSay:C(d,'auto',false),sub:i=>i.s||''});return}
+ const n=+C(d,'n',mode==='pairs'?3:4);
+ if(mode==='lr'){arrTask({domain:d,task,gen:()=>{const tg=pick(pool);const o=shuf([tg,...distract(tg,Math.min(n,pool.length)-1)]);return{prompt:lrP(tg),target:tg.l,opts:o.map(bstim),names:o.map(label),ci:o.indexOf(tg),note:'photo'}}});return}
+ if(mode==='match'){arrTask({domain:d,task:task+' · identical',gen:()=>{const tg=pick(pool);const o=shuf([tg,...distract(tg,n-1)]);return{prompt:'Match',say:'Match',sample:bstim(tg),target:tg.l,opts:o.map(bstim),names:o.map(label),ci:o.indexOf(tg),note:'photo'}}});return}
+ if(mode==='nonid'){
+  const groups=new Map();pool.forEach(i=>{const k=bnorm(i.l);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)});
+  // allow pairs across the whole bank for labels that appear in this topic
+  BANK.items.forEach(i=>{const k=bnorm(i.l);if(groups.has(k)&&!groups.get(k).includes(i)&&i.t!==topic&&BOBJ_TOPICS.has(i.t))groups.get(k).push(i)});
+  const G=[...groups.values()].filter(g=>g.length>1);
+  if(!G.length){st.innerHTML='<p class="note">No item in this topic has two different photos yet. Try Categories &amp; non-identical matching, Animals or Food.</p>';$('#score').innerHTML='';return}
+  arrTask({domain:d,task:task+' · non-identical',gen:()=>{const g=pick(G);const [a,b]=take(g,2);const o=shuf([b,...distract(a,n-1)]);return{prompt:'Match',say:'Match',sample:bstim(a),target:a.l,opts:o.map(bstim),names:o.map(label),ci:o.indexOf(b),note:'photo'}}});return;
+ }
+ if(mode==='pairs'){
+  const groups=new Map();pool.filter(i=>i.g!=null).forEach(i=>{if(!groups.has(i.g))groups.set(i.g,[]);groups.get(i.g).push(i)});
+  const G=[...groups.values()].filter(g=>g.length>1);
+  if(!G.length){st.innerHTML='<p class="note">No pairs in this set.</p>';$('#score').innerHTML='';return}
+  const opp=topic==='opposites';
+  arrTask({domain:d,task:task+(opp?' · opposites':' · go-togethers'),gen:()=>{const g=pick(G);const [a,b]=take(g,2);const others=shuf(pool.filter(x=>x.g!==a.g));const seen=new Set();const ds=[];for(const x of others){if(ds.length>=n-1)break;if(seen.has(x.g))continue;seen.add(x.g);ds.push(x)}const o=shuf([b,...ds]);return{prompt:opp?'Find the opposite':'What goes with it?',say:opp?`This is ${a.l}. Find the opposite.`:'What goes with it?',sample:bstim(a),target:`${a.l} → ${b.l}`,opts:o.map(bstim),names:o.map(label),ci:o.indexOf(b),note:'photo'}}});return;
+ }
+ if(mode==='seq'){
+  const groups=new Map();pool.filter(i=>i.n!=null).forEach(i=>{const k=i.g||'seq';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)});
+  const G=[...groups.values()].filter(g=>g.length>=3).map(g=>g.sort((a,b)=>a.n-b.n));
+  if(!G.length){st.innerHTML='<p class="note">No sequences in this set.</p>';return}
+  let cur,placed,errs;
+  const newT=()=>{const max=+C(d,'len',4);const g=pick(G);cur=g.slice(0,Math.min(g.length,Math.max(3,max)));placed=[];errs=0;draw();say('Put them in order')};
+  const draw=()=>{const left=shuf(cur.filter(x=>!placed.includes(x)));st.innerHTML=`<div class="trial"><div class="prompt"><span>Put them in order</span><button class="b sm" data-a="say">Repeat</button></div><div class="seqrow">${cur.map((_,k)=>`<div class="seqslot">${placed[k]?bstim(placed[k]):`<span class="seqn">${k+1}</span>`}</div>`).join('')}</div><div class="arr" style="--c:${cols(left.length||1)};--r:1">${left.map(x=>`<button class="opt" data-f="${esc(x.f)}">${bstim(x)}</button>`).join('')}</div></div>`};
+  st.onclick=e=>{if(e.target.closest('[data-a=say]')){say('Put them in order');return}const b=e.target.closest('.opt');if(!b)return;const x=cur.find(i=>i.f===b.dataset.f);const want=cur[placed.length];if(x===want){placed.push(x);draw();if(placed.length===cur.length){rec(d,task+' · sequencing',`${x.g||'sequence'} (${cur.length} steps)`,errs?'-':'+',errs?`${errs} out-of-order tap${errs===1?'':'s'}`:'');setTimeout(newT,900)}}else{errs++;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500)}};
+  scoreBar(r=>{rec(d,task+' · sequencing',`${cur[0].g||'sequence'} (${cur.length} steps)`,r,'scored by assessor');newT()},'<button class="b" data-x="skip">Skip</button>',x=>{if(x==='skip')newT()});
+  KEYS.right=newT;newT();return;
+ }
+};
+
 R.library=()=>{
  const d='library',set=C(d,'set','objects'),cat=C(d,'cat','all'),only=C(d,'only','all');
  tools(d,[{type:'sel',k:'set',label:'Stimulus set',opts:LIBSETS,def:'objects'},...(set==='objects'?[{type:'sel',k:'cat',label:'Category',opts:CATOPTS,def:'all'}]:[]),{type:'sel',k:'only',label:'Show',opts:[['all','All items'],['photos','Items with photos'],['hidden','Hidden items'],['variety','Items with 2+ pictures']],def:'all'}],
@@ -1071,11 +1178,11 @@ R.library=()=>{
  const st=$('#stage');let q=store.get('libq','');let pending=[];let confirmDel=null;
  const mode=picMode();
  const items=()=>allItems(set).filter(it=>(set!=='objects'||cat==='all'||it.cls===cat)&&(!q||it.label.toLowerCase().includes(q.toLowerCase()))&&(only==='all'||(only==='photos'&&exemplars(set,it).some(x=>x.url))||(only==='hidden'&&isHidden(set,it))||(only==='variety'&&exemplars(set,it).length>1)));
- const chip=(set,it,x)=>{const s=SEL[lkey(set,it.label)]||{};const on=!(s.x||[]).includes(x.id);return `<span class="ex${on?' on':''}"><button class="exb" data-tog="${esc(x.id)}" data-lab="${esc(it.label)}" aria-pressed="${on}" aria-label="${on?'Using':'Not using'} this picture of ${esc(it.label)}">${x.url?`<img src="${x.url}" alt="" draggable="false">`:`<span class="emo">${x.e}</span>`}</button>${x.url?`<button class="exdel${confirmDel===x.id?' sure':''}" data-del="${esc(x.id.slice(2))}" aria-label="Delete photo">${confirmDel===x.id?'Delete?':'×'}</button>`:''}</span>`};
+ const chip=(set,it,x)=>{const s=SEL[lkey(set,it.label)]||{};const on=!(s.x||[]).includes(x.id);return `<span class="ex${on?' on':''}"><button class="exb" data-tog="${esc(x.id)}" data-lab="${esc(it.label)}" aria-pressed="${on}" aria-label="${on?'Using':'Not using'} this picture of ${esc(it.label)}">${x.url?`<img src="${x.url}" alt="" draggable="false">`:`<span class="emo">${x.e}</span>`}</button>${x.bank?'<span class="exbank" title="From the ACT picture bank">bank</span>':''}${x.url&&!x.bank?`<button class="exdel${confirmDel===x.id?' sure':''}" data-del="${esc(x.id.slice(2))}" aria-label="Delete photo">${confirmDel===x.id?'Delete?':'×'}</button>`:''}</span>`};
  const draw=()=>{const list=items();const nPh=PH.filter(p=>p.set===set).length;
   st.innerHTML=`<div class="lib">
   <div class="libbar"><label class="b acc">Take photo<input type="file" accept="image/*" capture="environment" data-add="cam" hidden></label><label class="b">Choose photos<input type="file" accept="image/*" multiple data-add="pick" hidden></label>
-   <label class="lsel">Pictures in tasks<select id="pm"><option value="photos"${mode==='photos'?' selected':''}>Photos first, rotate them</option><option value="all"${mode==='all'?' selected':''}>Rotate every selected picture</option><option value="emoji"${mode==='emoji'?' selected':''}>Drawings only</option></select></label>
+   <label class="lsel">Pictures in tasks<select id="pm"><option value="photos"${mode==='photos'?' selected':''}>Photos first, rotate them</option><option value="all"${mode==='all'?' selected':''}>Rotate every selected picture</option><option value="emoji"${mode==='emoji'?' selected':''}>Drawings only</option></select></label><label class="chk"><input type="checkbox" id="bankon"${bankOn()?' checked':''}> Use picture-bank photos (${BANK.items.length.toLocaleString()} ACT photos)</label>
    <input id="lq" type="search" placeholder="Search ${esc(LIBSETS.find(x=>x[0]===set)[1].toLowerCase())}" value="${esc(q)}" aria-label="Search items"></div>
   ${pending.length?`<div class="pend"><b>Name ${pending.length===1?'this photo':'these photos'}</b><p class="note">Use an existing name (it appears as you type) to add the photo as another picture of that item, or type a new name to make a new item.</p>${pending.map((p,k)=>`<div class="prow"><img src="${p.url}" alt=""><input data-pl="${k}" value="${esc(p.label)}" placeholder="Name, e.g. cup" list="labs" autocapitalize="none">${set==='objects'?`<select data-pc="${k}">${Object.entries(CLS).map(([v,l])=>`<option value="${v}"${p.cls===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`:''}<button class="b sm" data-drop="${k}">Remove</button></div>`).join('')}<datalist id="labs">${allItems(set).map(it=>`<option value="${esc(it.label)}">`).join('')}</datalist><div class="nav" style="justify-content:flex-start"><button class="b acc" data-a="savep">Save ${pending.length} photo${pending.length===1?'':'s'}</button><button class="b" data-a="cancelp">Cancel</button><span id="perr" class="note"></span></div></div>`:''}
   <p class="note">${list.length} item${list.length===1?'':'s'} · ${nPh} photo${nPh===1?'':'s'} in this set. Tap a picture to turn it on or off for that item.</p>
@@ -1086,6 +1193,7 @@ R.library=()=>{
  const takeFiles=async(files,forLabel,cls)=>{for(const f of files){try{const b=await shrink(f);if(forLabel){try{await addPhoto(set,forLabel,cls,b)}catch(err){pending.push({blob:b,url:URL.createObjectURL(b),label:forLabel,cls})}}else pending.push({blob:b,url:URL.createObjectURL(b),label:'',cls:cat!=='all'&&cat!=='custom'?cat:'custom'})}catch(e){}}draw()};
  st.onchange=async e=>{const t=e.target;
   if(t.id==='pm'){store.set('picMode',t.value);return}
+  if(t.id==='bankon'){store.set('bankInTasks',t.checked);draw();return}
   if(t.dataset.add){await takeFiles([...t.files]);return}
   if(t.dataset.for!==undefined){await takeFiles([...t.files],t.dataset.for,t.dataset.cls);return}
   if(t.dataset.hide!==undefined){const k=lkey(set,t.dataset.hide);SEL[k]=SEL[k]||{};SEL[k].off=!t.checked;saveSel();draw();return}
@@ -1152,8 +1260,8 @@ const NAVS={
  afls:[['routines','Basic living & home routines','Task analyses · visual schedules'],['sequence','Sequencing','Put routine steps in order'],['mand','Basic communication · requests','Reinforcer board & tally'],['tact','Basic communication · labels','Name pictures'],['listener','Basic communication · directions','Arrays · body parts · directions'],['money','Community · money','Coins, bills, paying'],['time','Community · time & calendar','Clocks, days, months'],['signs','Community · signs & safety','Signs and what they mean'],['pref','Leisure · preferences','Preference assessment'],['play','Social & leisure','Observation timer & tallies'],['vpmts','Vocational · matching & sorting','Match, sort, patterns, assembly'],['academic','School · academics','Letters, words, numbers, tracing'],['spelling','School · spelling','Build words from letter tiles']],
  peak:[['mand','DT · Requests','Reinforcer board & tally'],['tact','DT · Labels','Name pictures'],['listener','DT · Receptive','Arrays · body parts · directions'],['imitation','DT · Imitation','Model cards'],['echoic','DT · Echoic','Sounds, words, phrases'],['vpmts','DT · Matching & perception','Match, sort, patterns, puzzles'],['intraverbal','DT · Intraverbals','Fill-ins & questions'],['lrffc','DT · G · Function, feature, class','Receptive FFC'],['academic','DT · Academics','Letters, words, numbers'],['scenes','G · Scenes','Novel scenes to tact & search'],['equiv','E · Equivalence','Train & test derived relations'],['frames','T · Transformation','Same/different, opposites, comparison, perspective'],['play','Observation','Timer & tallies'],['pref','Preference assessment','Paired choice · MSWO']]
 };
-const TAIL=[['library','Stimulus library','Your photos · choose pictures'],['data','Session data','Summary & export']];
-if(SKIN==='peak')TAIL[0]=['library','G · Stimulus library','Novel exemplars: photos & pictures'];
+const TAIL=[['bank','Picture bank','ACT photos by topic'],['library','Stimulus library','Your photos · choose pictures'],['data','Session data','Summary & export']];
+if(SKIN==='peak')TAIL[1]=['library','G · Stimulus library','Novel exemplars: photos & pictures'];
 const navList=()=>[...NAVS[SKIN],...TAIL.map(x=>x[0]==='library'&&SKIN==='peak'?['library','G · Stimulus library','Novel exemplars: photos & pictures']:x[0]==='library'&&SKIN==='ablls'?['library','P · Generalized responding','Stimulus library: photos & exemplars']:x)];
 const DOMAINS=Object.values(NAVS).flat().concat(TAIL).map(([id,name,sub])=>({id,name,sub})).filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);
 function renderNav(){$('#nav').innerHTML=navList().map(([id,name,sub])=>`<a href="#${id}" data-id="${id}"><b>${esc(name)}</b><span>${esc(sub)}</span></a>`).join('');document.documentElement.style.setProperty('--acc',SK().acc);document.title='Digital Stimulus Kit · '+SK().name;$('#skin').innerHTML=Object.entries(SKINS).map(([k,v])=>`<option value="${k}"${k===SKIN?' selected':''}>${esc(v.name)}</option>`).join('')}
@@ -1168,8 +1276,8 @@ function go(){
 }
 window.addEventListener('hashchange',go);
 window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const m={'1':'+','2':'P','3':'-','4':'NR'};if(m[e.key]&&KEYS.score){e.preventDefault();KEYS.score(m[e.key])}else if(e.key==='ArrowRight'&&KEYS.right){KEYS.right()}else if(e.key==='ArrowLeft'&&KEYS.left){KEYS.left()}else if(e.key===' '&&KEYS.space){e.preventDefault();KEYS.space()}});
-window.__vbk={PH:()=>PH,SEL:()=>SEL,setPool,isHidden,allItems};
-updCount();go();libReady.then(()=>{if(PH.length&&CUR!=='data')go()});
+window.__vbk={PH:()=>PH,SEL:()=>SEL,setPool,isHidden,allItems,BANK:()=>BANK,BMAP};
+updCount();go();libReady.then(()=>{if(PH.length&&CUR!=='data')go()});bankReady.then(()=>{if(BANK.items.length&&!['data','play','mand','routines','pref'].includes(CUR))go()});
 }
 </script>
 </body></html>

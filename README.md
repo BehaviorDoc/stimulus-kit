@@ -43,6 +43,7 @@ Each task suggests the areas that usually fit it, and every area of the instrume
 | Equivalence (PEAK-E) | Picture / abstract symbol / made-up word classes; train A→B and B→C with feedback, test reflexivity, symmetry, transitivity and equivalence with none |
 | Transformation (PEAK-T) | Same/different, opposites, bigger/smaller, derived comparison with symbols, perspective taking (I/you, here/there, now/then) |
 | Play, social & group | Session timer, renamable tallies, interval sampling with a beep |
+| Picture bank | 2,148 real photos from ACT's picture library in 31 topics (animals, food, actions, emotions, clothes, vehicles, body parts, opposites, go-togethers, sequencing, telling time, coins, sight words and more): browse, tact, listener arrays, identical and non-identical matching, match the opposite, what goes with it, put the steps in order. In every skin's menu |
 | Stimulus library | Your own photos (camera or Photos), picture choice per item, photos-first / rotate-all / drawings-only, shareable library files |
 | Session data | Results by code and by task, tagging for untagged trials, full log, Share CSV file / Copy CSV / Copy summary |
 
@@ -59,6 +60,13 @@ Each task suggests the areas that usually fit it, and every area of the instrume
 - Open **Stimulus library**, tap **Take photo** or **Choose photos**, and name each photo. An existing name adds it as another picture of that item; a new name makes a new item under **My photos**.
 - Tap any picture on an item to turn it on or off. Tasks rotate through the pictures that are on, and the trial log notes when a photo was shown.
 - **Share library file** sends photos and choices to other iPads; **Import library** loads them there. Photos of a learner's family or home are clinical information: keep them on ACT-managed iPads.
+
+## Picture bank
+
+- Open **Picture bank**, pick a **Topic** (and a **Set** where a topic has them, such as Quarter past in Telling time or Animal puppets in Animals), then pick a **Task**. Trials are tagged to the milestone or code you choose, like every other page.
+- Bank photos also join the built-in items they match: 470 photos attach to 153 common objects, plus actions (running, sleeping …) and emotions (happy, sad, mad …). Tact, Listener, matching and LRFFC then rotate real photos alongside the drawings. In **Stimulus library** they carry a small "bank" badge; tap one to turn it off for that item, or untick **Use picture-bank photos** to turn the bank off entirely. Toys and puppets count as more pictures of the animal or object (a toy dog is another dog).
+- Tap **Save for offline** on the Picture bank page once on Wi-Fi to store all 2,148 photos (about 51 MB) on the iPad. Photos already viewed are saved automatically.
+- Source: Dropbox `/Josh Pritchard/All Language pictures`. To rebuild after adding photos there: unzip the folder and run `python3 tools/build_bank.py <unzipped folder> . tools/labels_override.json` from the repo root. It resizes to 640 px, turns file names into clean labels and writes `bank/bank.json`. `labels_override.json` holds labels for the 182 photos that only had camera file names (the 144 clocks in Telling time, plus books, dolls, teddy bears, sunglasses and faces).
 
 ## Notes
 

@@ -6,4 +6,4 @@ python3 tests/make_images.py
 python3 -m http.server 8765 >/dev/null 2>&1 & SERVER=$!
 trap "kill $SERVER" EXIT
 sleep 1
-for t in test_skins test_photo_library test_vbmapp_tags test_ipad_offline test_all_pages; do echo "== $t"; python3 tests/$t.py; done
+for t in test_skins test_photo_library test_vbmapp_tags test_ipad_offline test_all_pages test_picture_bank; do echo "== $t"; python3 tests/$t.py; done

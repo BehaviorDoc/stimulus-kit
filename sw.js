@@ -1,6 +1,7 @@
 // Digital Stimulus Kit service worker: the app works offline in clients' homes.
-const VERSION = 'vbk-v4';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const VERSION = 'vbk-v5';
+const BANK_CACHE = 'vbk-bank-v1'; // picture-bank photos never change name, so they keep their own long-lived cache
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './bank/bank.json'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap';
 // Emoji: Apple devices use the built-in set; other devices cache Noto subsets as they are used.
 
@@ -28,7 +29,7 @@ async function warmFonts() {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => !k.startsWith(VERSION)).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => !k.startsWith(VERSION) && k !== BANK_CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
     warmFonts();
   })());
@@ -50,6 +51,17 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  // Picture-bank photos: cache first (they are immutable), fill the cache as they are viewed.
+  if (/\/bank\/[^/]+\/[^/]+\.jpg$/.test(url.pathname)) {
+    e.respondWith((async () => {
+      const c = await caches.open(BANK_CACHE);
+      const hit = await c.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      try { const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; }
+      catch (_) { return new Response('', { status: 504 }); }
+    })());
+    return;
+  }
   // App files: network first so updates arrive, cache when offline.
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
