@@ -1,0 +1,14 @@
+menu "Stimulus Loader"
+    config LOADER_AP_SSID
+        string "Loader Wi-Fi network name (always on)"
+        default "StimulusLoader"
+    config LOADER_AP_PASS
+        string "Loader Wi-Fi password (8+ characters)"
+        default "stimulus123"
+    config LOADER_STA_SSID
+        string "Default home Wi-Fi (the setup page overrides this)"
+        default ""
+    config LOADER_STA_PASS
+        string "Home Wi-Fi password"
+        default ""
+endmenu

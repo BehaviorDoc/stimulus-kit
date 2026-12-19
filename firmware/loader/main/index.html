@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stimulus Loader</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f4f4f2; color: #222; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); max-width: 640px; }
+  label { display: block; margin: 8px 0 4px; font-weight: 600; font-size: 14px; }
+  input[type=text], select { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 140px; }
+  canvas { width: 100%; max-width: 600px; border: 1px solid #ccc; background: #fff; image-rendering: pixelated; }
+  button { font-size: 16px; padding: 10px 16px; margin: 8px 8px 0 0; border-radius: 8px; border: 1px solid #888; background: #fff; cursor: pointer; }
+  button.primary { background: #1f5fbf; color: #fff; border-color: #1f5fbf; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { font-size: 15px; margin-top: 10px; }
+  .safe { color: #17702b; font-weight: 600; }
+  .busy { color: #b35c00; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Stimulus Loader</h1>
+
+<div class="card">
+  <div style="font-size:15px">Pairing code for the Stimulus Kit app:</div>
+  <div id="code" style="font-size:32px;font-weight:700;letter-spacing:4px;margin:4px 0">........</div>
+  <div id="net" style="font-size:14px;color:#555">Checking Wi-Fi...</div>
+  <details style="margin-top:8px">
+    <summary style="cursor:pointer;font-weight:600">Wi-Fi setup</summary>
+    <label for="ssid">Network (2.4 GHz home Wi-Fi or phone hotspot)</label>
+    <input type="text" id="ssid" list="ssids" autocapitalize="off" autocomplete="off">
+    <datalist id="ssids"></datalist>
+    <label for="pass">Password</label>
+    <input type="text" id="pass" autocapitalize="off" autocomplete="off">
+    <button id="scan">Find networks</button>
+    <button class="primary" id="savewifi">Save and restart</button>
+    <div id="wifimsg" style="font-size:14px;margin-top:6px"></div>
+  </details>
+</div>
+
+<div class="card">
+  <label for="file">Picture</label>
+  <input type="file" id="file" accept="image/*">
+  <label for="word">Or a word (sight words, labels)</label>
+  <input type="text" id="word" placeholder="e.g. dog">
+  <div class="row">
+    <div>
+      <label for="orient">Card orientation</label>
+      <select id="orient"><option value="land">Landscape 600 x 400</option><option value="port">Portrait 400 x 600</option></select>
+    </div>
+    <div>
+      <label for="fit">Fit</label>
+      <select id="fit"><option value="contain">Whole picture</option><option value="cover">Fill the card</option></select>
+    </div>
+    <div>
+      <label for="mode">Colours</label>
+      <select id="mode"><option value="color">6 colours</option><option value="bw">Black and white</option></select>
+    </div>
+    <div>
+      <label for="flip">Flip</label>
+      <select id="flip"><option value="0">Normal</option><option value="1">Upside down</option></select>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <canvas id="preview" width="600" height="400"></canvas>
+  <div>
+    <button class="primary" id="load">Load card</button>
+    <button id="clear">Clear to white</button>
+    <button id="test">Colour test</button>
+  </div>
+  <div id="status">Checking loader...</div>
+</div>
+
+<script>
+// Approximate ink colours of the Spectra 6 panel, with the 4-bit code for each.
+const PALETTE_COLOR = [
+  {rgb: [25, 30, 33],    code: 0x0}, // black
+  {rgb: [232, 232, 228], code: 0x1}, // white
+  {rgb: [239, 222, 68],  code: 0x2}, // yellow
+  {rgb: [178, 19, 24],   code: 0x3}, // red
+  {rgb: [33, 87, 186],   code: 0x5}, // blue
+  {rgb: [62, 104, 92],   code: 0x6}, // green (muted teal on the real panel)
+];
+const PALETTE_BW = [PALETTE_COLOR[0], PALETTE_COLOR[1]];
+const NATIVE_W = 400, NATIVE_H = 600;
+
+const $ = id => document.getElementById(id);
+const canvas = $('preview'), ctx = canvas.getContext('2d', {willReadFrequently: true});
+let img = null, codes = null; // codes: one palette code per canvas pixel
+
+$('file').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const im = new Image();
+  im.onload = () => { img = im; $('word').value = ''; render(); };
+  im.src = URL.createObjectURL(f);
+};
+['word', 'orient', 'fit', 'mode', 'flip'].forEach(id => $(id).addEventListener('input', render));
+
+function render() {
+  const land = $('orient').value === 'land';
+  canvas.width = land ? 600 : 400;
+  canvas.height = land ? 400 : 600;
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, H);
+  const word = $('word').value.trim();
+  if (word) {
+    ctx.fillStyle = '#000';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    let size = 200;
+    ctx.font = `600 ${size}px system-ui, sans-serif`;
+    while (size > 20 && ctx.measureText(word).width > W * 0.9) {
+      size -= 4;
+      ctx.font = `600 ${size}px system-ui, sans-serif`;
+    }
+    ctx.fillText(word, W / 2, H / 2);
+  } else if (img) {
+    const s = $('fit').value === 'cover'
+      ? Math.max(W / img.width, H / img.height)
+      : Math.min(W / img.width, H / img.height);
+    const w = img.width * s, h = img.height * s;
+    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+  }
+  dither();
+}
+
+// Floyd-Steinberg dithering to the panel palette; the preview shows the result.
+function dither() {
+  const W = canvas.width, H = canvas.height;
+  // Words are always black on white so edges don't pick up coloured fringes.
+  const pal = ($('mode').value === 'bw' || $('word').value.trim()) ? PALETTE_BW : PALETTE_COLOR;
+  const id = ctx.getImageData(0, 0, W, H), d = id.data;
+  const buf = new Float32Array(W * H * 3);
+  for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) buf[i * 3 + c] = d[i * 4 + c];
+  codes = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const r = buf[i * 3], g = buf[i * 3 + 1], b = buf[i * 3 + 2];
+      let best = 0, bestD = Infinity;
+      for (let p = 0; p < pal.length; p++) {
+        const [pr, pg, pb] = pal[p].rgb;
+        const dist = 2 * (r - pr) ** 2 + 4 * (g - pg) ** 2 + 3 * (b - pb) ** 2;
+        if (dist < bestD) { bestD = dist; best = p; }
+      }
+      const [pr, pg, pb] = pal[best].rgb;
+      codes[i] = pal[best].code;
+      d[i * 4] = pr; d[i * 4 + 1] = pg; d[i * 4 + 2] = pb; d[i * 4 + 3] = 255;
+      const er = r - pr, eg = g - pg, eb = b - pb;
+      const spread = (dx, dy, k) => {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || xx >= W || yy >= H) return;
+        const j = (yy * W + xx) * 3;
+        buf[j] += er * k; buf[j + 1] += eg * k; buf[j + 2] += eb * k;
+      };
+      spread(1, 0, 7 / 16); spread(-1, 1, 3 / 16); spread(0, 1, 5 / 16); spread(1, 1, 1 / 16);
+    }
+  }
+  ctx.putImageData(id, 0, 0);
+}
+
+// Maps the preview onto the panel's native 400 x 600 portrait frame, 2 pixels per byte.
+function packFrame() {
+  const W = canvas.width, H = canvas.height, land = W === 600, flip = $('flip').value === '1';
+  const out = new Uint8Array(NATIVE_W / 2 * NATIVE_H);
+  for (let ny = 0; ny < NATIVE_H; ny++) {
+    for (let nx = 0; nx < NATIVE_W; nx++) {
+      let x, y;
+      if (land) { x = ny; y = NATIVE_W - 1 - nx; } else { x = nx; y = ny; }
+      if (flip) { x = W - 1 - x; y = H - 1 - y; }
+      const c = codes[y * W + x];
+      const k = ny * (NATIVE_W / 2) + (nx >> 1);
+      out[k] = (nx & 1) ? (out[k] & 0xF0) | c : (out[k] & 0x0F) | (c << 4);
+    }
+  }
+  return out;
+}
+
+async function post(path, body) {
+  setButtons(false);
+  try {
+    const r = await fetch(path, {method: 'POST', body, headers: {'Content-Type': 'application/octet-stream'}});
+    if (!r.ok) $('status').textContent = await r.text();
+  } catch (e) {
+    $('status').textContent = 'Could not reach the loader: ' + e;
+  }
+  poll();
+}
+
+$('load').onclick = () => post('/image', packFrame());
+$('clear').onclick = () => post('/clear', '');
+$('test').onclick = () => post('/test', '');
+
+function setButtons(on) { ['load', 'clear', 'test'].forEach(id => $(id).disabled = !on); }
+
+$('scan').onclick = async () => {
+  $('wifimsg').textContent = 'Looking for networks...';
+  try {
+    const list = await (await fetch('/scan')).json();
+    $('ssids').innerHTML = list.map(n => `<option value="${n.replace(/"/g, '&quot;')}">`).join('');
+    $('wifimsg').textContent = list.length ? `Found: ${list.join(', ')}` : 'No networks found. Try again.';
+  } catch (e) { $('wifimsg').textContent = 'Scan failed. Try again.'; }
+};
+$('savewifi').onclick = async () => {
+  const body = new URLSearchParams({ssid: $('ssid').value.trim(), pass: $('pass').value});
+  $('wifimsg').textContent = 'Saving...';
+  try {
+    const r = await fetch('/wifi', {method: 'POST', body});
+    $('wifimsg').textContent = (await r.text()) + '. Rejoin your normal Wi-Fi; the loader page will be at its new address.';
+  } catch (e) { $('wifimsg').textContent = 'The loader is restarting.'; }
+};
+
+let timer = null;
+async function poll() {
+  clearTimeout(timer);
+  try {
+    const s = await (await fetch('/status')).json();
+    $('code').textContent = s.code;
+    $('net').textContent = s.sta_ip
+      ? `On "${s.sta_ssid}" at http://${s.sta_ip}/ · ${s.cloud ? 'connected to the app relay' : 'not reaching the app relay yet'}`
+      : (s.sta_ssid ? `Trying to join "${s.sta_ssid}"...` : 'Not on any Wi-Fi yet: open Wi-Fi setup below.');
+    const st = $('status');
+    if (s.busy) {
+      st.innerHTML = '<span class="busy">Loading... keep the panel connected.</span>';
+      setButtons(false);
+      timer = setTimeout(poll, 1000);
+      return;
+    }
+    let msg = s.last_ms < 0 ? 'Ready.' :
+      (s.last_ok ? `Last load took ${(s.last_ms / 1000).toFixed(1)} s.` : 'Last load FAILED: check the wiring and the serial log.');
+    st.innerHTML = `${msg} Loads so far: ${s.loads}. <span class="safe">Panel is off: safe to unplug or swap.</span>` ;
+    setButtons(true);
+  } catch (e) {
+    $('status').textContent = 'Loader not reachable.';
+    timer = setTimeout(poll, 3000);
+  }
+}
+
+render();
+poll();
+</script>
+</body>
+</html>
