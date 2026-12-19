@@ -93,6 +93,7 @@ canvas{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff
   </section>
 </main>
 
+<script src="cards-config.js"></script>
 <script>
 {
 const RELAY = 'https://ntfy.sh';
@@ -337,14 +338,38 @@ function setBusy(on) {
   updateSend();
 }
 
+// Card pictures go to our own storage (Supabase); ntfy.sh only carries a short text
+// note with the picture's link. ntfy.sh refuses card-sized file attachments.
+const STORE = window.STIMKIT_STORAGE || {};
+function randomName() {
+  const a = new Uint8Array(9); crypto.getRandomValues(a);
+  return Date.now().toString(36) + '-' + Array.from(a, b => b.toString(36).padStart(2, '0')).join('').slice(0, 12);
+}
+async function uploadFrame(frame) {
+  if (!STORE.url || !STORE.anonKey) throw new Error('card storage is not set up yet (cards-config.js)');
+  const path = `${code}/${randomName()}.bin`;
+  let r;
+  try {
+    r = await fetch(`${STORE.url}/storage/v1/object/cards/${path}`, {
+      method: 'POST', body: frame,
+      headers: {'apikey': STORE.anonKey, 'Authorization': `Bearer ${STORE.anonKey}`,
+                'Content-Type': 'application/octet-stream', 'x-upsert': 'false'},
+    });
+  } catch (e) { throw new Error('can\'t reach card storage. Check this device is online.'); }
+  if (!r.ok) throw new Error(`card storage said ${r.status}`);
+  return `${STORE.url}/storage/v1/object/public/cards/${path}`;
+}
+
 $('send').onclick = async () => {
   const name = (label || 'card').slice(0, 40);
   setBusy(true);
   $('sstatus').textContent = `Sending "${name}"...`;
   try {
-    const r = await fetch(`${RELAY}/${topic()}?filename=card.bin&title=${encodeURIComponent(name)}`, {
-      method: 'PUT', body: packFrame(), headers: {'Content-Type': 'application/octet-stream'},
-    });
+    const url = await uploadFrame(packFrame());
+    let r;
+    try {
+      r = await fetch(`${RELAY}/${topic()}?title=${encodeURIComponent(name)}`, {method: 'POST', body: `card ${url}`});
+    } catch (e) { throw new Error('can\'t reach the relay. Check this device is online.'); }
     if (!r.ok) throw new Error(`relay said ${r.status}${r.status === 429 ? ' (daily limit reached, try again later)' : ''}`);
     $('sstatus').textContent = `Sent "${name}". The loader takes about 20 seconds; watch the loader status above.`;
   } catch (e) {

@@ -1,7 +1,7 @@
 // Digital Stimulus Kit service worker: the app works offline in clients' homes.
-const VERSION = 'vbk-v6';
+const VERSION = 'vbk-v7';
 const BANK_CACHE = 'vbk-bank-v1'; // picture-bank photos never change name, so they keep their own long-lived cache
-const CORE = ['./', './index.html', './cards.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './bank/bank.json'];
+const CORE = ['./', './index.html', './cards.html', './cards-config.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './bank/bank.json'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap';
 // Emoji: Apple devices use the built-in set; other devices cache Noto subsets as they are used.
 

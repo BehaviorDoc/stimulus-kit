@@ -1,10 +1,13 @@
 // Cards from the Stimulus Kit web app, relayed through ntfy.sh.
 //
-//   web app  --PUT frame as attachment-->  ntfy.sh/stimkit-<code>
+//   web app  --upload frame-->             Supabase storage, bucket "cards"
+//   web app  --POST "card <link>"-->       ntfy.sh/stimkit-<code>
 //   loader   <--streaming subscription---  ntfy.sh/stimkit-<code>/json
-//   loader   --GET attachment url-->       120000-byte 4-bit frame, written to the card
+//   loader   --GET link-->                 120000-byte 4-bit frame, written to the card
 //   loader   --POST status JSON-->         ntfy.sh/stimkit-<code>-s  (web app listens)
 //
+// ntfy.sh refuses card-sized file attachments, so it only carries the short text
+// note; the loader only follows https links to CONFIG_LOADER_CARD_HOST_SUFFIX.
 // ntfy.sh is a free public relay: anyone who knows the code can send to this loader.
 // Fine for stimulus pictures, not for client information. ntfy.sh's free tier allows
 // a few hundred messages a day, so the loader only reports when something happens
@@ -118,6 +121,30 @@ static bool download_frame(const char *url)
     return ok;
 }
 
+// True for https://<host ending in CONFIG_LOADER_CARD_HOST_SUFFIX>/...
+static bool card_url_allowed(const char *url)
+{
+    const char *p = "https://";
+    if (strncmp(url, p, strlen(p)) != 0) return false;
+    const char *host = url + strlen(p);
+    size_t host_len = strcspn(host, "/:?#");
+    const char *suffix = CONFIG_LOADER_CARD_HOST_SUFFIX;
+    size_t n = strlen(suffix);
+    return n > 0 && host_len > n && strncmp(host + host_len - n, suffix, n) == 0;
+}
+
+static void load_from_url(const char *url, const char *label)
+{
+    if (loader_busy()) {
+        ESP_LOGW(TAG, "busy, dropping \"%s\"", label);
+        cloud_report("busy", label, -1);
+        return;
+    }
+    ESP_LOGI(TAG, "card \"%s\" received, downloading", label);
+    if (download_frame(url)) loader_start_job(JOB_IMAGE, label);
+    else cloud_report("failed", "download failed", -1);
+}
+
 static void handle_line(const char *line)
 {
     cJSON *msg = cJSON_Parse(line);
@@ -136,7 +163,14 @@ static void handle_line(const char *line)
         // Plain text commands: "ping" (the web app's "Check loader"), "test", "clear".
         const cJSON *text = cJSON_GetObjectItem(msg, "message");
         const char *t = cJSON_IsString(text) ? text->valuestring : "";
-        if (strcmp(t, "ping") == 0) cloud_report(loader_busy() ? "loading" : "online", "", -1);
+        if (strncmp(t, "card ", 5) == 0) {
+            // A card stored in the kit's own storage: "card https://<project>.supabase.co/...".
+            if (card_url_allowed(t + 5)) load_from_url(t + 5, label);
+            else {
+                ESP_LOGW(TAG, "ignoring card link to another site");
+                cloud_report("failed", "card link not allowed", -1);
+            }
+        } else if (strcmp(t, "ping") == 0) cloud_report(loader_busy() ? "loading" : "online", "", -1);
         else if (strcmp(t, "test") == 0 && !loader_start_job(JOB_TEST, "colour test")) cloud_report("busy", "", -1);
         else if (strcmp(t, "clear") == 0 && !loader_start_job(JOB_CLEAR, "clear")) cloud_report("busy", "", -1);
         goto done;
@@ -146,14 +180,7 @@ static void handle_line(const char *line)
         cloud_report("failed", "wrong file size", -1);
         goto done;
     }
-    if (loader_busy()) {
-        ESP_LOGW(TAG, "busy, dropping \"%s\"", label);
-        cloud_report("busy", label, -1);
-        goto done;
-    }
-    ESP_LOGI(TAG, "card \"%s\" received, downloading", label);
-    if (download_frame(url->valuestring)) loader_start_job(JOB_IMAGE, label);
-    else cloud_report("failed", "download failed", -1);
+    load_from_url(url->valuestring, label);
 done:
     cJSON_Delete(msg);
 }
