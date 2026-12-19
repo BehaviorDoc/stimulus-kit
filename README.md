@@ -74,6 +74,13 @@ Each task suggests the areas that usually fit it, and every area of the instrume
 - Built-in pictures are emoji artwork (Apple's set on iPads, Noto Color Emoji elsewhere). Coins, bills, signs and clocks are simplified generic drawings; practice with the real thing too.
 - Files: `index.html` (the app), `sw.js` (offline cache), `manifest.webmanifest` and icons (home-screen install).
 
+## E-paper cards
+
+`cards.html` (the **E-paper cards** button at the top) sends a stimulus to an e-paper card loader: pick a
+picture-bank photo, a word or emoji, or a stimulus photo, check the 6-colour preview and tap **Send to card**.
+The loader's firmware and wiring guide are in `firmware/loader/`. Cards go through the public ntfy.sh relay,
+so send stimulus pictures only, never photos of learners or their homes.
+
 ## Tests
 
 Browser tests (Playwright) cover every page in every skin, tagging, the photo library, iPad sizes and offline use. Run them from the repo root with `bash tests/run_all.sh`.

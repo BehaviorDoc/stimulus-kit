@@ -1,4 +1,4 @@
-# Stimulus Loader: phase 1 bench prototype
+# Stimulus Loader firmware
 
 ESP32-S3 DevKitC-1 (N16R8) + Waveshare 3.6inch e-Paper HAT+ (E).
 The ESP32 makes its own Wi-Fi network and serves a web page. Pick a picture or type a word, press
@@ -44,17 +44,28 @@ also join your home Wi-Fi (the name is case-sensitive, 2.4 GHz only). If it join
 address, and you can load cards from any computer on your network. Your home Wi-Fi password is saved in
 `sdkconfig` and `build`, so leave those out if you share the project.
 
-## 3. Use it
+## 3. Put it on Wi-Fi (once)
 
-1. On your phone or laptop, join the Wi-Fi network **StimulusLoader**, password **stimulus123**.
-2. Open **http://192.168.10.1/**
-3. Press **Colour test** first. You should see six bands: black, white, yellow, red, blue, green. It takes about 15 to 25 s and the panel flashes; that is normal.
-4. Choose a picture or type a word, check the preview, press **Load card**.
-5. If the image is upside down on the panel, set **Flip** to "Upside down".
+1. On a phone or laptop, join the Wi-Fi network **StimulusLoader**, password **stimulus123**.
+2. Open **http://192.168.10.1/**. The page shows the loader's **pairing code** (8 characters).
+3. Open **Wi-Fi setup**, tap **Find networks**, pick a 2.4 GHz home network or a phone hotspot, type its
+   password and tap **Save and restart**. Names are case-sensitive.
+4. The loader remembers it. Its page is then also at the address shown in the serial log and on the page.
 
-The preview shows the dithered result, so what you see is close to what the panel will show.
+## 4. Send cards from the Stimulus Kit
 
-## 4. Phase 2 test: unplug and keep the image
+1. Open the kit's **E-paper cards** page (button at the top of the kit, or `cards.html`).
+2. Type the pairing code and tap **Pair**. The status line says when the loader was last heard.
+3. Pick a picture-bank photo, a word or emoji, or a photo; check the preview; tap **Send to card**.
+4. The loader downloads the card through ntfy.sh, writes it (about 16 s in colour) and reports **Card loaded**.
+
+Cards travel through ntfy.sh, a free public relay: anyone with the pairing code could send to the loader.
+Send stimulus pictures only, never photos of a learner, their family or home. The free relay allows a few
+hundred messages a day, enough for testing.
+
+The loader's own page still works for direct loads, the colour test and Wi-Fi setup.
+
+## 5. Unplug test: unplug and keep the image
 
 Only unplug or swap when the page says **"Panel is off: safe to unplug or swap"**.
 
@@ -68,7 +79,9 @@ Never pull the ribbon while the page says **Loading**: the panel's high-voltage 
 ## Files
 
 - `main/epd_3in6e.c` panel driver (init sequence from Waveshare's EPD_3in6e reference, MIT licence)
-- `main/main.c` Wi-Fi, web server, load queue
+- `main/main.c` card queue, pairing code, the loader's own web page
+- `main/net.c` Wi-Fi: setup network at 192.168.10.1 plus saved home Wi-Fi
+- `main/cloud.c` cards from the web app through ntfy.sh, status back to it
 - `main/index.html` the loader web page (resizing, dithering, packing to the panel's 4-bit format)
 
 ## Troubleshooting
