@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-paper cards · Digital Stimulus Kit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#121417);--panel:light-dark(#ffffff,#1c1f25);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5b616c,#9aa1ad);--line:light-dark(#dcdad4,#2e323a);--acc:#2a5bd7;--ok:#1f8f4e;--pr:#c98a00;--no:#cf3e3e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;padding:0 0 40px}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#16181d;color:#e9eaee}
+header h1{font-size:18px;margin:0;flex:1}
+header a{color:#e9eaee}
+main{max-width:980px;margin:0 auto;padding:12px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+section.wide{grid-column:1/-1}
+h2{font-size:16px;margin:0 0 8px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input[type=text],select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+button{font:inherit;padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:420px;overflow:auto;margin-top:8px}
+.grid button{padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;line-height:1.2}
+.grid button[aria-pressed=true]{outline:3px solid var(--acc)}
+.grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--line)}
+canvas{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;image-rendering:pixelated;display:block}
+.status{font-size:15px;margin-top:8px;min-height:24px}
+.ok{color:var(--ok);font-weight:700}.warn{color:var(--pr);font-weight:700}.bad{color:var(--no);font-weight:700}
+.note{color:var(--mut);font-size:14px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>E-paper cards</h1>
+  <a href="./">Back to the kit</a>
+</header>
+<main>
+  <section class="wide" id="loaderBox">
+    <h2>Loader</h2>
+    <div class="row" style="align-items:flex-end">
+      <div><label for="code">Pairing code (shown on the loader's own page)</label><input type="text" id="code" maxlength="8" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="e.g. k7m2q9xd"></div>
+      <div style="flex:0 0 auto"><button id="pair">Pair</button> <button id="ping">Check loader</button> <button id="colourtest">Colour test</button></div>
+    </div>
+    <div class="status" id="lstatus">Not paired yet.</div>
+  </section>
+
+  <section>
+    <h2>Stimulus</h2>
+    <div class="tabs" role="group" aria-label="Source">
+      <button data-src="bank" aria-pressed="true">Picture bank</button>
+      <button data-src="word" aria-pressed="false">Word or emoji</button>
+      <button data-src="photo" aria-pressed="false">Photo</button>
+    </div>
+    <div id="src-bank">
+      <div class="row">
+        <div><label for="topic">Topic</label><select id="topic"></select></div>
+        <div><label for="find">Find</label><input type="text" id="find" placeholder="e.g. apple"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="note" id="gridnote"></p>
+    </div>
+    <div id="src-word" class="hidden">
+      <label for="word">Word, number or emoji</label>
+      <input type="text" id="word" placeholder="e.g. dog, 7, 🍎">
+    </div>
+    <div id="src-photo" class="hidden">
+      <label for="file">Photo</label>
+      <input type="file" id="file" accept="image/*">
+      <p class="note">Use stimulus photos only. Photos of a learner, their family or home are clinical information and must not be sent: cards travel through a public relay.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Card</h2>
+    <canvas id="preview" width="600" height="400"></canvas>
+    <div class="row">
+      <div><label for="orient">Orientation</label><select id="orient"><option value="land">Landscape</option><option value="port">Portrait</option></select></div>
+      <div><label for="fit">Fit</label><select id="fit"><option value="contain">Whole picture</option><option value="cover">Fill the card</option></select></div>
+      <div><label for="mode">Colours</label><select id="mode"><option value="color">6 colours</option><option value="bw">Black and white</option></select></div>
+      <div><label for="caption">Caption</label><select id="caption"><option value="0">None</option><option value="1">Word under picture</option></select></div>
+      <div><label for="flip">Flip</label><select id="flip"><option value="0">Normal</option><option value="1">Upside down</option></select></div>
+    </div>
+    <div style="margin-top:12px"><button class="primary" id="send" disabled>Send to card</button></div>
+    <div class="status" id="sstatus"></div>
+  </section>
+</main>
+
+<script>
+{
+const RELAY = 'https://ntfy.sh';
+const NATIVE_W = 400, NATIVE_H = 600, FRAME_LEN = NATIVE_W / 2 * NATIVE_H;
+// Approximate ink colours of the Spectra 6 panel, with the 4-bit code for each.
+const PALETTE_COLOR = [
+  {rgb: [25, 30, 33], code: 0x0},    // black
+  {rgb: [232, 232, 228], code: 0x1}, // white
+  {rgb: [239, 222, 68], code: 0x2},  // yellow
+  {rgb: [178, 19, 24], code: 0x3},   // red
+  {rgb: [33, 87, 186], code: 0x5},   // blue
+  {rgb: [62, 104, 92], code: 0x6},   // green (muted teal on the real panel)
+];
+const PALETTE_BW = [PALETTE_COLOR[0], PALETTE_COLOR[1]];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const canvas = $('preview'), ctx = canvas.getContext('2d', {willReadFrequently: true});
+let src = 'bank', img = null, label = '', codes = null, busy = false, busyTimer = null;
+let bank = {topics: [], items: []};
+
+// ---------- loader pairing and status ----------
+let code = localStorage.getItem('stimkit:loader') || '';
+let es = null;
+const topic = () => 'stimkit-' + code;
+
+function setLoaderStatus(html) { $('lstatus').innerHTML = html; }
+function ago(t) {
+  const s = Math.max(0, Math.round(Date.now() / 1000 - t));
+  return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`;
+}
+
+function onStatus(m, live) {
+  let s;
+  try { s = JSON.parse(m.message); } catch (e) { return; }
+  const when = ago(m.time);
+  const what = s.label ? ` "${esc(s.label)}"` : '';
+  if (s.state === 'online') setLoaderStatus(`<span class="ok">Loader online</span> · last heard ${when}. Loads so far: ${s.loads}.`);
+  else if (s.state === 'loading') setLoaderStatus(`<span class="warn">Loader is writing${what}...</span> Keep the card in.`);
+  else if (s.state === 'done') setLoaderStatus(`<span class="ok">Card loaded</span>${what} in ${(s.ms / 1000).toFixed(1)} s, ${when}. Safe to take the card out.`);
+  else if (s.state === 'busy') setLoaderStatus(`<span class="warn">Loader was busy</span> and skipped a card. Wait for the current load, then send again.`);
+  else if (s.state === 'failed') setLoaderStatus(`<span class="bad">Load failed</span>${what}. Check the card is seated, then try again.`);
+  if (live) {
+    if (s.state === 'loading') setBusy(true);
+    if (['done', 'failed', 'busy'].includes(s.state)) setBusy(false);
+  }
+}
+
+async function connect() {
+  if (es) es.close();
+  if (!/^[a-z0-9]{8}$/.test(code)) { setLoaderStatus('Not paired yet. Type the 8-character code from the loader\'s page.'); updateSend(); return; }
+  $('code').value = code;
+  setLoaderStatus('Looking for the loader...');
+  try {
+    // The latest status message from the last 12 hours tells us when the loader was last heard.
+    const txt = await (await fetch(`${RELAY}/${topic()}-s/json?poll=1&since=12h`)).text();
+    const msgs = txt.trim().split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message');
+    if (msgs.length) onStatus(msgs[msgs.length - 1], false);
+    else setLoaderStatus('Paired. No word from the loader in the last 12 hours: is it switched on and on Wi-Fi? Press <b>Check loader</b>.');
+  } catch (e) {
+    setLoaderStatus('<span class="bad">Can\'t reach the relay.</span> Check this device is online.');
+  }
+  es = new EventSource(`${RELAY}/${topic()}-s/sse`);
+  es.onmessage = e => { try { const m = JSON.parse(e.data); if (m.event === 'message') onStatus(m, true); } catch (_) {} };
+  updateSend();
+}
+
+$('pair').onclick = () => {
+  code = $('code').value.trim().toLowerCase();
+  localStorage.setItem('stimkit:loader', code);
+  connect();
+};
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('pair').click(); });
+
+async function command(text) {
+  if (!/^[a-z0-9]{8}$/.test(code)) return;
+  try { await fetch(`${RELAY}/${topic()}`, {method: 'POST', body: text}); }
+  catch (e) { setLoaderStatus('<span class="bad">Can\'t reach the relay.</span>'); }
+}
+$('ping').onclick = () => { setLoaderStatus('Asking the loader...'); command('ping'); };
+$('colourtest').onclick = () => command('test');
+
+// ---------- stimulus sources ----------
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  src = b.dataset.src;
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  ['bank', 'word', 'photo'].forEach(k => $('src-' + k).classList.toggle('hidden', k !== src));
+  img = null; label = '';
+  if (src === 'word') label = $('word').value.trim();
+  render();
+});
+
+async function loadBank() {
+  try {
+    bank = await (await fetch('bank/bank.json')).json();
+  } catch (e) {
+    $('gridnote').textContent = 'The picture bank could not load. Open the kit once while online.';
+    return;
+  }
+  $('topic').innerHTML = '<option value="">All topics</option>' +
+    bank.topics.map(t => `<option value="${esc(t.id)}">${esc(t.name)} (${t.count})</option>`).join('');
+  showGrid();
+}
+function showGrid() {
+  const t = $('topic').value, q = $('find').value.trim().toLowerCase();
+  const list = bank.items.filter(it => (!t || it.t === t) && (!q || it.l.toLowerCase().includes(q)));
+  const shown = list.slice(0, 120);
+  $('grid').innerHTML = shown.map((it, i) =>
+    `<button data-i="${bank.items.indexOf(it)}" aria-pressed="false"><img loading="lazy" src="${esc(it.f)}" alt=""><span>${esc(it.l)}</span></button>`).join('');
+  $('gridnote').textContent = list.length > shown.length ? `Showing 120 of ${list.length}. Type in Find or pick a topic to narrow it down.` : list.length ? '' : 'Nothing matches.';
+}
+$('topic').oninput = showGrid;
+$('find').oninput = showGrid;
+$('grid').onclick = e => {
+  const b = e.target.closest('button[data-i]');
+  if (!b) return;
+  document.querySelectorAll('#grid button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const it = bank.items[+b.dataset.i];
+  const im = new Image();
+  im.onload = () => { img = im; label = it.l; render(); };
+  im.src = it.f;
+};
+$('word').oninput = () => { label = $('word').value.trim(); render(); };
+$('file').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const im = new Image();
+  im.onload = () => { img = im; label = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '); render(); };
+  im.src = URL.createObjectURL(f);
+};
+['orient', 'fit', 'mode', 'caption', 'flip'].forEach(id => $(id).addEventListener('input', render));
+
+// ---------- drawing, dithering, packing ----------
+function fitText(text, maxW, maxSize, weight = 700) {
+  let size = maxSize;
+  ctx.font = `${weight} ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+  while (size > 16 && ctx.measureText(text).width > maxW) {
+    size -= 4;
+    ctx.font = `${weight} ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+  }
+  return size;
+}
+
+function render() {
+  const land = $('orient').value === 'land';
+  canvas.width = land ? 600 : 400;
+  canvas.height = land ? 400 : 600;
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, H);
+  const textOnly = src === 'word';
+  if (textOnly && label) {
+    ctx.fillStyle = '#000';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    fitText(label, W * 0.9, Math.round(H * 0.5));
+    ctx.fillText(label, W / 2, H / 2);
+  } else if (img) {
+    const cap = $('caption').value === '1' && label;
+    const capH = cap ? Math.round(H * 0.18) : 0;
+    const boxH = H - capH;
+    const s = $('fit').value === 'cover'
+      ? Math.max(W / img.width, boxH / img.height)
+      : Math.min(W / img.width, boxH / img.height);
+    const w = img.width * s, h = img.height * s;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, boxH); ctx.clip();
+    ctx.drawImage(img, (W - w) / 2, (boxH - h) / 2, w, h);
+    ctx.restore();
+    if (cap) {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, boxH, W, capH);
+      ctx.fillStyle = '#000';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      fitText(label, W * 0.92, Math.round(capH * 0.75));
+      ctx.fillText(label, W / 2, boxH + capH / 2);
+    }
+  }
+  // Words are always black on white so edges don't pick up coloured fringes.
+  dither(textOnly || $('mode').value === 'bw' ? PALETTE_BW : PALETTE_COLOR);
+  updateSend();
+}
+
+// Floyd-Steinberg dithering to the panel palette; the preview shows the result.
+function dither(pal) {
+  const W = canvas.width, H = canvas.height;
+  const id = ctx.getImageData(0, 0, W, H), d = id.data;
+  const buf = new Float32Array(W * H * 3);
+  for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) buf[i * 3 + c] = d[i * 4 + c];
+  codes = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const r = buf[i * 3], g = buf[i * 3 + 1], b = buf[i * 3 + 2];
+      let best = 0, bestD = Infinity;
+      for (let p = 0; p < pal.length; p++) {
+        const [pr, pg, pb] = pal[p].rgb;
+        const dist = 2 * (r - pr) ** 2 + 4 * (g - pg) ** 2 + 3 * (b - pb) ** 2;
+        if (dist < bestD) { bestD = dist; best = p; }
+      }
+      const [pr, pg, pb] = pal[best].rgb;
+      codes[i] = pal[best].code;
+      d[i * 4] = pr; d[i * 4 + 1] = pg; d[i * 4 + 2] = pb; d[i * 4 + 3] = 255;
+      const er = r - pr, eg = g - pg, eb = b - pb;
+      const spread = (dx, dy, k) => {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || xx >= W || yy >= H) return;
+        const j = (yy * W + xx) * 3;
+        buf[j] += er * k; buf[j + 1] += eg * k; buf[j + 2] += eb * k;
+      };
+      spread(1, 0, 7 / 16); spread(-1, 1, 3 / 16); spread(0, 1, 5 / 16); spread(1, 1, 1 / 16);
+    }
+  }
+  ctx.putImageData(id, 0, 0);
+}
+
+// Maps the preview onto the panel's native 400 x 600 portrait frame, 2 pixels per byte.
+function packFrame() {
+  const W = canvas.width, H = canvas.height, land = W === 600, flip = $('flip').value === '1';
+  const out = new Uint8Array(FRAME_LEN);
+  for (let ny = 0; ny < NATIVE_H; ny++) {
+    for (let nx = 0; nx < NATIVE_W; nx++) {
+      let x, y;
+      if (land) { x = ny; y = NATIVE_W - 1 - nx; } else { x = nx; y = ny; }
+      if (flip) { x = W - 1 - x; y = H - 1 - y; }
+      const c = codes[y * W + x];
+      const k = ny * (NATIVE_W / 2) + (nx >> 1);
+      out[k] = (nx & 1) ? (out[k] & 0xF0) | c : (out[k] & 0x0F) | (c << 4);
+    }
+  }
+  return out;
+}
+
+// ---------- sending ----------
+function hasStimulus() { return src === 'word' ? !!label : !!img; }
+function updateSend() { $('send').disabled = busy || !hasStimulus() || !/^[a-z0-9]{8}$/.test(code); }
+function setBusy(on) {
+  busy = on;
+  clearTimeout(busyTimer);
+  if (on) busyTimer = setTimeout(() => setBusy(false), 60000);  // never lock the button for good
+  updateSend();
+}
+
+$('send').onclick = async () => {
+  const name = (label || 'card').slice(0, 40);
+  setBusy(true);
+  $('sstatus').textContent = `Sending "${name}"...`;
+  try {
+    const r = await fetch(`${RELAY}/${topic()}?filename=card.bin&title=${encodeURIComponent(name)}`, {
+      method: 'PUT', body: packFrame(), headers: {'Content-Type': 'application/octet-stream'},
+    });
+    if (!r.ok) throw new Error(`relay said ${r.status}${r.status === 429 ? ' (daily limit reached, try again later)' : ''}`);
+    $('sstatus').textContent = `Sent "${name}". The loader takes about 20 seconds; watch the loader status above.`;
+  } catch (e) {
+    $('sstatus').innerHTML = `<span class="bad">Couldn't send:</span> ${esc(e.message)}`;
+    setBusy(false);
+  }
+};
+
+loadBank();
+render();
+connect();
+}
+</script>
+</body>
+</html>
