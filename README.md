@@ -78,8 +78,9 @@ Each task suggests the areas that usually fit it, and every area of the instrume
 
 `cards.html` (the **E-paper cards** button at the top) sends a stimulus to an e-paper card loader: pick a
 picture-bank photo, a word or emoji, or a stimulus photo, check the 6-colour preview and tap **Send to card**.
-The loader's firmware and wiring guide are in `firmware/loader/`. Cards go through the public ntfy.sh relay,
-so send stimulus pictures only, never photos of learners or their homes.
+The loader's firmware and wiring guide are in `firmware/loader/`. Card pictures are stored in the kit's
+Supabase storage (`supabase/setup.sql`, settings in `cards-config.js`) and the loader gets each link through
+the public ntfy.sh relay, so send stimulus pictures only, never photos of learners or their homes.
 
 ## Tests
 

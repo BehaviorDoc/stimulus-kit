@@ -11,4 +11,10 @@ menu "Stimulus Loader"
     config LOADER_STA_PASS
         string "Home Wi-Fi password"
         default ""
+    config LOADER_CARD_HOST_SUFFIX
+        string "Only download cards from hosts ending in this"
+        default ".supabase.co"
+        help
+            Card links arrive through the public ntfy.sh relay, so the loader only
+            follows https links to this card storage (the kit's Supabase project).
 endmenu
