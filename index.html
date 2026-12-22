@@ -233,6 +233,28 @@ body.present #present{position:relative;overflow:hidden}body.present #present::a
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}
  .b{padding:0 12px}.score .last{flex-basis:100%;margin:0}}
 .inst{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px;max-width:1100px;width:100%}.inst b{font-size:17px}.inst ol{margin:0;padding-left:20px}
+/* outcomes */
+.out{gap:14px}.oh1,.ohd,.otb{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.ohd h2{font-size:18px;margin-right:auto}.out h3{margin:12px 0 4px;font-size:14px;color:var(--mut)}.opr{display:none;margin:0}
+.oimp{display:inline-flex!important;align-items:center;color:var(--ink)!important;position:relative}.oimp input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.oimp:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.oas{display:flex;flex-wrap:wrap;gap:8px}.oas button{display:flex;gap:10px;align-items:center;text-align:left;min-height:52px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer}.oas button[aria-pressed=true]{border-color:var(--acc)}.oas i{width:8px;align-self:stretch;border-radius:3px}.oas b,.oas small{display:block}.oas small{color:var(--mut);font-size:13px}
+.dlg .lsel input{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font-size:16px;padding:0 10px;max-width:180px}.dlg#oadd input{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font-size:16px;padding:0 10px;width:170px}.dlg{color:var(--ink)}
+.b:disabled,.seg button:disabled,.oic:disabled{opacity:.55;cursor:default}
+.kp small{font-size:16px;font-weight:400;color:var(--mut)}
+.osc{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}.odl{display:grid;gap:2px}.odl button{display:flex;justify-content:space-between;gap:8px;text-align:left;min-height:44px;align-items:center;border:0;border-radius:9px;background:none;color:var(--ink);padding:6px 10px;cursor:pointer;font-size:14px}.odl b{font-weight:400}.odl .dn{color:inherit}.oac{display:flex;gap:8px;margin-left:auto}.odl span{color:var(--mut);font-variant-numeric:tabular-nums}.odl button[aria-pressed=true]{background:var(--panel);box-shadow:inset 3px 0 0 var(--acc)}.odl button[aria-pressed=true] b{font-weight:700}
+.oil{display:grid;gap:8px}.oit{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) auto 44px minmax(90px,150px);gap:10px;align-items:center}.oit.hit{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.oev{display:grid;font-size:13px;color:var(--mut)}.osg button{min-width:44px;min-height:44px;padding:0 10px;border-left:1px solid var(--line);color:var(--ink);white-space:nowrap}.osg button:first-child{border-left:0}.osg .fl{font-size:13px;font-weight:400}
+.oic{border:0;background:none;font-size:26px;line-height:1;width:44px;height:44px;cursor:pointer;color:var(--ink)}.onote{min-height:42px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--ink);padding:0 10px;font-size:16px;width:100%}
+.olg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.olg span{display:flex;gap:6px;align-items:center}.olg i{width:14px;height:14px;border-radius:3px}.olg em,.ogc span{font-style:normal;font-size:11px;line-height:16px;min-width:16px;text-align:center;border-radius:3px;font-variant-numeric:tabular-nums}
+.nt{background:#ffe08a;color:#16181d}.cd{background:#6a7080;color:#fff}.tg{outline:2px solid var(--acc);outline-offset:-1px;font-weight:700}
+.ogr{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px 14px}.ogd{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.ogn{font-size:14px;line-height:1.3}.ogn b,.ogn span{display:block}.ogn span{color:var(--mut);font-variant-numeric:tabular-nums}
+.ogi{display:flex;flex-wrap:wrap;gap:6px 0;align-items:flex-end}.ogc,.ogs{width:20px;padding:0 2px;flex:none}.ogc{border:0;background:none;color:var(--mut);cursor:pointer;display:grid;gap:2px;align-content:end;justify-items:stretch}.ogc i{height:9px;border:1px solid light-dark(#b9b6ae,#555b66);border-radius:2px}.ogc i.lost{border-width:2px}.ogc span{margin-top:2px;min-width:0}
+.vb .ogc,.vb .ogs{width:clamp(20px,4.4cqw,40px)}.vb .ogc i{height:13px}.vb .ogc.lv{box-shadow:-1px 0 0 var(--mut)}.op .ogc{width:34px}
+.obw{width:34%;min-width:150px}.obr{display:flex;gap:2px;height:12px;border-radius:4px;overflow:hidden;background:var(--line)}
+.otr{width:100%;max-width:760px;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}.otr .ax{stroke:var(--line);stroke-width:1}.otr .ln{fill:none;stroke:var(--mut);stroke-width:2;stroke-linejoin:round}.otr .pt{fill:var(--ink);stroke:var(--panel);stroke-width:2}.otr text{font-size:13px;fill:var(--mut);text-anchor:middle}.otr .v{font-size:15px;font-weight:700;fill:var(--ink)}
+.otg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;align-items:start}.ort{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ort span{color:var(--mut);font-size:14px;margin-right:auto}
+@container (max-width:900px){.osc{grid-template-columns:minmax(0,1fr)}.ab .dn{display:none}.ab .odl,.vb .odl{flex-wrap:wrap}.odl{display:flex;overflow-x:auto;padding-bottom:6px}.odl button{flex:none;background:var(--panel);border:1px solid var(--line)}.odl button[aria-pressed=true]{box-shadow:none;border-color:var(--acc)}.op .oit{grid-template-columns:minmax(64px,auto) minmax(0,1fr) 44px}.op .osg{grid-column:1/-1;grid-row:2;justify-self:start;max-width:100%;flex-wrap:wrap}.op .onote{grid-column:1/-1}.ogd{grid-template-columns:minmax(0,1fr);gap:6px}.ogn{display:flex;justify-content:space-between}}
+@container (max-width:660px){.oit{grid-template-columns:minmax(64px,auto) minmax(0,1fr) 44px}.osg{grid-column:1/-1;grid-row:2;justify-self:start;max-width:100%;flex-wrap:wrap}.onote{grid-column:1/-1}}
+@media print{:root{color-scheme:light}body,.app,main,.stage{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important}header,nav,.tools,.score,.oas,.ome,.otb,.oex,.oh1 button,#oform{display:none!important}.stage{padding:0}.opr{display:block}.data,.ogr{border:0;max-width:none}.ogd,tr,.ort,.oit{break-inside:avoid}.out *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(prefers-reduced-motion:reduce){.opt,.chip{transition:none;animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -477,7 +499,7 @@ const SUG={
  afls:{mand:['Basic living: Basic communication'],tact:['Basic living: Basic communication'],listener:['Basic living: Basic communication'],routines:['Basic living: Dressing','Basic living: Toileting','Basic living: Grooming','Basic living: Bathing','Home: Dishes','Home: Clothing & laundry','Home: Housekeeping & chores','Home: Cooking'],sequence:['Home: Cooking','Home: Housekeeping & chores','Basic living: Self-management'],money:['Community: Money','Community: Shopping'],time:['Community: Time','School: Applied academics'],signs:['Community: Community knowledge','Community: Basic mobility','Basic living: Health, safety & first aid'],pref:['Home: Leisure','Basic living: Self-management'],play:['Community: Social awareness & manners','School: Social skills','Home: Leisure'],vpmts:['Vocational: Vocational (any area)'],academic:['School: Core academics','School: Applied academics'],spelling:['School: Core academics']},
  peak:{equiv:['E'],frames:['T'],library:['G']}};
 const tagKey=()=>SKIN==='vbmapp'?'ms':'tag:'+SKIN;
-const curMs=()=>(CUR==='data'||CUR==='library')?'':cfg(CUR,tagKey(),'');
+const curMs=()=>(CUR==='data'||CUR==='library'||CUR==='outcomes')?'':cfg(CUR,tagKey(),'');
 const numOpts=(sel,max=60)=>`<option value="">#</option>`+Array.from({length:max},(_,i)=>`<option value="${i+1}"${String(sel)===String(i+1)?' selected':''}>${i+1}</option>`).join('');
 const aflOpt=(v,sel)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(v.split(': ')[1])}</option>`;
 function tagCtl(d){
@@ -494,7 +516,7 @@ function composeTag(d){const A=cfg(d,'tA:'+SKIN,''),N=String(cfg(d,'tN:'+SKIN,''
  if(SKIN==='ablls')return A+(N||'');if(SKIN==='afls')return A+(N?' '+N:'');if(SKIN==='peak')return 'PEAK-'+A+(N?' '+N:'');return ''}
 function retagOpts(d){if(SKIN==='vbmapp')return msOpts(PAGE_MS[d]||MSD.map(x=>x[0]));if(SKIN==='ablls')return ABL.map(([l,n])=>`<option value="${l}">${l} · ${esc(n)}</option>`).join('');if(SKIN==='afls')return AFL.map(([m,as])=>`<optgroup label="${esc(m)}">${as.map(a=>`<option value="${esc(m+': '+a)}">${esc(a)}</option>`).join('')}</optgroup>`).join('');return PEAKM.map(([k,l])=>`<option value="PEAK-${k}">PEAK-${k} · ${l}</option>`).join('')}
 function msPill(){const m=curMs();return `<span class="mspill${m?'':' none'}" id="mspill" title="${esc(SK().tag)} these trials are tagged to">${m?esc(m):'No '+esc(SK().tag.toLowerCase())+' tag'}</span>`}
-function rec(domain,task,target,resp,extra=''){const ms=curMs();S.log.push({t:Date.now(),domain,task,target:String(target),resp,extra,ms,inst:SKIN});store.set('log',S.log);updCount();const l=$('#last');if(l)l.textContent=`Logged ${resp} · ${target}${ms?' · '+ms:''}`}
+function rec(domain,task,target,resp,extra=''){const ms=curMs();S.log.push({t:Date.now(),domain,task,target:String(target),resp,extra,ms,inst:SKIN,lr:$('#learner').value});store.set('log',S.log);updCount();const l=$('#last');if(l)l.textContent=`Logged ${resp} · ${target}${ms?' · '+ms:''}`}
 function updCount(){$('#count').textContent=S.log.length+(S.log.length===1?' trial':' trials')}
 $('#learner').value=store.get('learner','');$('#assessor').value=store.get('assessor','');
 $('#learner').oninput=e=>store.set('learner',e.target.value);$('#assessor').oninput=e=>store.set('assessor',e.target.value);
@@ -1212,6 +1234,175 @@ R.library=()=>{
  libReady.then(draw);draw();
 };
 
+/* ---------- outcomes: scored assessments per learner, colored grid, summary and targets (modelled on ACT's ABLLS-R Tracker) ----------
+   Codes and point values only, no protocol text. ABLLS-R points per item match ACT's tracker; VB-MAPP milestones score 0, ½ or 1.
+   AFLS and PEAK list the items that were tagged or added, on a plain not yet / emerging / mastered scale. */
+const ABL_PTS={A:'2244442222244444444',B:'4'.repeat(27),C:'242224424222444442224244342344424244444224224444424424244',D:'444444243344333333343333444',E:'42422222224444222244',F:'24444424422224'+'2'.repeat(15),G:'44444244222444444442442442424242424242224444242',H:'4'.repeat(29)+'2'+'4'.repeat(9)+'244'+'2444222',I:'444442222',J:'44'+'2'.repeat(18),K:'22'+'4'.repeat(13),L:'4'+'2'.repeat(9)+'422224222'+'4'+'2'.repeat(11)+'444',M:'444444422222',N:'2422424222',P:'222222',Q:'44444422242442222',R:'24244244244224'+'2'.repeat(28),S:'224444444',T:'2222442',U:'222222222242222',V:'2'.repeat(10),W:'2'.repeat(7),X:'4422222222',Y:'1'.repeat(30),Z:'1'.repeat(28)};
+const ABL_GROUP=l=>l<='P'?'Basic learner skills':l<='T'?'Academic skills':l<='X'?'Self-help skills':'Motor skills';
+const OPEN_SKIN=()=>SKIN==='afls'||SKIN==='peak';
+const OPEN_LAB=['Not yet','Emerging','Mastered'];
+const codeDomain=c=>SKIN==='ablls'?c[0]:SKIN==='peak'?c.split(' ')[0]:c.replace(/ \d+$/,'');
+const codeItem=c=>SKIN==='ablls'?c.slice(1):SKIN==='peak'?(c.split(' ')[1]||''):((c.match(/ (\d+)$/)||[])[1]||'');
+const ACOL=['light-dark(#257de0,#338ced)','light-dark(#f47230,#e76624)','light-dark(#00b894,#00a888)','light-dark(#f2a600,#d28e05)','light-dark(#ee7fac,#e24d8b)','light-dark(#008a17,#0aac23)','light-dark(#6a4ce2,#9887ef)','light-dark(#ec4647,#eb6263)'];
+const lkeyOf=v=>String(v||'').trim().toUpperCase();
+const today=()=>new Date().toLocaleDateString('en-CA');
+const dayMs=d=>new Date(d+'T00:00').getTime();
+const fmtDay=d=>new Date(d+'T00:00').toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ptf=n=>Number.isInteger(n)?String(n):(Math.floor(n)||'')+'½';
+const OUT={
+ all:store.get('outcomes',{}),ok:true,
+ save(){try{localStorage.setItem('vbk:outcomes',JSON.stringify(this.all));this.ok=true}catch(e){this.ok=false}return this.ok},
+ rec(k,make){if(!this.all[k]&&make)this.all[k]={name:make,asm:{},ev:[]};return this.all[k]},
+ /* assessments of the current skin, oldest first */
+ list(k){const r=this.all[k];return r&&r.asm[SKIN]?[...r.asm[SKIN]].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.made-b.made):[]},
+ /* scored trials boiled down to counts per learner, instrument, day and code */
+ digest(log){const m=new Map();log.forEach(x=>{const i=['+','P','-','NR'].indexOf(x.resp);if(i<0||!x.ms)return;const lk=lkeyOf(x.lr===undefined?$('#learner').value:x.lr),d=new Date(x.t).toLocaleDateString('en-CA'),k=[lk,x.inst||'vbmapp',d].join('|');if(!m.has(k))m.set(k,{lk,inst:x.inst||'vbmapp',d,c:{}});const c=m.get(k).c;(c[x.ms]=c[x.ms]||[0,0,0,0])[i]++});return [...m.values()]},
+ /* the trial log is cleared with each new session, so keep its counts for the learner first */
+ archive(log){const was=JSON.stringify(this.all);this.digest(log).forEach(g=>{if(!g.lk)return;const r=this.rec(g.lk,g.lk);r.ev.push({id:uid(),inst:g.inst,d:g.d,c:g.c})});if(this.save())return true;this.all=JSON.parse(was);return false},
+ /* trials that belong to assessment n: from its date up to the next one (the first also takes earlier trials) */
+ evidence(k,L,n){const from=n>0?L[n].date:'',to=L[n+1]?L[n+1].date:'9999',o={};const add=(d,c)=>{if(d<from||d>=to)return;Object.entries(c).forEach(([code,v])=>{const t=o[code]=o[code]||[0,0,0,0];v.forEach((x,i)=>t[i]+=x)})};
+  ((this.all[k]||{}).ev||[]).filter(e=>e.inst===SKIN).forEach(e=>add(e.d,e.c));this.digest(S.log).filter(g=>g.lk===k&&g.inst===SKIN).forEach(g=>add(g.d,g.c));return o}
+};
+/* domains and items of the current skin; open skins show only the codes in use */
+function outDomains(codes){
+ if(SKIN==='ablls')return ABL.map(([l,n])=>({id:l,name:n,group:ABL_GROUP(l),items:[...ABL_PTS[l]].map((m,i)=>({code:l+(i+1),n:i+1,max:+m,step:1}))}));
+ if(SKIN==='vbmapp')return MSD.map(([d,a,b])=>({id:d,name:MSNAME[d]||d,group:'Milestones',items:Array.from({length:b-a+1},(_,i)=>({code:d+' '+(a+i),n:a+i,max:1,step:.5}))}));
+ const D=SKIN==='afls'?AFL.flatMap(([m,as])=>as.map(a=>({id:m+': '+a,name:a,group:m}))):PEAKM.map(([k,l])=>({id:'PEAK-'+k,name:l,group:'PEAK modules'}));
+ return D.map(d=>({...d,items:[...codes].filter(c=>codeDomain(c)===d.id&&codeItem(c)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(c=>({code:c,n:codeItem(c),max:2,step:1}))}));
+}
+/* the kit page that practices a domain, if this skin has one */
+function practicePage(dom){const nav=NAVS[SKIN].map(x=>x[0]);
+ if(SKIN==='ablls')return {A:'pref',B:'vpmts',C:'listener',D:'imitation',E:'echoic',F:'mand',G:'tact',H:'intraverbal',I:'echoic',J:'scenes',K:'play',L:'play',M:'play',N:'play',Q:'academic',R:'academic',S:'academic',T:'spelling',U:'routines',V:'routines',W:'routines',X:'routines',Y:'imitation',Z:'imitation'}[dom];
+ if(SKIN==='vbmapp')return nav.find(p=>(PAGE_MS[p]||[]).includes(dom));
+ if(SKIN==='afls')return nav.find(p=>(SUG.afls[p]||[]).includes(dom));
+ return {'PEAK-E':'equiv','PEAK-T':'frames','PEAK-G':'scenes','PEAK-DT':'tact'}[dom]}
+function practise(code){const dom=codeDomain(code),p=practicePage(dom);if(!p)return;
+ if(SKIN==='vbmapp')setCfg(p,'ms',code);else{setCfg(p,'tA:'+SKIN,SKIN==='peak'?dom.slice(5):dom);setCfg(p,'tN:'+SKIN,codeItem(code));setCfg(p,'tag:'+SKIN,composeTag(p))}location.hash=p}
+async function saveFile(name,text,type){const f=new File([text],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return 'Shared '+name}catch(e){if(e&&e.name==='AbortError')return ''}}
+ const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 'Saved '+name}
+/* a made-up learner, so the page can be shown without anyone's data */
+function sampleOutcomes(){const r=mulberry(41),rec=OUT.all.SAMPLE&&OUT.all.SAMPLE.sample?OUT.all.SAMPLE:(OUT.all.SAMPLE={name:'SAMPLE',sample:true,asm:{},ev:[]});
+ const codes=SKIN==='afls'?AFL.slice(0,3).flatMap(([m,as])=>as.slice(0,5).flatMap(a=>[1,2,3,4,5,6].map(n=>m+': '+a+' '+n))):SKIN==='peak'?PEAKM.flatMap(([k])=>['1A','2A','2B','3A','3B','3C','4A','4B'].map(c=>'PEAK-'+k+' '+c)):[];
+ const D=outDomains(codes),L=[[-360,'Baseline',.12],[-180,'6 months',.19],[0,'12 months',.27]];let prev={};
+ const skill=Object.fromEntries(D.map(d=>[d.id,.6+r()*.8]));
+ rec.asm[SKIN]=L.map(([off,label,p],i)=>{const s={...prev},t={};D.forEach(d=>{const N=SKIN==='vbmapp'?15:d.items.length;d.items.forEach((it,j)=>{const pos=(SKIN==='vbmapp'?it.n-1:j)/N,x=(p*skill[d.id]*1.5-pos+(r()-.5)*.22)*4;const v=Math.max(0,Math.min(it.max,Math.round(x*it.max/it.step)*it.step));if(v>0||pos<p+.12)s[it.code]=Math.max(+s[it.code]||0,v)});const next=d.items.find(it=>typeof s[it.code]==='number'&&s[it.code]<it.max);if(next&&i===2&&r()<.35)t[next.code]=1});prev=s;const dt=new Date();dt.setDate(dt.getDate()+off);
+  return{id:'s'+SKIN+i,date:dt.toLocaleDateString('en-CA'),made:i,upd:0,by:'Example assessor',label,col:i,done:i<2,s,t,n:{}}});
+ const c={};D.filter(d=>d.items.length).forEach(d=>d.items.filter(it=>typeof prev[it.code]==='number').slice(-3).forEach(it=>{const n=5+(r()*6|0),g=Math.round(n*(.3+r()*.6));c[it.code]=[g,Math.floor((n-g)/2),Math.ceil((n-g)/2),0]}));
+ rec.ev=rec.ev.filter(e=>e.inst!==SKIN).concat({id:'e'+SKIN,inst:SKIN,d:today(),c})}
+/* accept only well-formed records from an outcomes file */
+function cleanOutcomes(j){if(!j||j.app!=='stimulus-kit-outcomes'||!j.learner||typeof j.learner.asm!=='object')throw new Error('Not an outcomes file from this kit');
+ const isDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(dayMs(d)),str=(v,n)=>String(v==null?'':v).slice(0,n),name=lkeyOf(str(j.learner.name,40));if(!name||name==='__PROTO__')throw new Error('The file has no learner initials');
+ const map=(o,f)=>{const r={};Object.entries(o&&typeof o==='object'?o:{}).forEach(([k,v])=>{const x=f(v);if(k!=='__proto__'&&x!==undefined)r[k.slice(0,80)]=x});return r};
+ const asm={};Object.keys(SKINS).forEach(sk=>{const a=j.learner.asm[sk];if(Array.isArray(a))asm[sk]=a.filter(x=>x&&isDay(x.date)&&x.id).map(x=>({id:str(x.id,40),date:x.date,made:+x.made||0,upd:+x.upd||0,by:str(x.by,80),label:str(x.label,60),col:Math.abs(+x.col|0)%8,done:!!x.done,s:map(x.s,v=>v==='NT'||v==='CD'?v:typeof v==='number'&&v>=0&&v<=4?v:undefined),t:map(x.t,v=>v?1:0),n:map(x.n,v=>typeof v==='string'&&v?v.slice(0,500):undefined)}))});
+ const ev=(Array.isArray(j.learner.ev)?j.learner.ev:[]).filter(e=>e&&e.id&&SKINS[e.inst]&&isDay(e.d)).map(e=>({id:str(e.id,40),inst:e.inst,d:e.d,c:map(e.c,v=>Array.isArray(v)&&v.length===4&&v.every(n=>Number.isInteger(n)&&n>=0)?[...v]:undefined)}));
+ return{name,sample:!!j.learner.sample,asm,ev}}
+const OV=Object.assign({tab:'summary',dom:{},asm:{},show:'all',per:2,uns:false},store.get('outView',{}));
+
+R.outcomes=()=>{
+ const st=$('#stage'),K=lkeyOf($('#learner').value),names=Object.keys(OUT.all).sort(),saveV=()=>store.set('outView',OV);
+ $('#tools').onchange=null;$('#tools').oninput=null;
+ $('#tools').innerHTML=`<label>Learner<select id="olr"><option value="">${K&&!OUT.all[K]?esc(K)+' (new)':'Choose…'}</option>${names.map(n=>`<option value="${esc(n)}"${n===K?' selected':''}>${esc(OUT.all[n].name)}</option>`).join('')}</select></label><label class="b sm tb oimp">Import file<input type="file" id="oimp" accept=".json,application/json"></label>`;
+ $('#olr').onchange=e=>{if(!e.target.value)return;$('#learner').value=OUT.all[e.target.value].name;store.set('learner',$('#learner').value);go()};
+ $('#score').innerHTML='<span class="last" id="last"></span>';
+ const msg=t=>{const l=$('#last');if(l)l.textContent=t};
+ $('#oimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=cleanOutcomes(JSON.parse(await f.text())),cur=OUT.rec(r.name,r.name);if(r.sample)cur.sample=true;
+   Object.entries(r.asm).forEach(([sk,a])=>{const have=cur.asm[sk]=cur.asm[sk]||[];a.forEach(x=>{const i=have.findIndex(y=>y.id===x.id);if(i<0)have.push(x);else if(x.upd>have[i].upd)have[i]=x})});r.ev.forEach(x=>{if(!cur.ev.some(y=>y.id===x.id))cur.ev.push(x)});
+   const ok=OUT.save();$('#learner').value=r.name;store.set('learner',r.name);go();msg(ok?'Imported '+r.name:'Imported, but this device is out of storage, so it is not saved')}catch(err){msg('Could not import: '+err.message)}};
+ const L=OUT.list(K),lrec=OUT.all[K];
+ const newForm=first=>`<form class="dlg" id="oform"><b>${first?'Start the first assessment':'New assessment'}</b><label class="lsel">Date<input type="date" name="date" value="${today()}" max="${today()}" required></label><label class="lsel">Assessor<input name="by" value="${esc($('#assessor').value)}" autocomplete="off"></label><label class="lsel">Label<input name="label" value="${first?'Baseline':''}" placeholder="e.g. 6 months" autocomplete="off"></label>${first?'':'<label class="chk sm"><input type="checkbox" name="copy" checked> Start from the previous scores</label>'}<button class="b acc">Start</button>${first?'':'<button type="button" class="b" data-a="cancel">Cancel</button>'}</form>`;
+ const onNew=e=>{if(e.target.id!=='oform')return;e.preventDefault();const f=new FormData(e.target),r=OUT.rec(K,$('#learner').value.trim()),A=r.asm[SKIN]=r.asm[SKIN]||[],date=String(f.get('date'));const before=OUT.list(K).filter(a=>a.date<=date).pop();
+  const used=OUT.list(K).slice(-7).map(a=>a.col),last=used.length?used[used.length-1]:-1;let col=(last+1)%8;while(used.includes(col))col=(col+1)%8;
+  const a={id:uid(),date,made:Date.now(),upd:Date.now(),by:String(f.get('by')),label:String(f.get('label')).trim(),col,done:false,s:f.get('copy')&&before?{...before.s}:{},t:f.get('copy')&&before?{...before.t}:{},n:{}};
+  A.push(a);const ok=OUT.save();OV.asm[SKIN]=a.id;OV.tab='score';saveV();go();msg(ok?'Saved on this device':'Not saved: this device is out of storage')};
+ st.onsubmit=onNew;
+ if(!K||!L.length){
+  const ev=K?OUT.evidence(K,[],0):{},n=Object.values(ev).reduce((t,v)=>t+v[0]+v[1]+v[2]+v[3],0);
+  st.innerHTML=`<div class="data"><h2>${K?esc($('#learner').value.trim())+' · no '+esc(SK().name)+' assessment yet':'Whose outcomes?'}</h2>${K?`<p class="note">${n?`${n} scored trial${n===1?' is':'s are'} already tagged for this learner and will show beside the matching items.`:'Trials you tag while using the kit will show beside the matching items.'}</p>${newForm(true)}`:`<p class="note">Type the learner's initials at the top of the screen${names.length?', or choose a learner above':''}.</p>`}${K==='SAMPLE'||!OUT.all.SAMPLE||!OUT.all.SAMPLE.asm[SKIN]?`<div class="nav" style="justify-content:flex-start"><button class="b" data-a="sample">Show a sample learner</button><span class="note">Made-up scores, so you can see how the page works.</span></div>`:''}</div>`;
+  st.onclick=e=>{if(e.target.closest('[data-a=sample]')){sampleOutcomes();const ok=OUT.save();$('#learner').value='SAMPLE';store.set('learner','SAMPLE');OV.tab='summary';saveV();go();if(!ok)msg('Not saved: this device is out of storage')}};return}
+
+ let ix=L.findIndex(a=>a.id===OV.asm[SKIN]);if(ix<0)ix=L.length-1;const A=L[ix],P=L[ix-1],open=OPEN_SKIN();
+ const EV=OUT.evidence(K,L,ix);
+ const codes=new Set(open?[...L.flatMap(a=>Object.keys(a.s).concat(Object.keys(a.t))),...Object.keys(EV)]:[]);
+ const D=outDomains(codes),items=D.flatMap(d=>d.items),IT=new Map(items.map(i=>[i.code,i]));
+ const num=(a,c)=>a&&typeof a.s[c]==='number'?a.s[c]:0,sum=(a,l)=>l.reduce((t,i)=>t+num(a,i.code),0),maxOf=l=>l.reduce((t,i)=>t+i.max,0),scored=(a,l)=>l.filter(i=>a.s[i.code]!==undefined).length;
+ const pct=(a,b)=>b?Math.round(a/b*100):0,pct1=(a,b)=>b?Math.round(a/b*1000)/10:0,plus=n=>(n>0?'+':n<0?'−':'±')+(ptf(Math.abs(n))||0);
+ const aname=a=>fmtDay(a.date)+(a.label?' · '+a.label:'');
+ const shown=L.slice(0,ix+1),old=shown.length-8,colOf=n=>n<old?'var(--mut)':ACOL[shown[n].col];
+ /* which assessment first reached each point; points since lost are drawn hollow */
+ const reach=(it,b)=>shown.findIndex(a=>num(a,it.code)>=b*it.step);
+ let dom=OV.dom[SKIN];if(!D.some(d=>d.id===dom))dom=(D.find(d=>d.items.length)||D[0]).id;
+ let form=false,del=false,edit=false;
+ const evTxt=v=>{const t=v[0]+v[1]+v[2]+v[3];return `${v[0]}/${t} independent`};
+ const legend=()=>`<div class="olg">${old>0?'<span><i style="background:var(--mut)"></i>Earlier</span>':''}${shown.map((a,n)=>n<old?'':`<span><i style="background:${colOf(n)}"></i>${esc(aname(a))}</span>`).join('')}</div>`;
+ const V={
+  score(){const d=D.find(x=>x.id===dom),loose=EV[dom]&&!IT.has(dom)?EV[dom]:null;
+   const f={all:()=>true,uns:i=>A.s[i.code]===undefined,ev:i=>EV[i.code],tgt:i=>A.t[i.code]}[OV.show]||(()=>true),rows=d.items.filter(f),dis=A.done?' disabled':'';
+   const btns=it=>{const v=A.s[it.code],o=[];for(let x=0;x<=it.max;x+=it.step)o.push([x,open?OPEN_LAB[x]:x===.5?'½':x]);return o.concat([['NT','NT'],['CD','CD']]).map(([x,l])=>`<button data-c="${esc(it.code)}" data-v="${x}" aria-pressed="${String(v)===String(x)}"${x==='NT'?' class="fl" title="Needs testing"':x==='CD'?' class="fl" title="Cannot do"':''}${dis}>${l}</button>`).join('')};
+   return `<div class="osc"><div class="odl" role="group" aria-label="Domains">${D.map(x=>{const s=scored(A,x.items);return `<button data-dom="${esc(x.id)}" aria-pressed="${x.id===dom}"><b title="${esc(x.name)}">${SKIN==='ablls'?esc(x.id)+'<span class="dn"> · '+esc(x.name)+'</span>':esc(x.name)}</b><span>${s}/${x.items.length}</span></button>`}).join('')}</div>
+   <div class="oil"><div class="ohd"><h2>${SKIN==='ablls'?esc(dom)+' · ':''}${esc(d.name)}</h2><span class="note">${ptf(sum(A,d.items))||0} / ${maxOf(d.items)} points</span><label class="lsel">Show<select id="oshow">${[['all','All items'],['uns','Not scored'],['ev','With kit trials'],['tgt','Targets']].map(([k,l])=>`<option value="${k}"${OV.show===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
+   ${A.done?'<p class="note">This assessment is complete, so its scores are locked. Reopen it to change them.</p>':`<p class="note">Tap a score; tap it again to clear. NT needs testing · CD cannot do.${open?' '+esc(SK().name)+' items appear here once you tag trials to them or add them below.':' Criteria come from the learner’s own '+esc(SK().name)+' protocol.'}</p>`}
+   ${loose?`<p class="note">Trials tagged ${esc(dom)} without an item number: ${evTxt(loose)}.</p>`:''}
+   ${rows.map(it=>`<div class="oit" id="oi-${esc(it.code.replace(/\W+/g,'_'))}"><b>${SKIN==='afls'?'Item '+esc(it.n):esc(it.code.replace('PEAK-',''))}</b><span class="oev">${EV[it.code]?`<span title="Correct, prompted, incorrect, no response: ${EV[it.code].join(', ')}">Kit trials: ${evTxt(EV[it.code])}</span>`:''}${P&&P.s[it.code]!==undefined?`<span>Last time: ${typeof P.s[it.code]==='number'?(open?OPEN_LAB[P.s[it.code]]:ptf(P.s[it.code])||0):esc(P.s[it.code])}</span>`:''}</span><span class="seg osg" role="group" aria-label="Score for ${esc(it.code)}">${btns(it)}</span><button class="oic" data-star="${esc(it.code)}" aria-pressed="${!!A.t[it.code]}" aria-label="Target ${esc(it.code)}"${dis}>${A.t[it.code]?'★':'☆'}</button><input class="onote" data-note="${esc(it.code)}" value="${esc(A.n[it.code]||'')}" placeholder="Note" aria-label="Note for ${esc(it.code)}" maxlength="500"${dis}></div>`).join('')||`<p class="note">${d.items.length?'No items match this filter.':'No items here yet.'}</p>`}
+   ${open&&!A.done?`<form class="dlg" id="oadd"><b>Add an item</b><input name="n" ${SKIN==='peak'?'placeholder="Program, e.g. 4B" maxlength="6" autocapitalize="characters"':'type="number" min="1" max="200" placeholder="Item number"'} required aria-label="${SKIN==='peak'?'Program code':'Item number'}"><button class="b acc">Add</button></form>`:''}</div></div>`},
+  grid(){let g='';return `${legend()}<p class="note">Each box is ${open?'one step (emerging, then mastered)':SKIN==='vbmapp'?'half a milestone':'one point'}, colored by the first assessment that reached it. A hollow colored box was reached before but not this time. Tap an item to score it.</p><div class="ogr">${D.filter(d=>d.items.length).map(d=>{const h=d.group!==g?`<h3>${esc(g=d.group)}</h3>`:'';return `${h}<div class="ogd"><div class="ogn"><b>${SKIN==='ablls'?esc(d.id)+' · ':''}${esc(d.name)}</b><span>${ptf(sum(A,d.items))||0} / ${maxOf(d.items)}</span></div><div class="ogi">${SKIN==='vbmapp'?'<span class="ogs"></span>'.repeat(d.items[0].n-1):''}${d.items.map(it=>{let bx='';const v=A.s[it.code],k=it.max/it.step;for(let b=k;b>=1;b--){const n=reach(it,b),lost=n>=0&&num(A,it.code)<b*it.step;bx+=`<i${n<0?'':lost?` class="lost" style="border-color:${colOf(n)}"`:` style="background:${colOf(n)};border-color:${colOf(n)}"`}></i>`}
+    return `<button class="ogc${SKIN==='vbmapp'&&(it.n===6||it.n===11)?' lv':''}" data-go="${esc(it.code)}" title="${esc(it.code)}: ${v===undefined?'not scored':v==='NT'?'needs testing':v==='CD'?'cannot do':(ptf(v)||0)+' of '+it.max}" aria-label="${esc(it.code)}, ${v===undefined?'not scored':v==='NT'?'needs testing':v==='CD'?'cannot do':(ptf(v)||0)+' of '+it.max}">${bx}<span class="${v==='NT'?'nt':v==='CD'?'cd':A.t[it.code]?'tg':''}">${esc(it.n)}</span></button>`}).join('')}</div></div>`}).join('')||'<p class="note">No items scored yet.</p>'}</div><div class="olg"><span><em class="nt">5</em>Needs testing</span><span><em class="cd">5</em>Cannot do</span><span><em class="tg">5</em>Target</span></div>`},
+  summary(){const tot=sum(A,items),mx=maxOf(items),B=shown[0],sc=scored(A,items),at=items.filter(i=>A.s[i.code]===i.max).length,gain=P?tot-sum(P,items):0;let g='';
+   const W=600,H=170,ys=shown.map(a=>sum(a,items)),top=Math.max(...ys,1),t0=dayMs(B.date),t1=dayMs(A.date),X=i=>t1>t0?40+(dayMs(shown[i].date)-t0)/(t1-t0)*(W-90):40+(shown.length>1?i/(shown.length-1):0)*(W-90),Y=v=>H-26-v/top*(H-62);
+   const line=shown.length>1?`<h2>Points over time</h2><svg class="otr" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(shown.map((a,i)=>aname(a)+': '+(ptf(ys[i])||0)).join('; '))}"><path d="M20 ${H-26}H${W-10}" class="ax"/><path d="${ys.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" class="ln"/>${ys.map((v,i)=>{const lab=shown.length<=6||i===0||i===ys.length-1;return `<g><title>${esc(aname(shown[i]))}: ${ptf(v)||0} points</title><circle cx="${X(i)}" cy="${Y(v)}" r="14" fill="transparent"/><circle cx="${X(i)}" cy="${Y(v)}" r="5" class="pt"/>${lab?`<text x="${X(i)}" y="${Y(v)-12}" class="v">${ptf(v)||0}</text><text x="${X(i)}" y="${H-8}">${esc(new Date(shown[i].date+'T00:00').toLocaleDateString([],{month:'short',year:'2-digit'}))}</text>`:''}</g>`}).join('')}</svg>`:'';
+   return `<div class="kp"><div><b>${ptf(tot)||0}<small> / ${mx}</small></b><span>${open?'points on the items in use':`points, ${pct1(tot,mx)}% of the ${esc(SK().name)}`}</span></div><div><b>${P?plus(gain):'—'}</b><span>${P?'points since '+esc(P.label||fmtDay(P.date)):'change shows after a second assessment'}</span></div><div><b>${at}</b><span>${open?'items mastered':'items at full score'}</span></div><div><b>${sc}<small> / ${items.length}</small></b><span>items scored</span></div></div>
+   ${line}<h2>By domain</h2>${shown.length>1?legend():''}<div class="scroll"><table class="stack"><thead><tr><th>Domain</th><th class="n">Score</th><th class="obw">Progress</th><th class="n">%</th>${P?`<th class="n">Since ${esc(P.label||fmtDay(P.date))}</th>`:''}<th class="n">Kit trials</th></tr></thead><tbody>${D.filter(d=>d.items.length||EV[d.id]).map(d=>{const m=maxOf(d.items),v=sum(A,d.items);const seg=shown.map(()=>0);d.items.forEach(it=>{for(let b=1;b*it.step<=num(A,it.code);b++)seg[reach(it,b)]+=it.step});const e=[0,0,0,0];Object.entries(EV).forEach(([c,x])=>{if(codeDomain(c)===d.id||c===d.id)x.forEach((n,i)=>e[i]+=n)});const en=e[0]+e[1]+e[2]+e[3];
+    return `<tr><td><b>${SKIN==='ablls'?esc(d.id)+' · ':''}${esc(d.name)}</b>${SKIN==='afls'?` <span class="note">${esc(d.group)}</span>`:''}</td><td class="n">${ptf(v)||0} / ${m}</td><td class="obw"><span class="obr">${seg.map((s,n)=>s?`<i style="width:${s/m*100}%;background:${colOf(n)}" title="${esc(aname(shown[n]))}: ${ptf(s)} points"></i>`:'').join('')}</span></td><td class="n">${pct(v,m)}%</td>${P?`<td class="n">${v-sum(P,d.items)?plus(v-sum(P,d.items)):'0'}</td>`:''}<td class="n">${en?`${pct(e[0],en)}% of ${en}`:'—'}</td></tr>`}).join('')||`<tr><td colspan="6">No items yet. Tag trials to ${esc(SK().name)} items, or add items on the Score tab.</td></tr>`}</tbody></table></div><p class="note">Kit trials: how many of the trials tagged in this kit were correct without prompts, from this assessment's date until the next one. They inform the score; they do not change it.${open?' '+esc(SK().name)+' points here are not yet 0, emerging 1, mastered 2. They are the kit’s own tally, not the published score.':''}</p>`},
+  targets(){const cur=items.filter(i=>A.t[i.code]),dis=A.done?' disabled':'';
+   const sug=D.map(d=>[d,d.items.filter(i=>{const v=A.s[i.code];return !A.t[i.code]&&(v===undefined?OV.uns:v==='NT'||(typeof v==='number'&&v<i.max))}).slice(0,+OV.per)]).filter(x=>x[1].length);
+   const sv=i=>{const v=A.s[i.code];return v===undefined?'not scored':v==='NT'?'needs testing':v==='CD'?'cannot do':open?OPEN_LAB[v].toLowerCase():(ptf(v)||0)+' / '+i.max},pr=i=>practicePage(codeDomain(i.code))?`<button class="b sm" data-pr="${esc(i.code)}">Practice</button>`:'';
+   return `<div class="otg"><section><div class="ohd"><h2>Current targets (${cur.length})</h2><button class="b sm" data-a="copyt"${cur.length?'':' disabled'}>Copy list</button></div>${cur.map(i=>`<div class="ort"><b>${esc(i.code)}</b><span>${sv(i)}</span>${pr(i)}<button class="b sm" data-star="${esc(i.code)}"${dis}>Remove</button></div>`).join('')||'<p class="note">No targets yet. Star items on the Score tab, or add suggestions.</p>'}</section>
+   <section><div class="ohd"><h2>Suggested next</h2><label class="lsel">Show<select id="oper">${[1,2,3,5].map(n=>`<option value="${n}"${n===+OV.per?' selected':''}>${n} per domain</option>`).join('')}</select></label></div><label class="chk sm"><input type="checkbox" id="ouns"${OV.uns?' checked':''}> Include items not scored yet</label><p class="note">The lowest-numbered items in each domain that are started but not at full score, or need testing.</p>${sug.map(([d,l])=>`<h3>${SKIN==='ablls'?esc(d.id)+' · ':''}${esc(d.name)}</h3>${l.map(i=>`<div class="ort"><b>${esc(i.code)}</b><span>${sv(i)}</span>${pr(i)}<button class="b sm" data-star="${esc(i.code)}"${dis}>Add</button></div>`).join('')}`).join('')||'<p class="note">Nothing to suggest yet.</p>'}</section></div>`}
+ };
+ const draw=()=>{const tot=sum(A,items),mx=maxOf(items);
+  st.innerHTML=`<div class="data out${SKIN==='vbmapp'?' vb':open?' op':' ab'}"><div class="oh1"><h2>${esc(lrec.name)} · ${esc(SK().name)} outcomes</h2>${lrec.sample?'<span class="mspill none">Sample data, not a real learner</span><button class="b sm" data-a="rmsample">Remove sample</button>':''}</div>
+  <div class="oas">${L.map((a,n)=>`<button data-asm="${esc(a.id)}" aria-pressed="${n===ix}"><i style="background:${ACOL[a.col]}"></i><span><b>${esc(aname(a))}</b><small>${esc(a.by||'No assessor')} · ${ptf(sum(a,items))||0} pts · ${a.done?'Complete':'In progress'}</small></span></button>`).join('')}<button data-a="newa">+ New assessment</button></div>
+  ${form?newForm(false):edit?`<div class="dlg ome"><label class="lsel">Date<input type="date" data-m="date" value="${esc(A.date)}"></label><label class="lsel">Assessor<input data-m="by" value="${esc(A.by)}"></label><label class="lsel">Label<input data-m="label" value="${esc(A.label)}"></label>${del?`<span>Delete this assessment and its scores? This can't be undone.</span><button class="b no" data-a="delyes">Delete</button><button class="b" data-a="cancel">Cancel</button>`:'<button class="b" data-a="del">Delete…</button>'}</div>`:''}
+  <div class="otb"><div class="seg" role="group" aria-label="View">${[['summary','Summary'],['grid','Grid'],['score','Score'],['targets','Targets']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${OV.tab===k}">${l}</button>`).join('')}</div><span class="note">${ptf(tot)||0} / ${mx} points · ${scored(A,items)} / ${items.length} items</span><span class="oac"><button class="b sm" data-a="edit" aria-expanded="${edit}">Edit details</button><button class="b sm" data-a="done">${A.done?'Reopen':'Mark complete'}</button></span></div>
+  <p class="opr">${esc(aname(A))}${A.by?' · '+esc(A.by):''}</p>${(V[OV.tab]||V.summary)()}
+  <div class="nav oex" style="justify-content:flex-start"><button class="b" data-a="print">Print</button><button class="b" data-a="csv">Export CSV</button><button class="b" data-a="file">Save outcomes file</button><span class="note">The outcomes file moves this learner to another iPad (Import file) and is your backup. Everything here is saved on this device only.</span></div></div>`};
+ const save=()=>{A.upd=Date.now();msg(OUT.save()?'Saved on this device':'Not saved: this device is out of storage. Export the CSV now.')};
+ const redraw=()=>{const y=st.scrollTop,o=st.querySelector('.odl'),x=o?[o.scrollLeft,o.scrollTop]:null;draw();st.scrollTop=y;const n=st.querySelector('.odl');if(n&&!x)n.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});if(x&&n){n.scrollLeft=x[0];n.scrollTop=x[1]}};
+ const focusBack=q=>{const el=st.querySelector(q);if(el)el.focus({preventScroll:true})};
+ const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s)&&isNaN(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const csv=()=>['learner,instrument,assessment_date,label,assessor,status,domain,item,score,max,target,note,kit_correct,kit_prompted,kit_incorrect,kit_no_response',...L.flatMap((a,n)=>{const ev=OUT.evidence(K,L,n);return items.filter(i=>a.s[i.code]!==undefined||a.t[i.code]||a.n[i.code]||ev[i.code]).map(i=>[lrec.name,SK().name,a.date,a.label,a.by,a.done?'Complete':'In progress',D.find(d=>d.items.includes(i)).name,i.code,a.s[i.code]??'',i.max,a.t[i.code]?'yes':'',a.n[i.code]||'',...(ev[i.code]||['','','',''])].map(q).join(','))})].join('\n');
+ const fname=ext=>`outcomes-${lrec.name.replace(/[^A-Za-z0-9]+/g,'')||'learner'}-${SKIN}-${today()}.${ext}`;
+ st.onclick=async e=>{const t=e.target.closest('button');if(!t)return;const x=t.dataset;
+  if(x.asm){OV.asm[SKIN]=x.asm;saveV();go();return}
+  if(x.tab){OV.tab=x.tab;saveV();redraw();focusBack(`[data-tab="${x.tab}"]`);return}
+  if(x.dom){dom=OV.dom[SKIN]=x.dom;saveV();redraw();return}
+  if(x.go){dom=OV.dom[SKIN]=codeDomain(x.go);OV.tab='score';OV.show='all';saveV();draw();const el=$('#oi-'+x.go.replace(/\W+/g,'_'));if(el){el.scrollIntoView({block:'center'});el.classList.add('hit')}return}
+  if(x.pr){practise(x.pr);return}
+  if(x.c&&!A.done){const v=x.v==='NT'||x.v==='CD'?x.v:+x.v;if(A.s[x.c]===v){if(open)A.t[x.c]=A.t[x.c]||0;delete A.s[x.c]}else A.s[x.c]=v;redraw();save();focusBack(`[data-c="${CSS.escape(x.c)}"][data-v="${x.v}"]`);return}
+  if(x.star&&!A.done){if(A.t[x.star]){if(open)A.t[x.star]=0;else delete A.t[x.star]}else A.t[x.star]=1;redraw();save();focusBack(`[data-star="${CSS.escape(x.star)}"]`);return}
+  const a=x.a;
+  if(a==='newa'){form=true;del=edit=false;redraw()}
+  if(a==='edit'){edit=!edit;form=del=false;redraw();focusBack('[data-a=edit]')}
+  if(a==='cancel'){form=del=false;redraw()}
+  if(a==='del'){del=true;redraw()}
+  if(a==='delyes'){lrec.asm[SKIN]=lrec.asm[SKIN].filter(y=>y!==A);const ok=OUT.save();go();msg(ok?'Assessment deleted':'Could not save the change')}
+  if(a==='done'){A.done=!A.done;redraw();save()}
+  if(a==='rmsample'){delete OUT.all[K];OUT.save();$('#learner').value='';store.set('learner','');go()}
+  if(a==='print')window.print();
+  if(a==='csv')msg(await saveFile(fname('csv'),csv(),'text/csv'));
+  if(a==='file')msg(await saveFile(`outcomes-${lrec.name.replace(/[^A-Za-z0-9]+/g,'')||'learner'}-${today()}.json`,JSON.stringify({app:'stimulus-kit-outcomes',version:1,exported:new Date().toISOString(),learner:lrec}),'application/json'));
+  if(a==='copyt'){const txt=`${lrec.name} ${SK().name} targets, ${aname(A)}\n`+items.filter(i=>A.t[i.code]).map(i=>i.code+(A.n[i.code]?' ('+A.n[i.code]+')':'')).join('\n');try{await navigator.clipboard.writeText(txt);msg('Copied')}catch(err){msg('Copying is blocked here. Use Export CSV instead.')}}};
+ st.onchange=e=>{const t=e.target,m=t.dataset.m;
+  if(m){if(m==='date'&&!t.value){t.value=A.date;return}A[m]=t.value;save();if(m==='date'){const ok=OUT.ok;go();if(ok)msg('Saved on this device')}else redraw();return}
+  if(t.dataset.note!==undefined){const v=t.value.trim();if(v)A.n[t.dataset.note]=v;else delete A.n[t.dataset.note];save();return}
+  if(t.id==='oshow'){OV.show=t.value;saveV();redraw()}
+  if(t.id==='oper'){OV.per=+t.value;saveV();redraw()}
+  if(t.id==='ouns'){OV.uns=t.checked;saveV();redraw()}};
+ st.onsubmit=e=>{if(e.target.id==='oadd'){e.preventDefault();const n=String(new FormData(e.target).get('n')).trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!n)return;const c=dom+' '+n;if(A.t[c]===undefined)A.t[c]=0;save();const ok=OUT.ok;go();if(ok)msg('Added '+c);return}onNew(e)};
+ draw();
+};
+$('#learner').addEventListener('input',()=>{if(CUR==='outcomes')go()});
+
 R.data=()=>{
  $('#tools').innerHTML=`<p>Everything logged on this device for the current session, grouped by the ${esc(SK().name)} ${esc(SK().group)} each trial was tagged to. Share or copy it at the end of the session; the code column lines up with the instrument's own protocol or scoring app.</p>`;
  const L=S.log,SC=['+','P','-','NR'];
@@ -1251,7 +1442,7 @@ R.data=()=>{
  st.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='csv')copy(csv());if(a==='share')shareCsv(csv());if(a==='sum')copy(sum());
   if(a==='new')$('#conf').innerHTML=`<div class="dlg"><span>Clear ${L.length} entries and start a new session? Share or copy the CSV first if you need it.</span><button class="b no" data-a="yes">Clear and start new</button><button class="b" data-a="no">Cancel</button></div>`;
   if(a==='no')$('#conf').innerHTML='';
-  if(a==='yes'){S.log=[];S.start=Date.now();store.set('log',[]);store.set('start',S.start);store.set('mandT0',S.start);updCount();go()}};
+  if(a==='yes'){if(!OUT.archive(S.log)){rec2('Not cleared: this device is out of storage for outcomes. Share the CSV and free up space first.');return}S.log=[];S.start=Date.now();store.set('log',[]);store.set('start',S.start);store.set('mandT0',S.start);updCount();go()}};
  $('#score').innerHTML='<span class="last" id="last"></span>';
 };
 
@@ -1261,7 +1452,7 @@ const NAVS={
  afls:[['routines','Basic living & home routines','Task analyses · visual schedules'],['sequence','Sequencing','Put routine steps in order'],['mand','Basic communication · requests','Reinforcer board & tally'],['tact','Basic communication · labels','Name pictures'],['listener','Basic communication · directions','Arrays · body parts · directions'],['money','Community · money','Coins, bills, paying'],['time','Community · time & calendar','Clocks, days, months'],['signs','Community · signs & safety','Signs and what they mean'],['pref','Leisure · preferences','Preference assessment'],['play','Social & leisure','Observation timer & tallies'],['vpmts','Vocational · matching & sorting','Match, sort, patterns, assembly'],['academic','School · academics','Letters, words, numbers, tracing'],['spelling','School · spelling','Build words from letter tiles']],
  peak:[['mand','DT · Requests','Reinforcer board & tally'],['tact','DT · Labels','Name pictures'],['listener','DT · Receptive','Arrays · body parts · directions'],['imitation','DT · Imitation','Model cards'],['echoic','DT · Echoic','Sounds, words, phrases'],['vpmts','DT · Matching & perception','Match, sort, patterns, puzzles'],['intraverbal','DT · Intraverbals','Fill-ins & questions'],['lrffc','DT · G · Function, feature, class','Receptive FFC'],['academic','DT · Academics','Letters, words, numbers'],['scenes','G · Scenes','Novel scenes to tact & search'],['equiv','E · Equivalence','Train & test derived relations'],['frames','T · Transformation','Same/different, opposites, comparison, perspective'],['play','Observation','Timer & tallies'],['pref','Preference assessment','Paired choice · MSWO']]
 };
-const TAIL=[['bank','Picture bank','ACT photos by topic'],['library','Stimulus library','Your photos · choose pictures'],['data','Session data','Summary & export']];
+const TAIL=[['bank','Picture bank','ACT photos by topic'],['library','Stimulus library','Your photos · choose pictures'],['outcomes','Outcomes','Scores, grid, summary, targets'],['data','Session data','Summary & export']];
 if(SKIN==='peak')TAIL[1]=['library','G · Stimulus library','Novel exemplars: photos & pictures'];
 const navList=()=>[...NAVS[SKIN],...TAIL.map(x=>x[0]==='library'&&SKIN==='peak'?['library','G · Stimulus library','Novel exemplars: photos & pictures']:x[0]==='library'&&SKIN==='ablls'?['library','P · Generalized responding','Stimulus library: photos & exemplars']:x)];
 const DOMAINS=Object.values(NAVS).flat().concat(TAIL).map(([id,name,sub])=>({id,name,sub})).filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);
@@ -1278,7 +1469,7 @@ function go(){
 window.addEventListener('hashchange',go);
 window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const m={'1':'+','2':'P','3':'-','4':'NR'};if(m[e.key]&&KEYS.score){e.preventDefault();KEYS.score(m[e.key])}else if(e.key==='ArrowRight'&&KEYS.right){KEYS.right()}else if(e.key==='ArrowLeft'&&KEYS.left){KEYS.left()}else if(e.key===' '&&KEYS.space){e.preventDefault();KEYS.space()}});
 window.__vbk={PH:()=>PH,SEL:()=>SEL,setPool,isHidden,allItems,BANK:()=>BANK,BMAP};
-updCount();go();libReady.then(()=>{if(PH.length&&CUR!=='data')go()});bankReady.then(()=>{if(BANK.items.length&&!['data','play','mand','routines','pref'].includes(CUR))go()});
+updCount();go();libReady.then(()=>{if(PH.length&&CUR!=='data'&&CUR!=='outcomes')go()});bankReady.then(()=>{if(BANK.items.length&&!['data','outcomes','play','mand','routines','pref'].includes(CUR))go()});
 }
 </script>
 </body></html>
