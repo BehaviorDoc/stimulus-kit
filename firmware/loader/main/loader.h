@@ -31,7 +31,7 @@ bool net_wait_connected(int timeout_ms);
 // Writes a JSON array of nearby network names into out. Returns bytes written.
 size_t net_scan_json(char *out, size_t len);
 
-// ---- cloud.c: jobs from the web app via ntfy.sh ----
+// ---- cloud.c: jobs from the web app via Supabase, status via ntfy.sh ----
 void cloud_start(void);
 // Publishes a status update for the web app (called by the card queue).
 void cloud_report(const char *state, const char *label, int ms);

@@ -1,17 +1,15 @@
-// Cards from the Stimulus Kit web app, relayed through ntfy.sh.
+// Cards from the Stimulus Kit web app, through the kit's Supabase project.
 //
 //   web app  --upload frame-->             Supabase storage, bucket "cards"
-//   web app  --POST "card <link>"-->       ntfy.sh/stimkit-<code>
-//   loader   <--streaming subscription---  ntfy.sh/stimkit-<code>/json
-//   loader   --GET link-->                 120000-byte 4-bit frame, written to the card
+//   web app  --add job row-->              Supabase table card_jobs (card / ping / test / clear)
+//   loader   --every 2 s: next_card_jobs-> Supabase (its own jobs only)
+//   loader   --GET card link-->            120000-byte 4-bit frame, written to the card
 //   loader   --POST status JSON-->         ntfy.sh/stimkit-<code>-s  (web app listens)
 //
-// ntfy.sh refuses card-sized file attachments, so it only carries the short text
-// note; the loader only follows https links to CONFIG_LOADER_CARD_HOST_SUFFIX.
-// ntfy.sh is a free public relay: anyone who knows the code can send to this loader.
-// Fine for stimulus pictures, not for client information. ntfy.sh's free tier allows
-// a few hundred messages a day, so the loader only reports when something happens
-// (online, loading, done/failed) and sends no heartbeat.
+// The loader only follows https links to CONFIG_LOADER_CARD_HOST_SUFFIX. Anyone who
+// knows the pairing code can send to this loader: stimulus pictures only, never client
+// information. ntfy.sh refuses card files and messages from the web page, so it only
+// carries the loader's status (online, loading, done/failed; no heartbeat).
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -38,7 +36,6 @@ typedef struct {
 static QueueHandle_t s_reports;
 static volatile bool s_connected;
 static char s_topic[32];
-static char s_last_id[32];
 
 bool cloud_connected(void) { return s_connected; }
 
@@ -145,92 +142,96 @@ static void load_from_url(const char *url, const char *label)
     else cloud_report("failed", "download failed", -1);
 }
 
-static void handle_line(const char *line)
-{
-    cJSON *msg = cJSON_Parse(line);
-    if (!msg) return;
-    const cJSON *event = cJSON_GetObjectItem(msg, "event");
-    const cJSON *id = cJSON_GetObjectItem(msg, "id");
-    if (!cJSON_IsString(event) || strcmp(event->valuestring, "message") != 0) goto done;
-    if (cJSON_IsString(id)) strlcpy(s_last_id, id->valuestring, sizeof(s_last_id));
+// ---- receiving jobs: poll the kit's Supabase table card_jobs ----
+static char s_resp[2048];
+static int s_resp_len;
+static long long s_last_job;
 
-    const cJSON *title = cJSON_GetObjectItem(msg, "title");
-    const char *label = cJSON_IsString(title) ? title->valuestring : "card";
-    const cJSON *att = cJSON_GetObjectItem(msg, "attachment");
-    const cJSON *url = att ? cJSON_GetObjectItem(att, "url") : NULL;
-    const cJSON *size = att ? cJSON_GetObjectItem(att, "size") : NULL;
-    if (!cJSON_IsString(url)) {
-        // Plain text commands: "ping" (the web app's "Check loader"), "test", "clear".
-        const cJSON *text = cJSON_GetObjectItem(msg, "message");
-        const char *t = cJSON_IsString(text) ? text->valuestring : "";
-        if (strncmp(t, "card ", 5) == 0) {
-            // A card stored in the kit's own storage: "card https://<project>.supabase.co/...".
-            if (card_url_allowed(t + 5)) load_from_url(t + 5, label);
-            else {
-                ESP_LOGW(TAG, "ignoring card link to another site");
-                cloud_report("failed", "card link not allowed", -1);
-            }
-        } else if (strcmp(t, "ping") == 0) cloud_report(loader_busy() ? "loading" : "online", "", -1);
-        else if (strcmp(t, "test") == 0 && !loader_start_job(JOB_TEST, "colour test")) cloud_report("busy", "", -1);
-        else if (strcmp(t, "clear") == 0 && !loader_start_job(JOB_CLEAR, "clear")) cloud_report("busy", "", -1);
-        goto done;
+static esp_err_t on_http(esp_http_client_event_t *e)
+{
+    if (e->event_id == HTTP_EVENT_ON_DATA && s_resp_len + e->data_len < (int)sizeof(s_resp)) {
+        memcpy(s_resp + s_resp_len, e->data, e->data_len);
+        s_resp_len += e->data_len;
     }
-    if (cJSON_IsNumber(size) && size->valueint != EPD_BUF_LEN) {
-        ESP_LOGW(TAG, "ignoring attachment of %d bytes (expected %d)", size->valueint, EPD_BUF_LEN);
-        cloud_report("failed", "wrong file size", -1);
-        goto done;
-    }
-    load_from_url(url->valuestring, label);
-done:
-    cJSON_Delete(msg);
+    return ESP_OK;
 }
 
-// One long-lived streaming subscription (ntfy sends a keepalive every ~45 s).
-static void stream_task(void *arg)
+static void handle_job(const cJSON *job)
 {
-    static char buf[1024];
-    static char line[2048];
+    const cJSON *id = cJSON_GetObjectItem(job, "id");
+    const cJSON *kind = cJSON_GetObjectItem(job, "kind");
+    const cJSON *url = cJSON_GetObjectItem(job, "url");
+    const cJSON *label = cJSON_GetObjectItem(job, "label");
+    if (!cJSON_IsNumber(id) || !cJSON_IsString(kind)) return;
+    if ((long long)id->valuedouble > s_last_job) s_last_job = (long long)id->valuedouble;
+    const char *k = kind->valuestring;
+    const char *l = cJSON_IsString(label) ? label->valuestring : "card";
+    if (strcmp(k, "card") == 0 && cJSON_IsString(url)) {
+        if (card_url_allowed(url->valuestring)) load_from_url(url->valuestring, l);
+        else {
+            ESP_LOGW(TAG, "ignoring card link to another site");
+            cloud_report("failed", "card link not allowed", -1);
+        }
+    } else if (strcmp(k, "ping") == 0) cloud_report(loader_busy() ? "loading" : "online", "", -1);
+    else if (strcmp(k, "test") == 0 && !loader_start_job(JOB_TEST, "colour test")) cloud_report("busy", "", -1);
+    else if (strcmp(k, "clear") == 0 && !loader_start_job(JOB_CLEAR, "clear")) cloud_report("busy", "", -1);
+}
+
+// Asks for new jobs every POLL_MS over one kept-alive HTTPS connection.
+#define POLL_MS 2000
+static void poll_task(void *arg)
+{
+    const char *url = CONFIG_LOADER_SUPABASE_URL "/rest/v1/rpc/next_card_jobs";
+    const char *key = CONFIG_LOADER_SUPABASE_KEY;
+    esp_http_client_handle_t c = NULL;
+    int failures = 0;
     for (;;) {
         if (!net_wait_connected(30000)) continue;
-        char url[128];
-        // After a reconnect, pick up anything sent since the last card we saw,
-        // so a card sent during a Wi-Fi blip isn't lost. First connect: new cards only.
-        if (s_last_id[0]) snprintf(url, sizeof(url), SERVER "/%s/json?since=%s", s_topic, s_last_id);
-        else snprintf(url, sizeof(url), SERVER "/%s/json", s_topic);
-        esp_http_client_config_t cfg = {
-            .url = url,
-            .timeout_ms = 70000,
-            .crt_bundle_attach = esp_crt_bundle_attach,
-            .buffer_size = 1024,
-        };
-        esp_http_client_handle_t c = esp_http_client_init(&cfg);
-        if (esp_http_client_open(c, 0) == ESP_OK && esp_http_client_fetch_headers(c) >= 0 &&
-            esp_http_client_get_status_code(c) == 200) {
-            s_connected = true;
-            ESP_LOGI(TAG, "listening for cards (pairing code %s)", loader_code());
-            cloud_report("online", "", -1);
-            size_t line_len = 0;
-            for (;;) {
-                int n = esp_http_client_read(c, buf, sizeof(buf));
-                if (n <= 0) break;
-                for (int i = 0; i < n; i++) {
-                    if (buf[i] == '\n') {
-                        line[line_len] = 0;
-                        if (line_len) handle_line(line);
-                        line_len = 0;
-                    } else if (line_len < sizeof(line) - 1) {
-                        line[line_len++] = buf[i];
-                    }
-                }
+        if (!c) {
+            esp_http_client_config_t cfg = {
+                .url = url,
+                .method = HTTP_METHOD_POST,
+                .timeout_ms = 15000,
+                .crt_bundle_attach = esp_crt_bundle_attach,
+                .event_handler = on_http,
+                .keep_alive_enable = true,
+            };
+            c = esp_http_client_init(&cfg);
+            esp_http_client_set_header(c, "apikey", key);
+            if (strncmp(key, "eyJ", 3) == 0) {
+                char auth[300];
+                snprintf(auth, sizeof(auth), "Bearer %s", key);
+                esp_http_client_set_header(c, "Authorization", auth);
             }
-            ESP_LOGW(TAG, "card stream closed, reconnecting");
-        } else {
-            ESP_LOGW(TAG, "can't reach ntfy.sh (HTTP %d)", esp_http_client_get_status_code(c));
+            esp_http_client_set_header(c, "Content-Type", "application/json");
         }
-        s_connected = false;
-        esp_http_client_close(c);
-        esp_http_client_cleanup(c);
-        vTaskDelay(pdMS_TO_TICKS(5000));
+        char body[96];
+        snprintf(body, sizeof(body), "{\"p_code\":\"%s\",\"p_after\":%lld}", loader_code(), s_last_job);
+        esp_http_client_set_post_field(c, body, strlen(body));
+        s_resp_len = 0;
+        esp_err_t err = esp_http_client_perform(c);
+        int status = esp_http_client_get_status_code(c);
+        if (err == ESP_OK && status == 200) {
+            if (!s_connected) {
+                s_connected = true;
+                failures = 0;
+                ESP_LOGI(TAG, "listening for cards (pairing code %s)", loader_code());
+                cloud_report("online", "", -1);
+            }
+            s_resp[s_resp_len] = 0;
+            cJSON *arr = cJSON_Parse(s_resp);
+            const cJSON *job;
+            if (cJSON_IsArray(arr)) cJSON_ArrayForEach(job, arr) handle_job(job);
+            cJSON_Delete(arr);
+            vTaskDelay(pdMS_TO_TICKS(POLL_MS));
+        } else {
+            if (failures++ % 15 == 0)
+                ESP_LOGW(TAG, "can't reach card storage (%s, HTTP %d)", esp_err_to_name(err), status);
+            s_connected = false;
+            esp_http_client_cleanup(c);
+            c = NULL;
+            vTaskDelay(pdMS_TO_TICKS(failures < 5 ? 3000 : 20000));
+        }
     }
 }
 
@@ -238,6 +239,6 @@ void cloud_start(void)
 {
     snprintf(s_topic, sizeof(s_topic), "stimkit-%s", loader_code());
     s_reports = xQueueCreate(6, sizeof(report_t));
-    xTaskCreate(stream_task, "cloud_rx", 8192, NULL, 4, NULL);
+    xTaskCreate(poll_task, "cloud_rx", 8192, NULL, 4, NULL);
     xTaskCreate(report_task, "cloud_tx", 6144, NULL, 3, NULL);
 }
