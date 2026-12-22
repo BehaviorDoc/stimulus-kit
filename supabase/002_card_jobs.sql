@@ -17,6 +17,8 @@ create index if not exists card_jobs_code_id on public.card_jobs (code, id);
 -- Anyone with the page may add a job; no one can read, change or delete the
 -- table directly. Loaders read only their own jobs, through the function below.
 alter table public.card_jobs enable row level security;
+-- New Supabase projects don't grant table access to the API roles by default.
+grant insert on public.card_jobs to anon, authenticated;
 drop policy if exists "card_jobs: anyone can add a job" on public.card_jobs;
 create policy "card_jobs: anyone can add a job"
   on public.card_jobs for insert to anon, authenticated with check (true);
