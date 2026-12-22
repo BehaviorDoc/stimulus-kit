@@ -74,7 +74,7 @@ their family or home. The free relay allows a few hundred notes a day, enough fo
 2. In the project, open **SQL Editor**, paste all of `supabase/setup.sql` from this repo and press **Run**.
    It makes a public `cards` bucket that only accepts 120000-byte card files and lets the page upload,
    but not list, overwrite or delete.
-3. Open **Project Settings > API**, copy the **Project URL** and the **anon public** key into
+3. Open **Project Settings > API**, copy the **Project URL** and the **publishable** key (or legacy **anon public** key) into
    `cards-config.js` at the top of this repo, and commit. The anon key is safe to publish: it can only do
    what `setup.sql` allows.
 

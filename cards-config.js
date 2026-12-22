@@ -1,8 +1,9 @@
-// Where the e-paper cards page stores card pictures. Fill these in from your
-// Supabase project: Project Settings > API (Data API) > Project URL and the
-// "anon public" key. The anon key is meant to be public; it only allows what the
-// policies in supabase/setup.sql allow (uploading card files to the "cards" bucket).
+// Where the e-paper cards page stores card pictures: the kit's Supabase project
+// (Project URL and publishable key, from Connect or Project Settings > API Keys).
+// The publishable key is meant to be public; it only allows what the policies in
+// supabase/setup.sql allow (adding card files to the "cards" bucket). Never put
+// the secret key here.
 window.STIMKIT_STORAGE = {
-  url: '',      // e.g. 'https://abcdefghijkl.supabase.co'
-  anonKey: '',  // starts with 'eyJ' (or 'sb_publishable_')
+  url: 'https://chjselwpcbbhjdkicvzl.supabase.co',
+  anonKey: 'sb_publishable_jVMLquOxCoswV4xiB9pesw_LjEocqLc',
 };
