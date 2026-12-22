@@ -59,19 +59,22 @@ First, once: set up card storage (below). Then:
 1. Open the kit's **E-paper cards** page (button at the top of the kit, or `cards.html`).
 2. Type the pairing code and tap **Pair**. The status line says when the loader was last heard.
 3. Pick a picture-bank photo, a word or emoji, or a photo; check the preview; tap **Send to card**.
-4. The page stores the card picture in the kit's Supabase storage and sends the loader a short note with its
-   link through ntfy.sh. The loader downloads it, writes it (about 16 s in colour) and reports **Card loaded**.
+4. The page stores the card picture in the kit's Supabase storage and adds a job to the `card_jobs` table.
+   The loader checks for new jobs every 2 seconds, downloads the picture, writes it (about 16 s in colour)
+   and reports **Card loaded** back through ntfy.sh.
 
-ntfy.sh refuses card-sized files ("403 blocked"; Safari shows only "Load failed"), so pictures never go
-through it, only the note. The loader only follows https links to hosts ending in `.supabase.co`
-(`LOADER_CARD_HOST_SUFFIX` in menuconfig). Anyone with the pairing code could send to the loader, and stored
-cards are public to anyone with their (random) link: send stimulus pictures only, never photos of a learner,
-their family or home. The free relay allows a few hundred notes a day, enough for testing.
+ntfy.sh refuses card-sized files and any message sent from the kit's web page ("403 blocked"; the browser
+shows only "Load failed" or "Can't reach the relay"), so it now only carries the loader's status. The loader
+only follows https links to hosts ending in `.supabase.co` (`LOADER_CARD_HOST_SUFFIX` in menuconfig; the
+project URL and publishable key are `LOADER_SUPABASE_URL` / `LOADER_SUPABASE_KEY`). Anyone with the pairing
+code could send to the loader, and stored cards are public to anyone with their (random) link: send stimulus
+pictures only, never photos of a learner, their family or home.
 
 ### Set up card storage (once)
 
 1. Create a free project at https://supabase.com (any name, e.g. `stimulus-kit`).
-2. In the project, open **SQL Editor**, paste all of `supabase/setup.sql` from this repo and press **Run**.
+2. In the project, open **SQL Editor**, paste all of `supabase/setup.sql` from this repo and press **Run**;
+   then do the same with `supabase/002_card_jobs.sql`.
    It makes a public `cards` bucket that only accepts 120000-byte card files and lets the page upload,
    but not list, overwrite or delete.
 3. Open **Project Settings > API**, copy the **Project URL** and the **publishable** key (or legacy **anon public** key) into

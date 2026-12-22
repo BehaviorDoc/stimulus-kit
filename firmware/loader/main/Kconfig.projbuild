@@ -17,4 +17,12 @@ menu "Stimulus Loader"
         help
             Card links arrive through the public ntfy.sh relay, so the loader only
             follows https links to this card storage (the kit's Supabase project).
+    config LOADER_SUPABASE_URL
+        string "Kit's Supabase project URL (card jobs)"
+        default "https://chjselwpcbbhjdkicvzl.supabase.co"
+    config LOADER_SUPABASE_KEY
+        string "Supabase publishable (or anon) key"
+        default "sb_publishable_jVMLquOxCoswV4xiB9pesw_LjEocqLc"
+        help
+            The public key, as in cards-config.js. Never the secret key.
 endmenu
