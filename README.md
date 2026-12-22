@@ -45,6 +45,7 @@ Each task suggests the areas that usually fit it, and every area of the instrume
 | Play, social & group | Session timer, renamable tallies, interval sampling with a beep |
 | Picture bank | 2,148 real photos from ACT's picture library in 31 topics (animals, food, actions, emotions, clothes, vehicles, body parts, opposites, go-togethers, sequencing, telling time, coins, sight words and more): browse, tact, listener arrays, identical and non-identical matching, match the opposite, what goes with it, put the steps in order. In every skin's menu |
 | Stimulus library | Your own photos (camera or Photos), picture choice per item, photos-first / rotate-all / drawings-only, shareable library files |
+| Outcomes | One learner's assessment results over time: score every item, a grid colored by the assessment that first reached each point, a summary by domain and a target list |
 | Session data | Results by code and by task, tagging for untagged trials, full log, Share CSV file / Copy CSV / Copy summary |
 
 ## Using it in a session
@@ -54,6 +55,16 @@ Each task suggests the areas that usually fit it, and every area of the instrume
 - Score with the bar at the bottom: Correct, Prompted, Incorrect, No response. In arrays the learner's tap scores itself.
 - At the end of a session, open **Session data** and tap **Share CSV file**.
 - Enter learner initials, not full names. Records stay on the iPad until the RBT starts a new session.
+
+## Outcomes
+
+Open **Outcomes** in any skin. It is the kit's version of ACT's ABLLS-R Tracker.
+
+- Type the learner's initials at the top, then start an assessment (date, assessor, label). A new assessment can start from the previous scores, so new gains show in their own color. **Show a sample learner** fills the page with made-up scores for demos.
+- **Summary**: total points, change since the last assessment, points over time, and progress by domain. **Grid**: one box per point, colored by the first assessment that reached it. **Score**: tap a score, NT (needs testing) or CD (cannot do), star a target, add a note. **Targets**: current targets, suggested next items, and **Practice**, which opens the matching page with the tag already set.
+- Scored trials tagged to an item appear beside it as kit trials (correct without prompts / total). They never change a score. Starting a new session clears the trial log but keeps these counts.
+- ABLLS-R has 556 items and 1,549 points (the same points per item as the tracker), VB-MAPP has 170 milestones scored 0, ½ or 1. The kit does not hold item lists for AFLS and PEAK, so those skins list the items you tag or add, on a not yet / emerging / mastered scale that is the kit's own, not the published score.
+- Outcomes stay on the device and do not sync with the tracker sheet. **Save outcomes file** backs a learner up or moves them to another iPad (**Import file** there); **Export CSV** and **Print** are for the chart.
 
 ## Your own photos
 
