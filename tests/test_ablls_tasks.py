@@ -79,6 +79,15 @@ async def main():
         if o>1: errs.append(f'overflow {d} {w} {o}')
         await q.screenshot(path=f'tests/shots/task-{d}-{w}.png')
     await pg.evaluate("location.hash='outcomes'");await pg.click('[data-tab=score]');await pg.click('[data-dom=C]');await pg.screenshot(path='tests/shots/task-score.png')
+    # score levels come only from a file loaded on the device (blank pages here; the real PDF is never in the repo)
+    import io
+    from PIL import Image
+    def pdf(n):
+      f=io.BytesIO();im=[Image.new('L',(110,85),200) for _ in range(n)];im[0].save(f,'PDF',save_all=True,append_images=im[1:],resolution=10);return {'name':'a.pdf','mimeType':'application/pdf','buffer':f.getvalue()}
+    await pg.click('[data-lv=C17]');await pg.set_input_files('#olvf',pdf(3));await pg.wait_for_function("document.querySelector('#olvm').textContent.includes('93-page')");ok(True,'a different PDF is refused')
+    await pg.set_input_files('#olvf',pdf(93));await pg.wait_for_selector('.olc canvas');await pg.reload();await pg.wait_for_selector('.oas');await pg.wait_for_timeout(200);await pg.click('[data-lv=C18]');await pg.wait_for_selector('.olc canvas');ok(await pg.locator('.olc canvas').count()==1,'levels shown, file kept after a reload')
+    n=await pg.evaluate("performance.getEntriesByType('resource').filter(r=>!r.name.startsWith(location.origin)&&!r.name.startsWith('blob:')&&!r.name.includes('fonts.g')).length");ok(n==0,'nothing sent elsewhere')
+    await pg.click('[data-a=lvdrop]');await pg.wait_for_selector('#olvf',state='attached');ok(True,'file removed from the device')
     await pg.evaluate("location.hash='plan'");await pg.wait_for_timeout(100);await pg.screenshot(path='tests/shots/task-plan.png')
     print('ERRORS:',*errs,sep='\n');await b.close();assert not errs
 asyncio.run(main())
