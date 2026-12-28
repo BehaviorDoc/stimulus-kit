@@ -253,6 +253,7 @@ body.present #present{position:relative;overflow:hidden}body.present #present::a
 .otr{width:100%;max-width:760px;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}.otr .ax{stroke:var(--line);stroke-width:1}.otr .ln{fill:none;stroke:var(--mut);stroke-width:2;stroke-linejoin:round}.otr .pt{fill:var(--ink);stroke:var(--panel);stroke-width:2}.otr text{font-size:13px;fill:var(--mut);text-anchor:middle}.otr .v{font-size:15px;font-weight:700;fill:var(--ink)}
 .otg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;align-items:start}.ort{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ort span{color:var(--mut);font-size:14px;margin-right:auto}
 @container (max-width:900px){.osc{grid-template-columns:minmax(0,1fr)}.ab .dn{display:none}.ab .odl,.vb .odl{flex-wrap:wrap}.odl{display:flex;overflow-x:auto;padding-bottom:6px}.odl button{flex:none;background:var(--panel);border:1px solid var(--line)}.odl button[aria-pressed=true]{box-shadow:none;border-color:var(--acc)}.op .oit{grid-template-columns:minmax(64px,auto) minmax(0,1fr) 44px}.op .osg{grid-column:1/-1;grid-row:2;justify-self:start;max-width:100%;flex-wrap:wrap}.op .onote{grid-column:1/-1}.ogd{grid-template-columns:minmax(0,1fr);gap:6px}.ogn{display:flex;justify-content:space-between}}
+.olk{border:0;background:none;color:var(--acc);font:inherit;font-size:14px;font-weight:700;text-align:left;padding:8px 0;min-height:36px;cursor:pointer}.owas{color:var(--ink);font-weight:700}.obar{margin-bottom:12px}.pl b{min-width:52px;font-size:18px}.pl .lsel{grid-auto-flow:column;align-items:center;gap:6px}.own{display:grid;gap:16px;justify-items:center;align-content:center;min-height:50%;text-align:center}.ocode{font-size:64px;line-height:1.1}.own input,#ppaste input{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:17px;padding:0 12px;width:min(320px,80vw);max-width:none}#tnote:empty{display:none}#tnote b{color:var(--ink)}#tnote .b{margin-left:6px}
 @container (max-width:660px){.oit{grid-template-columns:minmax(64px,auto) minmax(0,1fr) 44px}.osg{grid-column:1/-1;grid-row:2;justify-self:start;max-width:100%;flex-wrap:wrap}.onote{grid-column:1/-1}}
 @media print{:root{color-scheme:light}body,.app,main,.stage{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important}header,nav,.tools,.score,.oas,.ome,.otb,.oex,.oh1 button,#oform{display:none!important}.stage{padding:0}.opr{display:block}.data,.ogr{border:0;max-width:none}.ogd,tr,.ort,.oit{break-inside:avoid}.out *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(prefers-reduced-motion:reduce){.opt,.chip{transition:none;animation:none}}
@@ -499,15 +500,16 @@ const SUG={
  afls:{mand:['Basic living: Basic communication'],tact:['Basic living: Basic communication'],listener:['Basic living: Basic communication'],routines:['Basic living: Dressing','Basic living: Toileting','Basic living: Grooming','Basic living: Bathing','Home: Dishes','Home: Clothing & laundry','Home: Housekeeping & chores','Home: Cooking'],sequence:['Home: Cooking','Home: Housekeeping & chores','Basic living: Self-management'],money:['Community: Money','Community: Shopping'],time:['Community: Time','School: Applied academics'],signs:['Community: Community knowledge','Community: Basic mobility','Basic living: Health, safety & first aid'],pref:['Home: Leisure','Basic living: Self-management'],play:['Community: Social awareness & manners','School: Social skills','Home: Leisure'],vpmts:['Vocational: Vocational (any area)'],academic:['School: Core academics','School: Applied academics'],spelling:['School: Core academics']},
  peak:{equiv:['E'],frames:['T'],library:['G']}};
 const tagKey=()=>SKIN==='vbmapp'?'ms':'tag:'+SKIN;
-const curMs=()=>(CUR==='data'||CUR==='library'||CUR==='outcomes')?'':cfg(CUR,tagKey(),'');
+const curMs=()=>(CUR==='data'||CUR==='library'||CUR==='outcomes'||CUR==='plan')?'':cfg(CUR,tagKey(),'');
 const numOpts=(sel,max=60)=>`<option value="">#</option>`+Array.from({length:max},(_,i)=>`<option value="${i+1}"${String(sel)===String(i+1)?' selected':''}>${i+1}</option>`).join('');
 const aflOpt=(v,sel)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(v.split(': ')[1])}</option>`;
 function tagCtl(d){
  if(d==='data'||d==='library')return '';
  if(SKIN==='vbmapp'){const doms=PAGE_MS[d]||MSD.map(x=>x[0]);return `<label class="msl">Milestone tag<select data-tg="ms" aria-label="Milestone tag"><option value="">None</option>${msOpts(doms)}</select></label>`}
- const A=cfg(d,'tA:'+SKIN,''),N=cfg(d,'tN:'+SKIN,'');
+ const A=cfg(d,'tA:'+SKIN,'');if(SKIN==='ablls'&&A&&+cfg(d,'tN:ablls','')>ABL_PTS[A].length){setCfg(d,'tN:ablls','');setCfg(d,'tag:ablls',A)}
+ const N=cfg(d,'tN:'+SKIN,'');
  if(SKIN==='ablls'){const sug=(SUG.ablls[d]||'').split('').filter(Boolean);const o=l=>{const r=ABL.find(x=>x[0]===l);return `<option value="${l}"${l===A?' selected':''}>${l} · ${esc(r[1])}</option>`};
-  return `<label class="msl">ABLLS-R skill<select data-tg="A" aria-label="ABLLS-R skill area"><option value="">None</option>${sug.length?`<optgroup label="Suggested">${sug.map(o).join('')}</optgroup>`:''}<optgroup label="All areas">${ABL.map(x=>o(x[0])).join('')}</optgroup></select></label><label class="msl tn">Item<select data-tg="N" aria-label="Item number">${numOpts(N)}</select></label>`}
+  return `<label class="msl">ABLLS-R skill<select data-tg="A" aria-label="ABLLS-R skill area"><option value="">None</option>${sug.length?`<optgroup label="Suggested">${sug.map(o).join('')}</optgroup>`:''}<optgroup label="All areas">${ABL.map(x=>o(x[0])).join('')}</optgroup></select></label><label class="msl tn">Item<select data-tg="N" aria-label="Item number">${numOpts(N,A?ABL_PTS[A].length:0)}</select></label>`}
  if(SKIN==='afls'){const sug=SUG.afls[d]||[];return `<label class="msl">AFLS skill area<select data-tg="A" aria-label="AFLS skill area"><option value="">None</option>${sug.length?`<optgroup label="Suggested">${sug.map(v=>`<option value="${esc(v)}"${v===A?' selected':''}>${esc(v)}</option>`).join('')}</optgroup>`:''}${AFL.map(([m,as])=>`<optgroup label="${esc(m)}">${as.map(a=>aflOpt(m+': '+a,A)).join('')}</optgroup>`).join('')}</select></label><label class="msl tn">Item<select data-tg="N" aria-label="Item number">${numOpts(N)}</select></label>`}
  if(SKIN==='peak'){const def=(SUG.peak[d]||['DT'])[0];const a=A||'';return `<label class="msl">PEAK module<select data-tg="A" aria-label="PEAK module"><option value="">None</option>${PEAKM.map(([k,l])=>`<option value="${k}"${k===a?' selected':''}>PEAK-${k} · ${l}</option>`).join('')}</select></label><label class="msl tn">Program<input data-tg="N" value="${esc(N)}" maxlength="6" placeholder="e.g. 4K" aria-label="Program code" autocapitalize="characters" autocomplete="off"></label>`}
  return '';
@@ -551,14 +553,72 @@ function tools(d,ctrls,note=''){
   if(c.type==='sel')return `<label>${esc(c.label)}<select data-k="${c.k}">${c.opts.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(cfg(d,c.k,c.def))?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
   if(c.type==='chk')return `<label class="chk"><input type="checkbox" data-k="${c.k}"${cfg(d,c.k,c.def)?' checked':''}>${esc(c.label)}</label>`;
   return '';
- }).join('')+(note?`<p>${note}</p>`:'');
- const tg=e=>{const t=e.target,g=t.dataset.tg;if(!g)return false;if(g==='ms')setCfg(d,'ms',t.value);else{setCfg(d,(g==='A'?'tA:':'tN:')+SKIN,t.value);setCfg(d,'tag:'+SKIN,composeTag(d))}const p=$('#mspill');if(p)p.outerHTML=msPill();return true};
+ }).join('')+(note?`<p>${note}</p>`:'')+`<p id="tnote">${tagNote(d)}</p>`;
+ const tg=e=>{const t=e.target,g=t.dataset.tg;if(!g)return false;if(SKIN==='ablls'){tagAbl(d,g,t.value);return true}if(g==='ms')setCfg(d,'ms',t.value);else{setCfg(d,(g==='A'?'tA:':'tN:')+SKIN,t.value);setCfg(d,'tag:'+SKIN,composeTag(d))}const p=$('#mspill');if(p)p.outerHTML=msPill();return true};
  $('#tools').onchange=e=>{if(tg(e))return;const k=e.target.dataset.k;if(!k)return;setCfg(d,k,e.target.type==='checkbox'?e.target.checked:e.target.value);go()};
  $('#tools').oninput=e=>{if(e.target.dataset.tg==='N'&&e.target.tagName==='INPUT')tg(e)};
- $('#tools').onclick=e=>{const b=e.target.closest('[data-btn]');if(b&&TBTN[b.dataset.btn])TBTN[b.dataset.btn]()};
+ $('#tools').onclick=e=>{const n=e.target.closest('[data-tn]');if(n){tripGo(n.dataset.tn,d);return}const b=e.target.closest('[data-btn]');if(b&&TBTN[b.dataset.btn])TBTN[b.dataset.btn]()};
  const ms=$('#tools select[data-tg=ms]');if(ms)ms.value=cfg(d,'ms','');
 }
 const C=(d,k,def)=>cfg(d,k,def);
+
+/* ---------- ABLLS-R item → kit task ----------
+   Item codes and the kit's own task names only. [page, name, settings, has a field size (left to the assessor)].
+   Items that are not listed need real items, people or places; they open the plain trial scorer (R.own). */
+const TK={
+ inset:['vpmts','Inset puzzle',{mode:'puzzle'}],ident:['vpmts','Match identical pictures',{mode:'identical',cat:'all'},1],nonid:['vpmts','Match different pictures of the same item',{mode:'nonid'},1],
+ block:['vpmts','Block design',{mode:'block'}],goes:['bank','What goes with it?',{topic:'associations',sub:'all',mode:'pairs'},1],sort:['vpmts','Sort into categories',{mode:'sort'}],pattern:['vpmts','Continue a pattern',{mode:'pattern'}],size:['vpmts','Order by size',{mode:'seriation'}],steps:['sequence','Put steps in order',{r:'any'}],
+ dir1:['listener','One-step directions',{mode:'dir',lvl:'1'}],dir2:['listener','Directions with objects',{mode:'dir',lvl:'2'}],dir3:['listener','Multi-step directions',{mode:'dir',lvl:'3'}],bodyown:['listener','Touch body parts',{mode:'body'}],bodypic:['bank','Touch the named body part (photos)',{topic:'body',sub:'all',mode:'lr'},1],
+ lrobj:['listener','Touch the named picture',{mode:'array',set:'objects',cat:'all'},1],lract:['listener','Touch the named action',{mode:'array',set:'actions'},1],lradj:['listener','Touch the one described',{mode:'array',set:'adjectives'}],lrprep:['listener','Touch the position',{mode:'array',set:'preps'},1],lremo:['listener','Touch the emotion',{mode:'array',set:'emotions'},1],lrhelp:['listener','Touch the community helper',{mode:'array',set:'helpers'},1],
+ fn:['lrffc','Find it by function',{type:'fn'},1],feat:['lrffc','Find it by feature',{type:'feat'},1],cls:['lrffc','Find it by class',{type:'class'},1],find:['scenes','Find it in a scene',{mode:'find'}],same:['frames','Same or different',{task:'same'}],
+ mobj:['imitation','Imitate with objects',{type:'object'}],mgross:['imitation','Imitate gross motor',{type:'gross'}],moral:['imitation','Imitate oral motor',{type:'oral'}],mfine:['imitation','Imitate fine motor',{type:'fine'}],mseq:['imitation','Imitate a sequence',{type:'sequence'}],
+ esound:['echoic','Echo sounds',{type:'sounds'}],esyl:['echoic','Echo syllables',{type:'syllables'}],erep:['echoic','Echo repeated syllables',{type:'repeated'}],eword:['echoic','Echo picture names',{type:'nouns'}],ephr:['echoic','Echo phrases',{type:'phrases'}],epros:['echoic','Echo loudness and pitch',{type:'prosody'}],
+ mand:['mand','Request board: items',{mode:'items'}],mandact:['mand','Request board: actions and help',{mode:'actions'}],
+ tobj:['tact','Name pictures',{set:'objects',cat:'all'}],tcloth:['tact','Name clothing',{set:'objects',cat:'clothing'}],tact:['tact','Name actions',{set:'actions'}],tadj:['tact','Name the description',{set:'adjectives'}],tprep:['tact','Name the position',{set:'preps'}],temo:['tact','Name the emotion',{set:'emotions'}],thelp:['tact','Name the community helper',{set:'helpers'}],tbody:['bank','Name body parts (photos)',{topic:'body',sub:'all',mode:'tact'}],
+ sname:['scenes','Name the circled item in a scene',{mode:'tact'}],sfree:['scenes','Describe a scene',{mode:'free'}],
+ iv1:['intraverbal','Fill-ins and animal sounds',{lvl:'1'}],iv2:['intraverbal','Simple WH questions',{lvl:'2'}],iv3:['intraverbal','Multi-part and why/how questions',{lvl:'3'}],
+ oplay:['play','Observation: independent play',{preset:'play'}],osoc:['play','Observation: social with peers',{preset:'social'}],ogrp:['play','Observation: group or classroom',{preset:'group'}],
+ ltouch:['academic','Touch the letter',{task:'letters-lr'},1],lname:['academic','Name letters',{task:'letters-tact'}],wpic:['academic','Match word to picture',{task:'word-pic'},1],wread:['academic','Read sight words',{task:'sight-tact'}],wcopy:['spelling','Match letters to a word',{lvl:'short',dis:'0',copy:true}],
+ count:['academic','Count objects',{task:'count'}],give:['academic','Give me N',{task:'give'}],nname:['academic','Name numbers',{task:'num-tact'}],nqty:['academic','Match number to quantity',{task:'num-qty'},1],more:['academic','More or fewer',{task:'more'}],clock:['time','Read the clock',{task:'read'}],coin:['money','Name coins and bills',{task:'id-tact'}],cval:['money','How much is it worth?',{task:'value'}],cmake:['money','Make an amount',{task:'make'}],
+ free:['academic','Draw on a blank screen',{task:'trace',guide:'blank'}],trline:['academic','Trace lines',{task:'trace',guide:'lines',faint:true}],trlet:['academic','Trace letters',{task:'trace',guide:'upper',faint:true}],cpline:['academic','Copy lines',{task:'trace',guide:'lines',faint:false}],cpshape:['academic','Copy shapes',{task:'trace',guide:'shape',faint:false}],cplet:['academic','Write letters',{task:'trace',guide:'upper',faint:false}],cpnum:['academic','Write numbers',{task:'trace',guide:'num',faint:false}],
+ ...Object.fromEntries([['rpants','Put on pants'],['rshirt','Put on a shirt'],['rsocks','Put on socks and shoes'],['rspoon','Eat with a spoon'],['rpour','Pour a drink'],['rwipe','Wipe the table'],['rhands','Wash hands'],['rface','Wash face'],['rhair','Brush hair'],['rteeth','Brush teeth'],['rtoilet','Use the toilet']].map(([k,n])=>[k,['routines','Routine: '+n.toLowerCase(),{r:n,mode:'score'}]]))};
+const ABL_TK={};
+('inset B1|ident B5 B7|nonid B8|block B12|goes B16 C36 G14|sort B19|pattern B22|size B25|steps B26|dir1 C9|dir2 C32|dir3 C50|bodyown C15|bodypic C21|lrobj C14 C17 C19|lract C35|lradj C24|lrprep C51|lremo C54|lrhelp C42|fn C37 G15|feat C38 G16|cls C39 G17|find C43|same C55'
++'|mobj D1 D2|mgross D3 D4 D5 D8 D9|moral D10 D11|mfine D12|mseq D19 D20 D24|esound E1|esyl E8|erep E9|eword E12|ephr E13|epros E16 E17|mand F1 F2 F3 F4 F5 F6 F13 F29|mandact F8 F12 F15'
++'|tobj G4 G9 G11 G25|tcloth G6|tact G8 J4|tadj G13|tprep G35 G36 J12|temo G42|thelp G31|tbody G5|sname G40|sfree G39 J1 J2|iv1 H1 H2 H4|iv2 H5 H6 H8 H9 H10 H11 H12 H13 H14 H17 H18 H23 H24 H25 H28|iv3 H15 H26 H27 H32 H33 H34 H38'
++'|oplay K1 K3 K4 K5 K6 K7|osoc K2 K8 K9 K10 K11 K12 K13 K14 K15'+Array.from({length:34},(_,i)=>' L'+(i+1)).join('')+'|ogrp'+Array.from({length:12},(_,i)=>' M'+(i+1)).join('')+Array.from({length:10},(_,i)=>' N'+(i+1)).join('')
++'|ltouch Q1|lname Q2|wpic Q5|wread Q10|wcopy Q8 T1|count R3 R4|give R5|nname R7|nqty R8|more R9 R10|clock R21|coin R22|cval R23|cmake R24|free S1|trline S3|trlet S4|cpline S5|cpshape S6|cplet S7 S9|cpnum S8 S10'
++'|rpants U1 U5|rshirt U3|rsocks U2 U6|rspoon V4|rpour V6|rwipe V9|rhands W1|rface W3|rhair W5|rteeth W6|rtoilet X1 X3 X6 X10').split('|').forEach(x=>{const [k,...c]=x.split(' ');c.forEach(y=>ABL_TK[y]=k)});
+const tkOf=code=>SKIN==='ablls'?TK[ABL_TK[code]]||null:null;
+const tkName=code=>{const t=tkOf(code);return t?t[1]:SKIN==='ablls'?'Your own materials':''};
+/* how this page was reached, for the way back: {p:page, code, from:'page'|'score'|'plan', d:page left} */
+let TRIP=null,TAGWAS=null,HIT='';
+const setTag=(d,code)=>{if(SKIN==='vbmapp'){setCfg(d,'ms',code);return}const dom=codeDomain(code);setCfg(d,'tA:'+SKIN,SKIN==='peak'?dom.slice(5):dom);setCfg(d,'tN:'+SKIN,codeItem(code));setCfg(d,'tag:'+SKIN,composeTag(d))};
+/* open the task that fits a code, with its tag and settings filled in */
+function openTask(code,trip,n){const t=tkOf(code),p=t?t[0]:SKIN==='ablls'?'own':practicePage(codeDomain(code))||'own';
+ setTag(p,code);if(t){Object.entries(t[2]).forEach(([k,v])=>setCfg(p,k,v));if(n&&t[3])setCfg(p,'n',+n)}
+ TRIP=trip?{...trip,p,code}:null;if(location.hash==='#'+p)go();else location.hash=p}
+/* picking a skill fills the item list; picking an item sets up its task. The picture bank and the plain scorer stay put and offer it instead. */
+function tagAbl(d,g,v){
+ if(g==='A'){if(!TAGWAS||TAGWAS.d!==d)TAGWAS={d,A:cfg(d,'tA:ablls',''),N:cfg(d,'tN:ablls','')};setCfg(d,'tA:ablls',v);setCfg(d,'tN:ablls','');$('#tools [data-tg=N]').innerHTML=numOpts('',v?ABL_PTS[v].length:0)}
+ else setCfg(d,'tN:ablls',v);
+ setCfg(d,'tag:ablls',composeTag(d));
+ const code=cfg(d,'tag:ablls',''),t=g==='N'&&v?tkOf(code):null,was=TAGWAS;if(g==='N')TAGWAS=null;
+ if(t&&d!=='bank'&&d!=='own'){if(t[0]!==d&&was&&was.d===d){setCfg(d,'tA:ablls',was.A);setCfg(d,'tN:ablls',was.N);setCfg(d,'tag:ablls',composeTag(d))}openTask(code,t[0]===d?TRIP:{from:'page',d});return}
+ if(TRIP)TRIP=null;const p=$('#mspill');if(p)p.outerHTML=msPill();$('#tnote').innerHTML=tagNote(d);if(d==='own')go()}
+const pageName=d=>(navList().find(x=>x[0]===d)||[])[1]||(DOMAINS.find(x=>x.id===d)||{}).name||'the last page';
+function tagNote(d){const code=curMs(),t=tkOf(code),b=(k,l)=>` <button type="button" class="b sm" data-tn="${k}">${esc(l)}</button>`;let h='';
+ if(SKIN==='ablls'&&code&&codeItem(code)){const fits=t&&t[0]===d&&Object.entries(t[2]).every(([k,v])=>String(cfg(d,k))===String(v));
+  h=!t?(d==='own'?'':`${esc(code)} has no ready-made task here, so use real items or activities.`+b('open','Score with your own materials')):fits?`<b>Set up for ${esc(code)}: ${esc(t[1])}.</b>${t[3]?' You choose the field size.':''}`:`${esc(code)} goes with: ${esc(t[1])}.`+b('open','Open it')}
+ if(TRIP&&TRIP.p===d){if(TRIP.from==='page')h+=b('stay','Back to '+pageName(TRIP.d));if(TRIP.from==='score')h+=b('score','‹ Back to scoring '+TRIP.code);
+  if(TRIP.from==='plan'){const L=planList(),i=L.findIndex(x=>x.c===TRIP.code),nx=L[i+1];h+=b('plan','‹ Session list')+(nx?b('next','Next: '+nx.c+' ›'):'')}}
+ return h}
+function tripGo(k,d){const T=TRIP;if(k==='open'){openTask(curMs(),T&&T.from!=='page'?T:{from:'page',d});return}if(!T)return;
+ if(k==='stay'){setTag(T.d,T.code);location.hash=T.d}
+ if(k==='score'){HIT=T.code;OV.tab='score';OV.show='all';OV.dom[SKIN]=codeDomain(T.code);store.set('outView',OV);location.hash='outcomes'}
+ if(k==='plan')location.hash='plan';
+ if(k==='next'){const L=planList(),x=L[L.findIndex(y=>y.c===T.code)+1];if(x)openTask(x.c,{from:'plan'},x.n)}}
+
 
 /* ---------- stimulus rendering ---------- */
 function stim(it){
@@ -1235,9 +1295,13 @@ R.library=()=>{
 };
 
 /* ---------- outcomes: scored assessments per learner, colored grid, summary and targets (modelled on ACT's ABLLS-R Tracker) ----------
-   Codes and point values only, no protocol text. ABLLS-R points per item match ACT's tracker; VB-MAPP milestones score 0, ½ or 1.
+   Codes and point values only, no protocol text. ABLLS-R points per item follow the published protocol's score column; VB-MAPP milestones score 0, ½ or 1.
    AFLS and PEAK list the items that were tagged or added, on a plain not yet / emerging / mastered scale. */
-const ABL_PTS={A:'2244442222244444444',B:'4'.repeat(27),C:'242224424222444442224244342344424244444224224444424424244',D:'444444243344333333343333444',E:'42422222224444222244',F:'24444424422224'+'2'.repeat(15),G:'44444244222444444442442442424242424242224444242',H:'4'.repeat(29)+'2'+'4'.repeat(9)+'244'+'2444222',I:'444442222',J:'44'+'2'.repeat(18),K:'22'+'4'.repeat(13),L:'4'+'2'.repeat(9)+'422224222'+'4'+'2'.repeat(11)+'444',M:'444444422222',N:'2422424222',P:'222222',Q:'44444422242442222',R:'24244244244224'+'2'.repeat(28),S:'224444444',T:'2222442',U:'222222222242222',V:'2'.repeat(10),W:'2'.repeat(7),X:'4422222222',Y:'1'.repeat(30),Z:'1'.repeat(28)};
+const ABL_PTS={A:'2242442222224424422',B:'4442422'+'4'.repeat(15)+'22442',C:'242224424222444442224244242444424244444224224444424424244',D:'444444242244222222242222444',E:'42422222224444222244',F:'24444424422224'+'2'.repeat(15),G:'44444244222444444442442442424242424242224444242',H:'4'.repeat(29)+'2'+'4'.repeat(9)+'244'+'2444222',I:'444442222',J:'44'+'2'.repeat(18),K:'2244244'+'4'.repeat(8),L:'4'+'2'.repeat(9)+'422224222'+'4'+'2'.repeat(11)+'424',M:'444444222222',N:'2422224222',P:'222222',Q:'44444422242442222',R:'24244244'+'2'.repeat(10)+'44422422222',S:'2242444444',T:'2222442',U:'222222222242222',V:'2'.repeat(10),W:'2'.repeat(7),X:'4422222222',Y:'1'.repeat(30),Z:'1'.repeat(28)};
+/* Until Dec 2026 some of these points were wrong. Scores saved then that no longer fit are set aside in `o` (never guessed at) and flagged for a new score. */
+const ABL_LOW={C28:3,R19:2,R20:2,R21:2,R24:2};
+const ablMax=c=>+((ABL_PTS[c[0]]||'')[+c.slice(1)-1]||0);
+function fixAbl(a){if(a.lv===2)return a;a.o={...a.o};Object.entries(a.s).forEach(([c,v])=>{const m=ablMax(c);if(!m||(typeof v==='number'&&v>m)){a.o[c]=v;delete a.s[c]}else if(ABL_LOW[c]&&v===ABL_LOW[c])a.o[c]=v});a.lv=2;return a}
 const ABL_GROUP=l=>l<='P'?'Basic learner skills':l<='T'?'Academic skills':l<='X'?'Self-help skills':'Motor skills';
 const OPEN_SKIN=()=>SKIN==='afls'||SKIN==='peak';
 const OPEN_LAB=['Not yet','Emerging','Mastered'];
@@ -1264,6 +1328,7 @@ const OUT={
  evidence(k,L,n){const from=n>0?L[n].date:'',to=L[n+1]?L[n+1].date:'9999',o={};const add=(d,c)=>{if(d<from||d>=to)return;Object.entries(c).forEach(([code,v])=>{const t=o[code]=o[code]||[0,0,0,0];v.forEach((x,i)=>t[i]+=x)})};
   ((this.all[k]||{}).ev||[]).filter(e=>e.inst===SKIN).forEach(e=>add(e.d,e.c));this.digest(S.log).filter(g=>g.lk===k&&g.inst===SKIN).forEach(g=>add(g.d,g.c));return o}
 };
+if(Object.values(OUT.all).flatMap(l=>(l.asm&&l.asm.ablls)||[]).filter(a=>a.lv!==2).map(fixAbl).length)OUT.save();
 /* domains and items of the current skin; open skins show only the codes in use */
 function outDomains(codes){
  if(SKIN==='ablls')return ABL.map(([l,n])=>({id:l,name:n,group:ABL_GROUP(l),items:[...ABL_PTS[l]].map((m,i)=>({code:l+(i+1),n:i+1,max:+m,step:1}))}));
@@ -1277,8 +1342,6 @@ function practicePage(dom){const nav=NAVS[SKIN].map(x=>x[0]);
  if(SKIN==='vbmapp')return nav.find(p=>(PAGE_MS[p]||[]).includes(dom));
  if(SKIN==='afls')return nav.find(p=>(SUG.afls[p]||[]).includes(dom));
  return {'PEAK-E':'equiv','PEAK-T':'frames','PEAK-G':'scenes','PEAK-DT':'tact'}[dom]}
-function practise(code){const dom=codeDomain(code),p=practicePage(dom);if(!p)return;
- if(SKIN==='vbmapp')setCfg(p,'ms',code);else{setCfg(p,'tA:'+SKIN,SKIN==='peak'?dom.slice(5):dom);setCfg(p,'tN:'+SKIN,codeItem(code));setCfg(p,'tag:'+SKIN,composeTag(p))}location.hash=p}
 async function saveFile(name,text,type){const f=new File([text],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return 'Shared '+name}catch(e){if(e&&e.name==='AbortError')return ''}}
  const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 'Saved '+name}
 /* a made-up learner, so the page can be shown without anyone's data */
@@ -1287,14 +1350,15 @@ function sampleOutcomes(){const r=mulberry(41),rec=OUT.all.SAMPLE&&OUT.all.SAMPL
  const D=outDomains(codes),L=[[-360,'Baseline',.12],[-180,'6 months',.19],[0,'12 months',.27]];let prev={};
  const skill=Object.fromEntries(D.map(d=>[d.id,.6+r()*.8]));
  rec.asm[SKIN]=L.map(([off,label,p],i)=>{const s={...prev},t={};D.forEach(d=>{const N=SKIN==='vbmapp'?15:d.items.length;d.items.forEach((it,j)=>{const pos=(SKIN==='vbmapp'?it.n-1:j)/N,x=(p*skill[d.id]*1.5-pos+(r()-.5)*.22)*4;const v=Math.max(0,Math.min(it.max,Math.round(x*it.max/it.step)*it.step));if(v>0||pos<p+.12)s[it.code]=Math.max(+s[it.code]||0,v)});const next=d.items.find(it=>typeof s[it.code]==='number'&&s[it.code]<it.max);if(next&&i===2&&r()<.35)t[next.code]=1});prev=s;const dt=new Date();dt.setDate(dt.getDate()+off);
-  return{id:'s'+SKIN+i,date:dt.toLocaleDateString('en-CA'),made:i,upd:0,by:'Example assessor',label,col:i,done:i<2,s,t,n:{}}});
+  return{id:'s'+SKIN+i,date:dt.toLocaleDateString('en-CA'),made:i,upd:0,by:'Example assessor',label,col:i,done:i<2,s,t,n:{},lv:2}});
  const c={};D.filter(d=>d.items.length).forEach(d=>d.items.filter(it=>typeof prev[it.code]==='number').slice(-3).forEach(it=>{const n=5+(r()*6|0),g=Math.round(n*(.3+r()*.6));c[it.code]=[g,Math.floor((n-g)/2),Math.ceil((n-g)/2),0]}));
  rec.ev=rec.ev.filter(e=>e.inst!==SKIN).concat({id:'e'+SKIN,inst:SKIN,d:today(),c})}
 /* accept only well-formed records from an outcomes file */
 function cleanOutcomes(j){if(!j||j.app!=='stimulus-kit-outcomes'||!j.learner||typeof j.learner.asm!=='object')throw new Error('Not an outcomes file from this kit');
  const isDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(dayMs(d)),str=(v,n)=>String(v==null?'':v).slice(0,n),name=lkeyOf(str(j.learner.name,40));if(!name||name==='__PROTO__')throw new Error('The file has no learner initials');
  const map=(o,f)=>{const r={};Object.entries(o&&typeof o==='object'?o:{}).forEach(([k,v])=>{const x=f(v);if(k!=='__proto__'&&x!==undefined)r[k.slice(0,80)]=x});return r};
- const asm={};Object.keys(SKINS).forEach(sk=>{const a=j.learner.asm[sk];if(Array.isArray(a))asm[sk]=a.filter(x=>x&&isDay(x.date)&&x.id).map(x=>({id:str(x.id,40),date:x.date,made:+x.made||0,upd:+x.upd||0,by:str(x.by,80),label:str(x.label,60),col:Math.abs(+x.col|0)%8,done:!!x.done,s:map(x.s,v=>v==='NT'||v==='CD'?v:typeof v==='number'&&v>=0&&v<=4?v:undefined),t:map(x.t,v=>v?1:0),n:map(x.n,v=>typeof v==='string'&&v?v.slice(0,500):undefined)}))});
+ const okScore=v=>v==='NT'||v==='CD'?v:typeof v==='number'&&v>=0&&v<=4?v:undefined;
+ const asm={};Object.keys(SKINS).forEach(sk=>{const a=j.learner.asm[sk];if(Array.isArray(a))asm[sk]=a.filter(x=>x&&isDay(x.date)&&x.id).map(x=>({id:str(x.id,40),date:x.date,made:+x.made||0,upd:+x.upd||0,by:str(x.by,80),label:str(x.label,60),col:Math.abs(+x.col|0)%8,done:!!x.done,s:map(x.s,okScore),o:map(x.o,okScore),lv:x.lv===2?2:1,t:map(x.t,v=>v?1:0),n:map(x.n,v=>typeof v==='string'&&v?v.slice(0,500):undefined)})).map(x=>sk==='ablls'?fixAbl(x):x)});
  const ev=(Array.isArray(j.learner.ev)?j.learner.ev:[]).filter(e=>e&&e.id&&SKINS[e.inst]&&isDay(e.d)).map(e=>({id:str(e.id,40),inst:e.inst,d:e.d,c:map(e.c,v=>Array.isArray(v)&&v.length===4&&v.every(n=>Number.isInteger(n)&&n>=0)?[...v]:undefined)}));
  return{name,sample:!!j.learner.sample,asm,ev}}
 const OV=Object.assign({tab:'summary',dom:{},asm:{},show:'all',per:2,uns:false},store.get('outView',{}));
@@ -1313,7 +1377,7 @@ R.outcomes=()=>{
  const newForm=first=>`<form class="dlg" id="oform"><b>${first?'Start the first assessment':'New assessment'}</b><label class="lsel">Date<input type="date" name="date" value="${today()}" max="${today()}" required></label><label class="lsel">Assessor<input name="by" value="${esc($('#assessor').value)}" autocomplete="off"></label><label class="lsel">Label<input name="label" value="${first?'Baseline':''}" placeholder="e.g. 6 months" autocomplete="off"></label>${first?'':'<label class="chk sm"><input type="checkbox" name="copy" checked> Start from the previous scores</label>'}<button class="b acc">Start</button>${first?'':'<button type="button" class="b" data-a="cancel">Cancel</button>'}</form>`;
  const onNew=e=>{if(e.target.id!=='oform')return;e.preventDefault();const f=new FormData(e.target),r=OUT.rec(K,$('#learner').value.trim()),A=r.asm[SKIN]=r.asm[SKIN]||[],date=String(f.get('date'));const before=OUT.list(K).filter(a=>a.date<=date).pop();
   const used=OUT.list(K).slice(-7).map(a=>a.col),last=used.length?used[used.length-1]:-1;let col=(last+1)%8;while(used.includes(col))col=(col+1)%8;
-  const a={id:uid(),date,made:Date.now(),upd:Date.now(),by:String(f.get('by')),label:String(f.get('label')).trim(),col,done:false,s:f.get('copy')&&before?{...before.s}:{},t:f.get('copy')&&before?{...before.t}:{},n:{}};
+  const a={id:uid(),date,made:Date.now(),upd:Date.now(),by:String(f.get('by')),label:String(f.get('label')).trim(),col,done:false,s:f.get('copy')&&before?{...before.s}:{},t:f.get('copy')&&before?{...before.t}:{},n:{},o:f.get('copy')&&before?{...before.o}:{},lv:2};
   A.push(a);const ok=OUT.save();OV.asm[SKIN]=a.id;OV.tab='score';saveV();go();msg(ok?'Saved on this device':'Not saved: this device is out of storage')};
  st.onsubmit=onNew;
  if(!K||!L.length){
@@ -1333,17 +1397,18 @@ R.outcomes=()=>{
  const reach=(it,b)=>shown.findIndex(a=>num(a,it.code)>=b*it.step);
  let dom=OV.dom[SKIN];if(!D.some(d=>d.id===dom))dom=(D.find(d=>d.items.length)||D[0]).id;
  let form=false,del=false,edit=false;
+ const was=c=>(A.o||{})[c];
  const evTxt=v=>{const t=v[0]+v[1]+v[2]+v[3];return `${v[0]}/${t} independent`};
  const legend=()=>`<div class="olg">${old>0?'<span><i style="background:var(--mut)"></i>Earlier</span>':''}${shown.map((a,n)=>n<old?'':`<span><i style="background:${colOf(n)}"></i>${esc(aname(a))}</span>`).join('')}</div>`;
  const V={
   score(){const d=D.find(x=>x.id===dom),loose=EV[dom]&&!IT.has(dom)?EV[dom]:null;
-   const f={all:()=>true,uns:i=>A.s[i.code]===undefined,ev:i=>EV[i.code],tgt:i=>A.t[i.code]}[OV.show]||(()=>true),rows=d.items.filter(f),dis=A.done?' disabled':'';
+   const f={all:()=>true,uns:i=>A.s[i.code]===undefined,ev:i=>EV[i.code],tgt:i=>A.t[i.code],old:i=>was(i.code)!==undefined}[OV.show]||(()=>true),rows=d.items.filter(f),dis=A.done?' disabled':'';
    const btns=it=>{const v=A.s[it.code],o=[];for(let x=0;x<=it.max;x+=it.step)o.push([x,open?OPEN_LAB[x]:x===.5?'½':x]);return o.concat([['NT','NT'],['CD','CD']]).map(([x,l])=>`<button data-c="${esc(it.code)}" data-v="${x}" aria-pressed="${String(v)===String(x)}"${x==='NT'?' class="fl" title="Needs testing"':x==='CD'?' class="fl" title="Cannot do"':''}${dis}>${l}</button>`).join('')};
    return `<div class="osc"><div class="odl" role="group" aria-label="Domains">${D.map(x=>{const s=scored(A,x.items);return `<button data-dom="${esc(x.id)}" aria-pressed="${x.id===dom}"><b title="${esc(x.name)}">${SKIN==='ablls'?esc(x.id)+'<span class="dn"> · '+esc(x.name)+'</span>':esc(x.name)}</b><span>${s}/${x.items.length}</span></button>`}).join('')}</div>
-   <div class="oil"><div class="ohd"><h2>${SKIN==='ablls'?esc(dom)+' · ':''}${esc(d.name)}</h2><span class="note">${ptf(sum(A,d.items))||0} / ${maxOf(d.items)} points</span><label class="lsel">Show<select id="oshow">${[['all','All items'],['uns','Not scored'],['ev','With kit trials'],['tgt','Targets']].map(([k,l])=>`<option value="${k}"${OV.show===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
+   <div class="oil"><div class="ohd"><h2>${SKIN==='ablls'?esc(dom)+' · ':''}${esc(d.name)}</h2><span class="note">${ptf(sum(A,d.items))||0} / ${maxOf(d.items)} points</span><label class="lsel">Show<select id="oshow">${[['all','All items'],['uns','Not scored'],['ev','With kit trials'],['tgt','Targets'],...(Object.keys(A.o||{}).length?[['old','Score again']]:[])].map(([k,l])=>`<option value="${k}"${OV.show===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
    ${A.done?'<p class="note">This assessment is complete, so its scores are locked. Reopen it to change them.</p>':`<p class="note">Tap a score; tap it again to clear. NT needs testing · CD cannot do.${open?' '+esc(SK().name)+' items appear here once you tag trials to them or add them below.':' Criteria come from the learner’s own '+esc(SK().name)+' protocol.'}</p>`}
    ${loose?`<p class="note">Trials tagged ${esc(dom)} without an item number: ${evTxt(loose)}.</p>`:''}
-   ${rows.map(it=>`<div class="oit" id="oi-${esc(it.code.replace(/\W+/g,'_'))}"><b>${SKIN==='afls'?'Item '+esc(it.n):esc(it.code.replace('PEAK-',''))}</b><span class="oev">${EV[it.code]?`<span title="Correct, prompted, incorrect, no response: ${EV[it.code].join(', ')}">Kit trials: ${evTxt(EV[it.code])}</span>`:''}${P&&P.s[it.code]!==undefined?`<span>Last time: ${typeof P.s[it.code]==='number'?(open?OPEN_LAB[P.s[it.code]]:ptf(P.s[it.code])||0):esc(P.s[it.code])}</span>`:''}</span><span class="seg osg" role="group" aria-label="Score for ${esc(it.code)}">${btns(it)}</span><button class="oic" data-star="${esc(it.code)}" aria-pressed="${!!A.t[it.code]}" aria-label="Target ${esc(it.code)}"${dis}>${A.t[it.code]?'★':'☆'}</button><input class="onote" data-note="${esc(it.code)}" value="${esc(A.n[it.code]||'')}" placeholder="Note" aria-label="Note for ${esc(it.code)}" maxlength="500"${dis}></div>`).join('')||`<p class="note">${d.items.length?'No items match this filter.':'No items here yet.'}</p>`}
+   ${rows.map(it=>`<div class="oit" id="oi-${esc(it.code.replace(/\W+/g,'_'))}"><b>${SKIN==='afls'?'Item '+esc(it.n):esc(it.code.replace('PEAK-',''))}</b><span class="oev">${SKIN==='ablls'||practicePage(dom)?`<button class="olk" data-pr="${esc(it.code)}">${esc(tkName(it.code)||'Open task')} ›</button>`:''}${was(it.code)!==undefined?`<span class="owas">${A.s[it.code]===undefined?`Scored ${esc(was(it.code))} on the old levels. Score again.`:`Scored ${esc(was(it.code))} when that was the top level. Check it.`}</span>`:''}${EV[it.code]?`<span title="Correct, prompted, incorrect, no response: ${EV[it.code].join(', ')}">Kit trials: ${evTxt(EV[it.code])}</span>`:''}${P&&P.s[it.code]!==undefined?`<span>Last time: ${typeof P.s[it.code]==='number'?(open?OPEN_LAB[P.s[it.code]]:ptf(P.s[it.code])||0):esc(P.s[it.code])}</span>`:''}</span><span class="seg osg" role="group" aria-label="Score for ${esc(it.code)}">${btns(it)}</span><button class="oic" data-star="${esc(it.code)}" aria-pressed="${!!A.t[it.code]}" aria-label="Target ${esc(it.code)}"${dis}>${A.t[it.code]?'★':'☆'}</button><input class="onote" data-note="${esc(it.code)}" value="${esc(A.n[it.code]||'')}" placeholder="Note" aria-label="Note for ${esc(it.code)}" maxlength="500"${dis}></div>`).join('')||`<p class="note">${d.items.length?'No items match this filter.':'No items here yet.'}</p>`}
    ${open&&!A.done?`<form class="dlg" id="oadd"><b>Add an item</b><input name="n" ${SKIN==='peak'?'placeholder="Program, e.g. 4B" maxlength="6" autocapitalize="characters"':'type="number" min="1" max="200" placeholder="Item number"'} required aria-label="${SKIN==='peak'?'Program code':'Item number'}"><button class="b acc">Add</button></form>`:''}</div></div>`},
   grid(){let g='';return `${legend()}<p class="note">Each box is ${open?'one step (emerging, then mastered)':SKIN==='vbmapp'?'half a milestone':'one point'}, colored by the first assessment that reached it. A hollow colored box was reached before but not this time. Tap an item to score it.</p><div class="ogr">${D.filter(d=>d.items.length).map(d=>{const h=d.group!==g?`<h3>${esc(g=d.group)}</h3>`:'';return `${h}<div class="ogd"><div class="ogn"><b>${SKIN==='ablls'?esc(d.id)+' · ':''}${esc(d.name)}</b><span>${ptf(sum(A,d.items))||0} / ${maxOf(d.items)}</span></div><div class="ogi">${SKIN==='vbmapp'?'<span class="ogs"></span>'.repeat(d.items[0].n-1):''}${d.items.map(it=>{let bx='';const v=A.s[it.code],k=it.max/it.step;for(let b=k;b>=1;b--){const n=reach(it,b),lost=n>=0&&num(A,it.code)<b*it.step;bx+=`<i${n<0?'':lost?` class="lost" style="border-color:${colOf(n)}"`:` style="background:${colOf(n)};border-color:${colOf(n)}"`}></i>`}
     return `<button class="ogc${SKIN==='vbmapp'&&(it.n===6||it.n===11)?' lv':''}" data-go="${esc(it.code)}" title="${esc(it.code)}: ${v===undefined?'not scored':v==='NT'?'needs testing':v==='CD'?'cannot do':(ptf(v)||0)+' of '+it.max}" aria-label="${esc(it.code)}, ${v===undefined?'not scored':v==='NT'?'needs testing':v==='CD'?'cannot do':(ptf(v)||0)+' of '+it.max}">${bx}<span class="${v==='NT'?'nt':v==='CD'?'cd':A.t[it.code]?'tg':''}">${esc(it.n)}</span></button>`}).join('')}</div></div>`}).join('')||'<p class="note">No items scored yet.</p>'}</div><div class="olg"><span><em class="nt">5</em>Needs testing</span><span><em class="cd">5</em>Cannot do</span><span><em class="tg">5</em>Target</span></div>`},
@@ -1355,30 +1420,32 @@ R.outcomes=()=>{
     return `<tr><td><b>${SKIN==='ablls'?esc(d.id)+' · ':''}${esc(d.name)}</b>${SKIN==='afls'?` <span class="note">${esc(d.group)}</span>`:''}</td><td class="n">${ptf(v)||0} / ${m}</td><td class="obw"><span class="obr">${seg.map((s,n)=>s?`<i style="width:${s/m*100}%;background:${colOf(n)}" title="${esc(aname(shown[n]))}: ${ptf(s)} points"></i>`:'').join('')}</span></td><td class="n">${pct(v,m)}%</td>${P?`<td class="n">${v-sum(P,d.items)?plus(v-sum(P,d.items)):'0'}</td>`:''}<td class="n">${en?`${pct(e[0],en)}% of ${en}`:'—'}</td></tr>`}).join('')||`<tr><td colspan="6">No items yet. Tag trials to ${esc(SK().name)} items, or add items on the Score tab.</td></tr>`}</tbody></table></div><p class="note">Kit trials: how many of the trials tagged in this kit were correct without prompts, from this assessment's date until the next one. They inform the score; they do not change it.${open?' '+esc(SK().name)+' points here are not yet 0, emerging 1, mastered 2. They are the kit’s own tally, not the published score.':''}</p>`},
   targets(){const cur=items.filter(i=>A.t[i.code]),dis=A.done?' disabled':'';
    const sug=D.map(d=>[d,d.items.filter(i=>{const v=A.s[i.code];return !A.t[i.code]&&(v===undefined?OV.uns:v==='NT'||(typeof v==='number'&&v<i.max))}).slice(0,+OV.per)]).filter(x=>x[1].length);
-   const sv=i=>{const v=A.s[i.code];return v===undefined?'not scored':v==='NT'?'needs testing':v==='CD'?'cannot do':open?OPEN_LAB[v].toLowerCase():(ptf(v)||0)+' / '+i.max},pr=i=>practicePage(codeDomain(i.code))?`<button class="b sm" data-pr="${esc(i.code)}">Practice</button>`:'';
-   return `<div class="otg"><section><div class="ohd"><h2>Current targets (${cur.length})</h2><button class="b sm" data-a="copyt"${cur.length?'':' disabled'}>Copy list</button></div>${cur.map(i=>`<div class="ort"><b>${esc(i.code)}</b><span>${sv(i)}</span>${pr(i)}<button class="b sm" data-star="${esc(i.code)}"${dis}>Remove</button></div>`).join('')||'<p class="note">No targets yet. Star items on the Score tab, or add suggestions.</p>'}</section>
+   const sv=i=>{const v=A.s[i.code];return v===undefined?'not scored':v==='NT'?'needs testing':v==='CD'?'cannot do':open?OPEN_LAB[v].toLowerCase():(ptf(v)||0)+' / '+i.max},pr=i=>SKIN==='ablls'||practicePage(codeDomain(i.code))?`<button class="b sm" data-pr="${esc(i.code)}" title="${esc(tkName(i.code))}">Practice</button>`:'';
+   return `<div class="otg"><section><div class="ohd"><h2>Current targets (${cur.length})</h2><button class="b sm acc" data-a="plan"${cur.length?'':' disabled'}>Make session list</button><button class="b sm" data-a="copyt"${cur.length?'':' disabled'}>Copy list</button></div>${cur.map(i=>`<div class="ort"><b>${esc(i.code)}</b><span>${sv(i)}</span>${pr(i)}<button class="b sm" data-star="${esc(i.code)}"${dis}>Remove</button></div>`).join('')||'<p class="note">No targets yet. Star items on the Score tab, or add suggestions.</p>'}</section>
    <section><div class="ohd"><h2>Suggested next</h2><label class="lsel">Show<select id="oper">${[1,2,3,5].map(n=>`<option value="${n}"${n===+OV.per?' selected':''}>${n} per domain</option>`).join('')}</select></label></div><label class="chk sm"><input type="checkbox" id="ouns"${OV.uns?' checked':''}> Include items not scored yet</label><p class="note">The lowest-numbered items in each domain that are started but not at full score, or need testing.</p>${sug.map(([d,l])=>`<h3>${SKIN==='ablls'?esc(d.id)+' · ':''}${esc(d.name)}</h3>${l.map(i=>`<div class="ort"><b>${esc(i.code)}</b><span>${sv(i)}</span>${pr(i)}<button class="b sm" data-star="${esc(i.code)}"${dis}>Add</button></div>`).join('')}`).join('')||'<p class="note">Nothing to suggest yet.</p>'}</section></div>`}
  };
+ /* scores set aside when the item points were corrected */
+ const oldBar=()=>{const o=Object.keys(A.o||{}),k=o.filter(c=>IT.has(c)),x=o.filter(c=>!IT.has(c));return o.length?`<div class="dlg obar">${k.length?`<span><b>${k.length} score${k.length===1?'':'s'} to redo.</b> The levels for ${esc(k.join(', '))} were wrong in the kit and are now corrected.${A.done?' Reopen this assessment to change them.':''}</span><button class="b sm" data-a="showold">Show them</button>`:''}${x.length?`<span>Not on the ABLLS-R, so no longer counted: ${esc(x.map(c=>c+' (scored '+A.o[c]+')').join(', '))}.</span><button class="b sm" data-a="dropold">OK, remove</button>`:''}</div>`:''};
  const draw=()=>{const tot=sum(A,items),mx=maxOf(items);
   st.innerHTML=`<div class="data out${SKIN==='vbmapp'?' vb':open?' op':' ab'}"><div class="oh1"><h2>${esc(lrec.name)} · ${esc(SK().name)} outcomes</h2>${lrec.sample?'<span class="mspill none">Sample data, not a real learner</span><button class="b sm" data-a="rmsample">Remove sample</button>':''}</div>
   <div class="oas">${L.map((a,n)=>`<button data-asm="${esc(a.id)}" aria-pressed="${n===ix}"><i style="background:${ACOL[a.col]}"></i><span><b>${esc(aname(a))}</b><small>${esc(a.by||'No assessor')} · ${ptf(sum(a,items))||0} pts · ${a.done?'Complete':'In progress'}</small></span></button>`).join('')}<button data-a="newa">+ New assessment</button></div>
   ${form?newForm(false):edit?`<div class="dlg ome"><label class="lsel">Date<input type="date" data-m="date" value="${esc(A.date)}"></label><label class="lsel">Assessor<input data-m="by" value="${esc(A.by)}"></label><label class="lsel">Label<input data-m="label" value="${esc(A.label)}"></label>${del?`<span>Delete this assessment and its scores? This can't be undone.</span><button class="b no" data-a="delyes">Delete</button><button class="b" data-a="cancel">Cancel</button>`:'<button class="b" data-a="del">Delete…</button>'}</div>`:''}
   <div class="otb"><div class="seg" role="group" aria-label="View">${[['summary','Summary'],['grid','Grid'],['score','Score'],['targets','Targets']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${OV.tab===k}">${l}</button>`).join('')}</div><span class="note">${ptf(tot)||0} / ${mx} points · ${scored(A,items)} / ${items.length} items</span><span class="oac"><button class="b sm" data-a="edit" aria-expanded="${edit}">Edit details</button><button class="b sm" data-a="done">${A.done?'Reopen':'Mark complete'}</button></span></div>
-  <p class="opr">${esc(aname(A))}${A.by?' · '+esc(A.by):''}</p>${(V[OV.tab]||V.summary)()}
+  <p class="opr">${esc(aname(A))}${A.by?' · '+esc(A.by):''}</p>${oldBar()}${(V[OV.tab]||V.summary)()}
   <div class="nav oex" style="justify-content:flex-start"><button class="b" data-a="print">Print</button><button class="b" data-a="csv">Export CSV</button><button class="b" data-a="file">Save outcomes file</button><span class="note">The outcomes file moves this learner to another iPad (Import file) and is your backup. Everything here is saved on this device only.</span></div></div>`};
  const save=()=>{A.upd=Date.now();msg(OUT.save()?'Saved on this device':'Not saved: this device is out of storage. Export the CSV now.')};
  const redraw=()=>{const y=st.scrollTop,o=st.querySelector('.odl'),x=o?[o.scrollLeft,o.scrollTop]:null;draw();st.scrollTop=y;const n=st.querySelector('.odl');if(n&&!x)n.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});if(x&&n){n.scrollLeft=x[0];n.scrollTop=x[1]}};
  const focusBack=q=>{const el=st.querySelector(q);if(el)el.focus({preventScroll:true})};
  const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s)&&isNaN(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
- const csv=()=>['learner,instrument,assessment_date,label,assessor,status,domain,item,score,max,target,note,kit_correct,kit_prompted,kit_incorrect,kit_no_response',...L.flatMap((a,n)=>{const ev=OUT.evidence(K,L,n);return items.filter(i=>a.s[i.code]!==undefined||a.t[i.code]||a.n[i.code]||ev[i.code]).map(i=>[lrec.name,SK().name,a.date,a.label,a.by,a.done?'Complete':'In progress',D.find(d=>d.items.includes(i)).name,i.code,a.s[i.code]??'',i.max,a.t[i.code]?'yes':'',a.n[i.code]||'',...(ev[i.code]||['','','',''])].map(q).join(','))})].join('\n');
+ const csv=()=>['learner,instrument,assessment_date,label,assessor,status,domain,item,score,max,target,note,kit_correct,kit_prompted,kit_incorrect,kit_no_response,score_on_old_levels',...L.flatMap((a,n)=>{const ev=OUT.evidence(K,L,n);return items.filter(i=>a.s[i.code]!==undefined||a.t[i.code]||a.n[i.code]||ev[i.code]||(a.o||{})[i.code]!==undefined).map(i=>[lrec.name,SK().name,a.date,a.label,a.by,a.done?'Complete':'In progress',D.find(d=>d.items.includes(i)).name,i.code,a.s[i.code]??'',i.max,a.t[i.code]?'yes':'',a.n[i.code]||'',...(ev[i.code]||['','','','']),(a.o||{})[i.code]??''].map(q).join(','))})].join('\n');
  const fname=ext=>`outcomes-${lrec.name.replace(/[^A-Za-z0-9]+/g,'')||'learner'}-${SKIN}-${today()}.${ext}`;
  st.onclick=async e=>{const t=e.target.closest('button');if(!t)return;const x=t.dataset;
   if(x.asm){OV.asm[SKIN]=x.asm;saveV();go();return}
   if(x.tab){OV.tab=x.tab;saveV();redraw();focusBack(`[data-tab="${x.tab}"]`);return}
   if(x.dom){dom=OV.dom[SKIN]=x.dom;saveV();redraw();return}
   if(x.go){dom=OV.dom[SKIN]=codeDomain(x.go);OV.tab='score';OV.show='all';saveV();draw();const el=$('#oi-'+x.go.replace(/\W+/g,'_'));if(el){el.scrollIntoView({block:'center'});el.classList.add('hit')}return}
-  if(x.pr){practise(x.pr);return}
-  if(x.c&&!A.done){const v=x.v==='NT'||x.v==='CD'?x.v:+x.v;if(A.s[x.c]===v){if(open)A.t[x.c]=A.t[x.c]||0;delete A.s[x.c]}else A.s[x.c]=v;redraw();save();focusBack(`[data-c="${CSS.escape(x.c)}"][data-v="${x.v}"]`);return}
+  if(x.pr){openTask(x.pr,{from:'score'});return}
+  if(x.c&&!A.done){const v=x.v==='NT'||x.v==='CD'?x.v:+x.v;if(A.s[x.c]===v){if(open)A.t[x.c]=A.t[x.c]||0;delete A.s[x.c]}else A.s[x.c]=v;if(A.o)delete A.o[x.c];redraw();save();focusBack(`[data-c="${CSS.escape(x.c)}"][data-v="${x.v}"]`);return}
   if(x.star&&!A.done){if(A.t[x.star]){if(open)A.t[x.star]=0;else delete A.t[x.star]}else A.t[x.star]=1;redraw();save();focusBack(`[data-star="${CSS.escape(x.star)}"]`);return}
   const a=x.a;
   if(a==='newa'){form=true;del=edit=false;redraw()}
@@ -1388,6 +1455,9 @@ R.outcomes=()=>{
   if(a==='delyes'){lrec.asm[SKIN]=lrec.asm[SKIN].filter(y=>y!==A);const ok=OUT.save();go();msg(ok?'Assessment deleted':'Could not save the change')}
   if(a==='done'){A.done=!A.done;redraw();save()}
   if(a==='rmsample'){delete OUT.all[K];OUT.save();$('#learner').value='';store.set('learner','');go()}
+  if(a==='plan'){const old=planList();planSet(items.filter(i=>A.t[i.code]).map(i=>({c:i.code,n:(old.find(x=>x.c===i.code)||{}).n||''})));location.hash='plan'}
+  if(a==='showold'){const c=Object.keys(A.o).find(c=>IT.has(c));if(c)dom=OV.dom[SKIN]=codeDomain(c);OV.tab='score';OV.show='old';saveV();redraw()}
+  if(a==='dropold'){Object.keys(A.o).forEach(c=>{if(!IT.has(c))delete A.o[c]});redraw();save()}
   if(a==='print')window.print();
   if(a==='csv')msg(await saveFile(fname('csv'),csv(),'text/csv'));
   if(a==='file')msg(await saveFile(`outcomes-${lrec.name.replace(/[^A-Za-z0-9]+/g,'')||'learner'}-${today()}.json`,JSON.stringify({app:'stimulus-kit-outcomes',version:1,exported:new Date().toISOString(),learner:lrec}),'application/json'));
@@ -1400,8 +1470,53 @@ R.outcomes=()=>{
   if(t.id==='ouns'){OV.uns=t.checked;saveV();redraw()}};
  st.onsubmit=e=>{if(e.target.id==='oadd'){e.preventDefault();const n=String(new FormData(e.target).get('n')).trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!n)return;const c=dom+' '+n;if(A.t[c]===undefined)A.t[c]=0;save();const ok=OUT.ok;go();if(ok)msg('Added '+c);return}onNew(e)};
  draw();
+ if(HIT){const el=$('#oi-'+HIT.replace(/\W+/g,'_'));HIT='';if(el){el.scrollIntoView({block:'center'});el.classList.add('hit')}}
 };
-$('#learner').addEventListener('input',()=>{if(CUR==='outcomes')go()});
+$('#learner').addEventListener('input',()=>{if(CUR==='outcomes'||CUR==='plan')go()});
+
+/* ---------- own materials: score trials with real items, tagged like any other task ---------- */
+R.own=()=>{
+ const d='own',st=$('#stage');tools(d,[],'For items that need real objects, people or places. Say what you are presenting, then score each trial.');
+ const code=curMs();
+ const n=()=>{const v=OUT.digest(S.log.filter(x=>x.ms===code&&x.domain===d)).filter(g=>g.lk===lkeyOf($('#learner').value)).reduce((a,g)=>a.map((x,i)=>x+(g.c[code]||[0,0,0,0])[i]),[0,0,0,0]),t=v.reduce((a,b)=>a+b,0);return t?`${v[0]} of ${t} correct without prompts this session`:'No trials yet'};
+ st.innerHTML=`<div class="own"><b class="ocode">${esc(code||'No '+SK().tag.toLowerCase()+' tag')}</b><label class="lsel">What are you presenting? (optional)<input id="otgt" value="${esc(C(d,'tgt',''))}" maxlength="80" autocomplete="off" placeholder="e.g. cup"></label><p class="note" id="otal">${code?n():'Pick a tag above so these trials reach the right item.'}</p></div>`;
+ $('#otgt').oninput=e=>setCfg(d,'tgt',e.target.value);
+ scoreBar(r=>{rec(d,'Own materials',$('#otgt').value.trim()||'trial',r);if(code)$('#otal').textContent=n()});
+};
+
+/* ---------- session list: the targets for a therapist to run, each opening its task ready to go ----------
+   A shared link carries item codes and field sizes only, never the learner. */
+const PLAN=store.get('plan',{});let PLAN_IN=null;
+const planKey=()=>lkeyOf($('#learner').value)+'|'+SKIN,planList=()=>PLAN[planKey()]||[];
+const planSet=l=>{if(l.length)PLAN[planKey()]=l;else delete PLAN[planKey()];store.set('plan',PLAN)};
+const planLink=l=>location.href.split('#')[0]+'#plan?'+SKIN+'='+l.map(x=>encodeURIComponent(x.c)+(x.n?'~'+x.n:'')).join(',');
+const codeOk=(sk,c)=>sk==='ablls'?/^[A-Z]\d+$/.test(c)&&ablMax(c)>0:sk==='vbmapp'?ALL_MS.includes(c):sk==='peak'?/^PEAK-(DT|G|E|T) [A-Z0-9]{1,6}$/.test(c):AFL.some(([m,as])=>as.some(a=>c.startsWith(m+': '+a+' ')&&/^\d{1,3}$/.test(c.slice((m+': '+a+' ').length))));
+function planParse(txt){const m=/plan\?(vbmapp|ablls|afls|peak)=([^&\s#]+)/.exec(txt||'');if(!m)return null;const l=[];m[2].split(',').slice(0,80).forEach(p=>{const [a,n]=p.split('~');let c='';try{c=decodeURIComponent(a)}catch(e){}if(codeOk(m[1],c)&&!l.some(x=>x.c===c))l.push({c,n:/^(2|3|4|5|6|8|10)$/.test(n||'')?n:''})});return l.length?{skin:m[1],l}:null}
+function planTake(p){PLAN_IN=p;if(p.skin!==SKIN){SKIN=p.skin;store.set('skin',SKIN);renderNav()}}
+R.plan=()=>{
+ const st=$('#stage'),L=planList(),who=$('#learner').value.trim();$('#tools').onchange=null;$('#tools').oninput=null;$('#tools').onclick=null;
+ $('#tools').innerHTML='<p>The targets for this session, in order. Open each one with its task already set up, score it, then go to the next.</p>';
+ $('#score').innerHTML='<span class="last" id="last"></span>';const msg=t=>{const l=$('#last');if(l)l.textContent=t};
+ const day=new Date().toLocaleDateString('en-CA'),T={};OUT.digest(S.log).filter(g=>g.lk===lkeyOf(who)&&g.inst===SKIN&&g.d===day).forEach(g=>Object.entries(g.c).forEach(([c,v])=>T[c]=v));
+ const row=(x,i)=>{const t=tkOf(x.c),v=T[x.c],n=v?v[0]+v[1]+v[2]+v[3]:0;return `<div class="ort pl"><b>${esc(x.c)}</b><span>${esc(tkName(x.c)||(practicePage(codeDomain(x.c))?pageName(practicePage(codeDomain(x.c))):'Your own materials'))}<br><small>${n?`${v[0]} of ${n} correct without prompts today`:'Not run today'}</small></span>${t&&t[3]?`<label class="lsel">Field size<select data-n="${i}"><option value="">Any</option>${[2,3,4,5,6,8,10].map(k=>`<option${String(k)===String(x.n)?' selected':''}>${k}</option>`).join('')}</select></label>`:''}<button class="b acc" data-open="${i}">Open</button><button class="b sm" data-rm="${i}" aria-label="Remove ${esc(x.c)}">Remove</button></div>`};
+ st.innerHTML=`<div class="data">${PLAN_IN?`<form class="dlg" id="pin"><span><b>Session list received:</b> ${esc(PLAN_IN.l.map(x=>x.c).join(', '))}</span><label class="lsel">Learner initials<input name="k" value="" autocomplete="off" autocapitalize="characters" required maxlength="40"></label><button class="b acc">Use this list</button><button type="button" class="b" data-a="nopin">Cancel</button></form>`:''}
+ <div class="ohd"><h2>${who?esc(who)+' · ':''}${esc(SK().name)} session list</h2>${L.length?'<button class="b sm" data-a="share">Send to a therapist</button><button class="b sm" data-a="clear">Clear</button>':''}</div>
+ ${L.map(row).join('')||`<p class="note">No list${who?' for '+esc(who):''} yet. In Outcomes, star the items to work on, then tap <b>Make session list</b> on the Targets tab.</p>`}
+ <form class="dlg" id="ppaste"><label class="lsel">Got a list link? Paste it here<input name="u" autocomplete="off" required></label><button class="b">Open list</button></form>
+ <p class="note">The link you send holds item codes and field sizes only. The therapist types the learner's initials on their own iPad, and trials stay on the iPad where they are scored.</p><textarea class="out" id="out" readonly hidden aria-label="Session list text"></textarea></div>`;
+ st.onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+  if(e.target.id==='pin'){const k=String(f.get('k')).trim();if(!k)return;$('#learner').value=k;store.set('learner',k);planSet(PLAN_IN.l);PLAN_IN=null;go();return}
+  const p=planParse(String(f.get('u')));if(!p){msg('That does not look like a session list link');return}planTake(p);go()};
+ st.onchange=e=>{if(e.target.dataset.n!==undefined){L[+e.target.dataset.n].n=e.target.value;planSet(L)}};
+ st.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+  if(x.open!==undefined){const y=L[+x.open];openTask(y.c,{from:'plan'},y.n)}
+  if(x.rm!==undefined){planSet(L.filter((_,i)=>i!==+x.rm));go()}
+  if(x.a==='nopin'){PLAN_IN=null;go()}
+  if(x.a==='clear'){planSet([]);go()}
+  if(x.a==='share'){const txt=`${SK().name} session list\n${L.map(y=>`${y.c}${tkName(y.c)?': '+tkName(y.c):''}${y.n?', field of '+y.n:''}`).join('\n')}\n${planLink(L)}`;
+   if(navigator.share){try{await navigator.share({title:'Session list',text:txt});return}catch(err){if(err&&err.name==='AbortError')return}}
+   try{await navigator.clipboard.writeText(txt);msg('Copied. Paste it into a message to the therapist.')}catch(err){const o=$('#out');o.hidden=false;o.value=txt;o.select();msg('Copy the text below')}}};
+};
 
 R.data=()=>{
  $('#tools').innerHTML=`<p>Everything logged on this device for the current session, grouped by the ${esc(SK().name)} ${esc(SK().group)} each trial was tagged to. Share or copy it at the end of the session; the code column lines up with the instrument's own protocol or scoring app.</p>`;
@@ -1452,7 +1567,7 @@ const NAVS={
  afls:[['routines','Basic living & home routines','Task analyses · visual schedules'],['sequence','Sequencing','Put routine steps in order'],['mand','Basic communication · requests','Reinforcer board & tally'],['tact','Basic communication · labels','Name pictures'],['listener','Basic communication · directions','Arrays · body parts · directions'],['money','Community · money','Coins, bills, paying'],['time','Community · time & calendar','Clocks, days, months'],['signs','Community · signs & safety','Signs and what they mean'],['pref','Leisure · preferences','Preference assessment'],['play','Social & leisure','Observation timer & tallies'],['vpmts','Vocational · matching & sorting','Match, sort, patterns, assembly'],['academic','School · academics','Letters, words, numbers, tracing'],['spelling','School · spelling','Build words from letter tiles']],
  peak:[['mand','DT · Requests','Reinforcer board & tally'],['tact','DT · Labels','Name pictures'],['listener','DT · Receptive','Arrays · body parts · directions'],['imitation','DT · Imitation','Model cards'],['echoic','DT · Echoic','Sounds, words, phrases'],['vpmts','DT · Matching & perception','Match, sort, patterns, puzzles'],['intraverbal','DT · Intraverbals','Fill-ins & questions'],['lrffc','DT · G · Function, feature, class','Receptive FFC'],['academic','DT · Academics','Letters, words, numbers'],['scenes','G · Scenes','Novel scenes to tact & search'],['equiv','E · Equivalence','Train & test derived relations'],['frames','T · Transformation','Same/different, opposites, comparison, perspective'],['play','Observation','Timer & tallies'],['pref','Preference assessment','Paired choice · MSWO']]
 };
-const TAIL=[['bank','Picture bank','ACT photos by topic'],['library','Stimulus library','Your photos · choose pictures'],['outcomes','Outcomes','Scores, grid, summary, targets'],['data','Session data','Summary & export']];
+const TAIL=[['bank','Picture bank','ACT photos by topic'],['library','Stimulus library','Your photos · choose pictures'],['own','Your own materials','Score trials with real items'],['plan','Session list','Targets to run, ready to open'],['outcomes','Outcomes','Scores, grid, summary, targets'],['data','Session data','Summary & export']];
 if(SKIN==='peak')TAIL[1]=['library','G · Stimulus library','Novel exemplars: photos & pictures'];
 const navList=()=>[...NAVS[SKIN],...TAIL.map(x=>x[0]==='library'&&SKIN==='peak'?['library','G · Stimulus library','Novel exemplars: photos & pictures']:x[0]==='library'&&SKIN==='ablls'?['library','P · Generalized responding','Stimulus library: photos & exemplars']:x)];
 const DOMAINS=Object.values(NAVS).flat().concat(TAIL).map(([id,name,sub])=>({id,name,sub})).filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);
@@ -1461,7 +1576,8 @@ $('#skin').onchange=e=>{SKIN=e.target.value;store.set('skin',SKIN);renderNav();i
 renderNav();
 function go(){
  NAVT++;cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];KEYS={};
- let id=location.hash.slice(1);if(!R[id])id=navList()[0][0];CUR=id;
+ if(location.hash.startsWith('#plan?')){const p=planParse(location.hash);if(p)planTake(p);try{history.replaceState(null,'','#plan')}catch(e){}}
+ let id=location.hash.slice(1).split('?')[0];if(!R[id])id=navList()[0][0];CUR=id;if(TRIP&&TRIP.p!==id)TRIP=null;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
  $('#stage').onclick=null;$('#stage').oninput=null;$('#stage').onsubmit=null;$('#score').innerHTML='';
  try{R[id]()}catch(err){$('#stage').innerHTML=`<p class="note">Something went wrong loading this task: ${esc(err.message)}</p>`;console.error(err)}
@@ -1469,7 +1585,7 @@ function go(){
 window.addEventListener('hashchange',go);
 window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const m={'1':'+','2':'P','3':'-','4':'NR'};if(m[e.key]&&KEYS.score){e.preventDefault();KEYS.score(m[e.key])}else if(e.key==='ArrowRight'&&KEYS.right){KEYS.right()}else if(e.key==='ArrowLeft'&&KEYS.left){KEYS.left()}else if(e.key===' '&&KEYS.space){e.preventDefault();KEYS.space()}});
 window.__vbk={PH:()=>PH,SEL:()=>SEL,setPool,isHidden,allItems,BANK:()=>BANK,BMAP};
-updCount();go();libReady.then(()=>{if(PH.length&&CUR!=='data'&&CUR!=='outcomes')go()});bankReady.then(()=>{if(BANK.items.length&&!['data','outcomes','play','mand','routines','pref'].includes(CUR))go()});
+updCount();go();libReady.then(()=>{if(PH.length&&!['data','outcomes','own','plan'].includes(CUR))go()});bankReady.then(()=>{if(BANK.items.length&&!['data','outcomes','own','plan','play','mand','routines','pref'].includes(CUR))go()});
 }
 </script>
 </body></html>
