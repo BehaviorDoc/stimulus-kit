@@ -66,6 +66,11 @@ async def main():
     ok('ab' not in link.split('#')[1].replace('ablls',''),'link does not name the learner')
     await pg.click('[data-open="0"]');await pg.wait_for_timeout(150);first=await pg.inner_text('#mspill');await pg.click('#score [data-r="+"]');await pg.click('[data-tn=next]');await pg.wait_for_timeout(150);ok(await pg.inner_text('#mspill')!=first,'next target opens')
     await pg.click('[data-tn=plan]');await pg.wait_for_selector('.pl');ok('2 of 3' in await pg.inner_text('#stage'),'list shows what was run today')
+    # build the list on its own page; the button also shows beside the score tabs
+    await pg.select_option('#padd [name=A]','B');await pg.select_option('#padd [name=N]','5');await pg.click('#padd .acc');ok(await pg.locator('.pl').count()==4 and 'B5' in await pg.inner_text('#stage'),'item added on the session list page')
+    await pg.click('[data-a=clear]');await pg.click('[data-a=stars]');ok(await pg.locator('.pl').count()==3,'starred targets added in one tap')
+    await pg.evaluate("location.hash='outcomes'");await pg.click('[data-tab=score]');ok(await pg.is_visible('.otb [data-a=plan]'),'make session list is on the Score tab')
+    await pg.evaluate("location.hash='plan'");await pg.wait_for_selector('.pl')
     c2=await b.new_context(viewport={'width':744,'height':1133},service_workers='block');q=await c2.new_page();q.on('pageerror',lambda e:errs.append(str(e)))
     await q.goto(link.replace('C15','C17~4').replace('#plan?ablls=','#plan?ablls=Z99,%3Cimg%3E,'));await q.wait_for_selector('#pin');ok('Z99' not in await q.inner_text('#pin'),'unknown codes in a link are dropped')
     await q.fill('#pin input','tt');await q.click('#pin .acc');ok(await q.input_value('#skin')=='ablls' and await q.locator('.pl').count()==3,'therapist gets the list')
