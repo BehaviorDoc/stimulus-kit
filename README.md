@@ -64,6 +64,10 @@ Picking a skill and item opens the kit task that fits it and fills in the settin
 
 A session list link (`#plan?ablls=C17~4,G4`) holds item codes and field sizes, never the learner. An iPad home-screen app does not share data with Safari, so there the therapist pastes the link into **Session list**.
 
+## Score levels from your own ABLLS-R file
+
+On the Score tab, **Score levels** draws one item's row from the ABLLS-R PDF that staff load on that device (**Choose the PDF**, once). The file stays in the browser's storage and is never uploaded or committed here; the kit holds only the row positions (`PROTO`) for ACT's 93-page copy. Pages are drawn with pdf.js 3.11.174 (Apache 2.0, `vendor/pdfjs/`).
+
 ## Outcomes
 
 Open **Outcomes** in any skin. It is the kit's version of ACT's ABLLS-R Tracker.
