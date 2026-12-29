@@ -66,7 +66,7 @@ A session list link (`#plan?ablls=C17~4,G4`) holds item codes and field sizes, n
 
 ## Score levels from your own ABLLS-R file
 
-On the Score tab, **Score levels** draws one item's row from the ABLLS-R PDF that staff load on that device (**Choose the PDF**, once). The file stays in the browser's storage and is never uploaded or committed here; the kit holds only the row positions (`PROTO`) for ACT's 93-page copy. Pages are drawn with pdf.js 3.11.174 (Apache 2.0, `vendor/pdfjs/`).
+On a task page, the button **(item): goal and score levels** opens the item's row over the task, with a short note on how to score. On the Score tab, **Score levels** draws one item's row from the ABLLS-R PDF that staff load on that device (**Choose the PDF**, once). The file stays in the browser's storage and is never uploaded or committed here; the kit holds only the row positions (`PROTO`) for ACT's 93-page copy. Pages are drawn with pdf.js 3.11.174 (Apache 2.0, `vendor/pdfjs/`).
 
 ## Outcomes
 
