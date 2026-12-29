@@ -280,6 +280,7 @@ body.present #present{position:relative;overflow:hidden}body.present #present::a
  <nav id="nav" aria-label="Domains"></nav>
  <main><div class="tools" id="tools"></div><div class="stage" id="stage"></div><div class="score" id="score"></div></main>
 </div>
+<script src="sync-config.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s);
@@ -521,7 +522,7 @@ function composeTag(d){const A=cfg(d,'tA:'+SKIN,''),N=String(cfg(d,'tN:'+SKIN,''
  if(SKIN==='ablls')return A+(N||'');if(SKIN==='afls')return A+(N?' '+N:'');if(SKIN==='peak')return 'PEAK-'+A+(N?' '+N:'');return ''}
 function retagOpts(d){if(SKIN==='vbmapp')return msOpts(PAGE_MS[d]||MSD.map(x=>x[0]));if(SKIN==='ablls')return ABL.map(([l,n])=>`<option value="${l}">${l} · ${esc(n)}</option>`).join('');if(SKIN==='afls')return AFL.map(([m,as])=>`<optgroup label="${esc(m)}">${as.map(a=>`<option value="${esc(m+': '+a)}">${esc(a)}</option>`).join('')}</optgroup>`).join('');return PEAKM.map(([k,l])=>`<option value="PEAK-${k}">PEAK-${k} · ${l}</option>`).join('')}
 function msPill(){const m=curMs();return `<span class="mspill${m?'':' none'}" id="mspill" title="${esc(SK().tag)} these trials are tagged to">${m?esc(m):'No '+esc(SK().tag.toLowerCase())+' tag'}</span>`}
-function rec(domain,task,target,resp,extra=''){const ms=curMs();S.log.push({t:Date.now(),domain,task,target:String(target),resp,extra,ms,inst:SKIN,lr:$('#learner').value});store.set('log',S.log);updCount();const l=$('#last');if(l)l.textContent=`Logged ${resp} · ${target}${ms?' · '+ms:''}`}
+function rec(domain,task,target,resp,extra=''){const ms=curMs();S.log.push({t:Date.now(),domain,task,target:String(target),resp,extra,ms,inst:SKIN,lr:$('#learner').value});store.set('log',S.log);updCount();SY.touch();const l=$('#last');if(l)l.textContent=`Logged ${resp} · ${target}${ms?' · '+ms:''}`}
 function updCount(){$('#count').textContent=S.log.length+(S.log.length===1?' trial':' trials')}
 $('#learner').value=store.get('learner','');$('#assessor').value=store.get('assessor','');
 $('#learner').oninput=e=>store.set('learner',e.target.value);$('#assessor').oninput=e=>store.set('assessor',e.target.value);
@@ -1327,19 +1328,29 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ptf=n=>Number.isInteger(n)?String(n):(Math.floor(n)||'')+'½';
 const OUT={
  all:store.get('outcomes',{}),ok:true,
- save(){try{localStorage.setItem('vbk:outcomes',JSON.stringify(this.all));this.ok=true}catch(e){this.ok=false}return this.ok},
+ save(){this.stamp();try{localStorage.setItem('vbk:outcomes',JSON.stringify(this.all));this.ok=true}catch(e){this.ok=false}SY.touch();return this.ok},
+ /* note when each item and each assessment's details last changed, for merging with other devices; `base` is how they stood before */
+ base:new Map(),
+ shot(a){return{s:{...a.s},t:{...a.t},n:{...a.n},o:{...a.o},d:[a.date,a.by,a.label,a.done].join('|')}},
+ rebase(){this.base=new Map(Object.values(this.all).flatMap(l=>Object.values(l.asm||{}).flat()).map(a=>[a.id,this.shot(a)]))},
+ stamp(){const now=Date.now();Object.values(this.all).forEach(l=>Object.values(l.asm||{}).flat().forEach(a=>{const b=this.base.get(a.id)||{s:{},t:{},n:{},o:{},d:''},P=['s','t','n','o'];a.m=a.m||{};
+   new Set(P.flatMap(p=>[...Object.keys(a[p]||{}),...Object.keys(b[p])])).forEach(c=>{if(P.some(p=>(a[p]||{})[c]!==b[p][c]))a.m[c]=now});const x=this.shot(a);if(x.d!==b.d)a.mu=now;this.base.set(a.id,x)}))},
+ /* the running session's trials keep one id per learner, instrument and day, also after they are archived */
+ liveId:g=>[S.start.toString(36),SY.dev,g.inst,g.d].join('-'),
+ live(k){return this.digest(S.log).filter(g=>g.lk===k).map(g=>({id:this.liveId(g),inst:g.inst,d:g.d,c:g.c}))},
  rec(k,make){if(!this.all[k]&&make)this.all[k]={name:make,asm:{},ev:[]};return this.all[k]},
  /* assessments of the current skin, oldest first */
  list(k){const r=this.all[k];return r&&r.asm[SKIN]?[...r.asm[SKIN]].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.made-b.made):[]},
  /* scored trials boiled down to counts per learner, instrument, day and code */
  digest(log){const m=new Map();log.forEach(x=>{const i=['+','P','-','NR'].indexOf(x.resp);if(i<0||!x.ms)return;const lk=lkeyOf(x.lr===undefined?$('#learner').value:x.lr),d=new Date(x.t).toLocaleDateString('en-CA'),k=[lk,x.inst||'vbmapp',d].join('|');if(!m.has(k))m.set(k,{lk,inst:x.inst||'vbmapp',d,c:{}});const c=m.get(k).c;(c[x.ms]=c[x.ms]||[0,0,0,0])[i]++});return [...m.values()]},
  /* the trial log is cleared with each new session, so keep its counts for the learner first */
- archive(log){const was=JSON.stringify(this.all);this.digest(log).forEach(g=>{if(!g.lk)return;const r=this.rec(g.lk,g.lk);r.ev.push({id:uid(),inst:g.inst,d:g.d,c:g.c})});if(this.save())return true;this.all=JSON.parse(was);return false},
+ archive(log){const was=JSON.stringify(this.all);this.digest(log).forEach(g=>{if(!g.lk)return;const r=this.rec(g.lk,g.lk),id=this.liveId(g);r.ev=r.ev.filter(e=>e.id!==id).concat({id,inst:g.inst,d:g.d,c:g.c})});if(this.save())return true;this.all=JSON.parse(was);return false},
  /* trials that belong to assessment n: from its date up to the next one (the first also takes earlier trials) */
  evidence(k,L,n){const from=n>0?L[n].date:'',to=L[n+1]?L[n+1].date:'9999',o={};const add=(d,c)=>{if(d<from||d>=to)return;Object.entries(c).forEach(([code,v])=>{const t=o[code]=o[code]||[0,0,0,0];v.forEach((x,i)=>t[i]+=x)})};
-  ((this.all[k]||{}).ev||[]).filter(e=>e.inst===SKIN).forEach(e=>add(e.d,e.c));this.digest(S.log).filter(g=>g.lk===k&&g.inst===SKIN).forEach(g=>add(g.d,g.c));return o}
+  const L2=new Set(this.live(k).map(e=>e.id));((this.all[k]||{}).ev||[]).filter(e=>e.inst===SKIN&&!L2.has(e.id)).forEach(e=>add(e.d,e.c));this.digest(S.log).filter(g=>g.lk===k&&g.inst===SKIN).forEach(g=>add(g.d,g.c));return o}
 };
-if(Object.values(OUT.all).flatMap(l=>(l.asm&&l.asm.ablls)||[]).filter(a=>a.lv!==2).map(fixAbl).length)OUT.save();
+if(Object.values(OUT.all).flatMap(l=>(l.asm&&l.asm.ablls)||[]).filter(a=>a.lv!==2).map(fixAbl).length)store.set('outcomes',OUT.all);
+OUT.rebase();
 /* domains and items of the current skin; open skins show only the codes in use */
 function outDomains(codes){
  if(SKIN==='ablls')return ABL.map(([l,n])=>({id:l,name:n,group:ABL_GROUP(l),items:[...ABL_PTS[l]].map((m,i)=>({code:l+(i+1),n:i+1,max:+m,step:1}))}));
@@ -1369,9 +1380,72 @@ function cleanOutcomes(j){if(!j||j.app!=='stimulus-kit-outcomes'||!j.learner||ty
  const isDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(dayMs(d)),str=(v,n)=>String(v==null?'':v).slice(0,n),name=lkeyOf(str(j.learner.name,40));if(!name||name==='__PROTO__')throw new Error('The file has no learner initials');
  const map=(o,f)=>{const r={};Object.entries(o&&typeof o==='object'?o:{}).forEach(([k,v])=>{const x=f(v);if(k!=='__proto__'&&x!==undefined)r[k.slice(0,80)]=x});return r};
  const okScore=v=>v==='NT'||v==='CD'?v:typeof v==='number'&&v>=0&&v<=4?v:undefined;
- const asm={};Object.keys(SKINS).forEach(sk=>{const a=j.learner.asm[sk];if(Array.isArray(a))asm[sk]=a.filter(x=>x&&isDay(x.date)&&x.id).map(x=>({id:str(x.id,40),date:x.date,made:+x.made||0,upd:+x.upd||0,by:str(x.by,80),label:str(x.label,60),col:Math.abs(+x.col|0)%8,done:!!x.done,s:map(x.s,okScore),o:map(x.o,okScore),lv:x.lv===2?2:1,t:map(x.t,v=>v?1:0),n:map(x.n,v=>typeof v==='string'&&v?v.slice(0,500):undefined)})).map(x=>sk==='ablls'?fixAbl(x):x)});
+ const asm={};Object.keys(SKINS).forEach(sk=>{const a=j.learner.asm[sk];if(Array.isArray(a))asm[sk]=a.filter(x=>x&&isDay(x.date)&&x.id).map(x=>({id:str(x.id,40),date:x.date,made:+x.made||0,upd:+x.upd||0,by:str(x.by,80),label:str(x.label,60),col:Math.abs(+x.col|0)%8,done:!!x.done,s:map(x.s,okScore),o:map(x.o,okScore),lv:x.lv===2?2:1,m:map(x.m,v=>v>0&&v<=Date.now()+864e5?+v:undefined),mu:+x.mu||0,t:map(x.t,v=>v?1:0),n:map(x.n,v=>typeof v==='string'&&v?v.slice(0,500):undefined)})).map(x=>sk==='ablls'?fixAbl(x):x)});
  const ev=(Array.isArray(j.learner.ev)?j.learner.ev:[]).filter(e=>e&&e.id&&SKINS[e.inst]&&isDay(e.d)).map(e=>({id:str(e.id,40),inst:e.inst,d:e.d,c:map(e.c,v=>Array.isArray(v)&&v.length===4&&v.every(n=>Number.isInteger(n)&&n>=0)?[...v]:undefined)}));
- return{name,sample:!!j.learner.sample,asm,ev}}
+ return{name,sample:!!j.learner.sample,asm,ev,del:map(j.learner.del,v=>v?1:undefined)}}
+/* ---------- shared scores: the same learner on every signed-in device ----------
+   Off until sync-config.js names a service (sync/README.md). The device keeps its own copy, so everything still works offline. */
+function mergeAsm(a, b) {
+  const P = ['s', 't', 'n', 'o']; P.concat('m').forEach(p => { a[p] = a[p] || {}; b[p] = b[p] || {}; });
+  const newer = (+b.upd || 0) > (+a.upd || 0), codes = new Set(P.concat('m').flatMap(p => Object.keys(b[p])));
+  codes.forEach(c => {
+    const x = a.m[c] || 0, y = b.m[c] || 0;
+    if (y > x) { P.forEach(p => { if (b[p][c] === undefined) delete a[p][c]; else a[p][c] = b[p][c]; }); a.m[c] = y; }
+    else if (!x && !y) P.forEach(p => { if (b[p][c] !== undefined && (newer || a[p][c] === undefined)) a[p][c] = b[p][c]; });
+  });
+  if ((b.mu || 0) > (a.mu || 0)) { ['date', 'by', 'label', 'done', 'col', 'mu'].forEach(k => { a[k] = b[k]; }); }
+  a.upd = Math.max(+a.upd || 0, +b.upd || 0);
+  return a;
+}
+const SY={cfg:window.STIMKIT_SYNC||{},dev:store.get('dev','')||(d=>{store.set('dev',d);return d})(Math.random().toString(36).slice(2,9)),who:store.get('sync',null),rev:store.get('syncrev',{}),q:new Set(store.get('syncq',[])),sent:{},busy:false,at:0,err:'',t:0,
+ get can(){return !!(this.cfg.api&&this.cfg.signIn)},get on(){return this.can&&!!this.who},
+ async post(body){const r=await fetch(this.cfg.api,{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw new Error('server');const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.error),{kit:j.error});return j},
+ async connect(code){const j=await this.post({op:'connect',code:code.trim()});this.who={t:j.token,email:j.email};this.rev={};this.sent={};this.err='';store.set('sync',this.who);store.set('syncrev',{});
+  Object.entries(OUT.all).forEach(([k,l])=>{if(!l.sample)this.q.add(k)});OUT.digest(S.log).forEach(g=>g.lk&&this.q.add(g.lk));this.soon(0)},
+ async out(){const w=this.who;this.who=null;store.set('sync',null);try{await this.post({op:'signout',token:w.t})}catch(e){}},
+ /* something changed for the learner on screen */
+ touch(){if(!this.on)return;const k=lkeyOf($('#learner').value);if(k){this.q.add(k);store.set('syncq',[...this.q]);this.soon(2500)}},
+ soon(ms){if(!this.on)return;clearTimeout(this.t);this.t=setTimeout(()=>this.run(),ms)},
+ async run(){if(!this.on)return;if(this.busy){this.more=true;return}if(navigator.onLine===false){this.err='offline';this.show();return}
+  this.busy=true;this.more=false;this.show();const cur=lkeyOf($('#learner').value),keys=[...new Set([...this.q,...(cur?[cur]:[])])];
+  try{for(const k of keys){this.q.delete(k);try{await this.one(k)}catch(e){this.q.add(k);throw e}}this.err='';this.at=Date.now()}
+  catch(e){this.err=e.kit==='auth'?'auth':e.kit||(navigator.onLine===false?'offline':'server');if(e.kit==='auth'){this.who=null;store.set('sync',null)}}
+  this.busy=false;store.set('syncq',[...this.q]);this.show();if(!this.err&&(this.more||this.q.size))this.soon(1000)},
+ async one(k){const l=OUT.all[k];if(l&&l.sample||k==='SAMPLE')return;const sent=this.sent[k]=this.sent[k]||{},asm=[],ev=[],del=[],now={};
+  const add=(list,id,x)=>{const j=JSON.stringify(x);if(sent[id]!==j){list.push(x);now[id]=j}};
+  if(l){Object.entries(l.asm).forEach(([sk,a])=>a.forEach(x=>add(asm,x.id,{...x,sk})));Object.keys(l.del||{}).forEach(id=>{if(sent['x'+id]!==1){del.push(id);now['x'+id]=1}});l.ev.forEach(x=>add(ev,x.id,x))}
+  OUT.live(k).forEach(x=>{const i=ev.findIndex(y=>y.id===x.id);if(i>=0)ev.splice(i,1);add(ev,x.id,x)});
+  /* the first look at a learner on this page reads everything, so nothing is missed after an import or a cleared rev */
+  const j=await this.post({op:'sync',token:this.who.t,learner:k,since:this.rev[k]||0,asm,ev,del});Object.assign(sent,now);
+  const any=j.asm.length||j.ev.length||j.del.length,before=JSON.stringify(OUT.all[k]);
+  if(any){const by={};j.asm.forEach(a=>{if(SKINS[a.sk])(by[a.sk]=by[a.sk]||[]).push(a)});const c=cleanOutcomes({app:'stimulus-kit-outcomes',learner:{name:k,asm:by,ev:j.ev}}),rec=OUT.rec(k,k);OUT.stamp();
+   Object.entries(c.asm).forEach(([sk,L])=>{if(!L.length)return;const have=rec.asm[sk]=rec.asm[sk]||[];L.forEach(x=>{if((rec.del||{})[x.id])return;const a=have.find(y=>y.id===x.id);if(a)mergeAsm(a,x);else have.push(x)})});
+   j.del.forEach(id=>{(rec.del=rec.del||{})[id]=1;sent['x'+id]=1;Object.keys(rec.asm).forEach(sk=>{const i=rec.asm[sk].findIndex(x=>x.id===id);if(i>=0)rec.asm[sk].splice(i,1)})});
+   const mine=new Set(OUT.live(k).map(x=>x.id));c.ev.forEach(x=>{if(mine.has(x.id))return;const i=rec.ev.findIndex(y=>y.id===x.id);if(i<0)rec.ev.push(x);else rec.ev[i]=x});
+   OUT.rebase();try{localStorage.setItem('vbk:outcomes',JSON.stringify(OUT.all))}catch(e){throw Object.assign(new Error('full'),{kit:'full'})}}
+  this.rev[k]=Math.max(this.rev[k]||0,j.rev);store.set('syncrev',this.rev);
+  if(JSON.stringify(OUT.all[k])!==before)this.fresh(k)},
+ /* redraw the scores on screen, but never under someone who is typing or has a form open */
+ fresh(k){if(CUR!=='outcomes'||lkeyOf($('#learner').value)!==k)return;const st=$('#stage'),el=document.activeElement;if(st.querySelector('#oform input[name=copy],.ome')||(el&&st.contains(el)&&/INPUT|TEXTAREA|SELECT/.test(el.tagName))){this.late=k;return}
+  this.late='';const y=st.scrollTop;go();st.scrollTop=y},
+ text(){if(!this.on)return this.err==='auth'?'Sign in again to share scores':'Scores stay on this device';if(this.busy)return 'Sharing…';
+  return this.err==='offline'?'Offline. Changes are saved here and will be shared later.':this.err==='full'?'This device is out of storage':this.err?'Could not share yet. Changes are saved here and will be tried again.':this.at?'Shared '+new Date(this.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Sharing is on'},
+ show(){const n=$('#synote');if(n)n.textContent=this.text()},
+ bar(){return this.can?`<button type="button" class="b sm" id="sybtn">${this.on?'Sharing: on':'Share across devices'}</button><p id="synote" role="status">${esc(this.text())}</p>`:''},
+ sheet(msg=''){const old=$('#lvs');if(old)old.remove();const g=document.createElement('dialog');g.id='lvs';g.setAttribute('aria-label','Shared scores');document.body.append(g);
+  g.innerHTML=`<div class="lvh"><h2>Shared scores</h2><button class="b sm" data-l="x">Close</button></div>${this.on?`<p>Signed in as <b>${esc(this.who.email)}</b>. Type a learner's initials on any signed-in device to see the same assessments and trials.</p><p class="note">Signing out stops sharing. Scores already on this device stay here.</p><button class="b" data-l="out">Sign out</button>`
+   :`<p>Sign in with your ACT Google account, and a learner's assessments and trials show on every signed-in device that uses the same initials. You sign in again about once a month.</p><p class="note">Learners already on this device will be shared with ACT staff who sign in. Use the same initials every time, and make sure no two learners share them.</p>
+   <a class="b acc" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(this.cfg.signIn)}" target="_blank" rel="noopener">Sign in with ACT Google</a><form class="lvf" style="margin-top:16px"><label class="lsel">Got a code from the sign-in page? Paste it here<input name="c" autocomplete="off" required maxlength="60"></label><button class="b">Connect</button></form>`}<p class="note" id="lvm" role="status">${esc(msg)}</p>`;
+  const done=()=>{g.close();go()};
+  g.onclick=async e=>{const a=e.target.closest('[data-l]')?.dataset.l;if(a==='x'||e.target===g)g.close();if(a==='out'){await this.out();done()}};
+  g.onsubmit=async e=>{e.preventDefault();$('#lvm').textContent='Connecting…';try{await this.connect(String(new FormData(e.target).get('c')));done()}catch(err){$('#lvm').textContent=err.kit==='code'?'That code has expired or was already used. Get a new one from the sign-in page.':'Could not connect. Check the internet and try again.'}};
+  g.onclose=()=>g.remove();g.showModal()},
+ /* back from the sign-in page: #connect=code */
+ async back(){const m=/^#connect=([\w-]{8,60})$/.exec(location.hash);if(!m||!this.can)return;try{history.replaceState(null,'','#outcomes')}catch(e){}go();try{await this.connect(m[1]);go()}catch(e){this.sheet(e.kit==='code'?'That sign-in link has expired or was already used. Sign in again.':'Could not connect. Check the internet and try again.')}},
+ start(){if(!this.can)return;setInterval(()=>{if(document.visibilityState==='visible'){if(this.late)this.fresh(this.late);this.soon(0)}},45000);document.addEventListener('visibilitychange',()=>this.soon(document.visibilityState==='visible'?300:0));window.addEventListener('online',()=>this.soon(500));
+  window.addEventListener('storage',e=>{if(e.key==='vbk:sync'){this.who=store.get('sync',null);this.rev=store.get('syncrev',{});this.sent={};this.err='';if(CUR==='outcomes')go();this.soon(500)}});
+  $('#learner').addEventListener('input',()=>this.soon(1500));window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#connect='))this.back();else if(location.hash==='#outcomes')this.soon(200)});this.back();this.soon(800)}
+};
 /* ---------- score levels from ACT's own ABLLS-R file ----------
    The protocol's wording is never in this kit. Staff load their own PDF, it stays in this browser's storage, and the row for one item
    is drawn from it. PROTO holds only where each row sits: first item on the page, then the row edges in 1/100 inch. */
@@ -1407,8 +1481,8 @@ const OV=Object.assign({tab:'summary',dom:{},asm:{},show:'all',per:2,uns:false},
 R.outcomes=()=>{
  const st=$('#stage'),K=lkeyOf($('#learner').value),names=Object.keys(OUT.all).sort(),saveV=()=>store.set('outView',OV);
  $('#tools').onchange=null;$('#tools').oninput=null;
- $('#tools').innerHTML=`<label>Learner<select id="olr"><option value="">${K&&!OUT.all[K]?esc(K)+' (new)':'Choose…'}</option>${names.map(n=>`<option value="${esc(n)}"${n===K?' selected':''}>${esc(OUT.all[n].name)}</option>`).join('')}</select></label><label class="b sm tb oimp">Import file<input type="file" id="oimp" accept=".json,application/json"></label>`;
- $('#olr').onchange=e=>{if(!e.target.value)return;$('#learner').value=OUT.all[e.target.value].name;store.set('learner',$('#learner').value);go()};
+ $('#tools').innerHTML=`<label>Learner<select id="olr"><option value="">${K&&!OUT.all[K]?esc(K)+' (new)':'Choose…'}</option>${names.map(n=>`<option value="${esc(n)}"${n===K?' selected':''}>${esc(OUT.all[n].name)}</option>`).join('')}</select></label><label class="b sm tb oimp">Import file<input type="file" id="oimp" accept=".json,application/json"></label>${SY.bar()}`;if(SY.can)$('#sybtn').onclick=()=>SY.sheet();
+ $('#olr').onchange=e=>{if(!e.target.value)return;$('#learner').value=OUT.all[e.target.value].name;store.set('learner',$('#learner').value);SY.soon(200);go()};
  $('#score').innerHTML='<span class="last" id="last"></span>';
  const msg=t=>{const l=$('#last');if(l)l.textContent=t};
  $('#oimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=cleanOutcomes(JSON.parse(await f.text())),cur=OUT.rec(r.name,r.name);if(r.sample)cur.sample=true;
@@ -1474,7 +1548,7 @@ R.outcomes=()=>{
   ${form?newForm(false):edit?`<div class="dlg ome"><label class="lsel">Date<input type="date" data-m="date" value="${esc(A.date)}"></label><label class="lsel">Assessor<input data-m="by" value="${esc(A.by)}"></label><label class="lsel">Label<input data-m="label" value="${esc(A.label)}"></label>${del?`<span>Delete this assessment and its scores? This can't be undone.</span><button class="b no" data-a="delyes">Delete</button><button class="b" data-a="cancel">Cancel</button>`:'<button class="b" data-a="del">Delete…</button>'}</div>`:''}
   <div class="otb"><div class="seg" role="group" aria-label="View">${[['summary','Summary'],['grid','Grid'],['score','Score'],['targets','Targets']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${OV.tab===k}">${l}</button>`).join('')}</div><span class="note">${ptf(tot)||0} / ${mx} points · ${scored(A,items)} / ${items.length} items</span><span class="oac">${OV.tab!=='targets'&&items.some(i=>A.t[i.code])?`<button class="b sm acc" data-a="plan">Make session list (${items.filter(i=>A.t[i.code]).length})</button>`:''}<button class="b sm" data-a="edit" aria-expanded="${edit}">Edit details</button><button class="b sm" data-a="done">${A.done?'Reopen':'Mark complete'}</button></span></div>
   <p class="opr">${esc(aname(A))}${A.by?' · '+esc(A.by):''}</p>${oldBar()}${(V[OV.tab]||V.summary)()}
-  <div class="nav oex" style="justify-content:flex-start"><button class="b" data-a="print">Print</button><button class="b" data-a="csv">Export CSV</button><button class="b" data-a="file">Save outcomes file</button><span class="note">The outcomes file moves this learner to another iPad (Import file) and is your backup. Everything here is saved on this device only.</span></div></div>`};
+  <div class="nav oex" style="justify-content:flex-start"><button class="b" data-a="print">Print</button><button class="b" data-a="csv">Export CSV</button><button class="b" data-a="file">Save outcomes file</button><span class="note">The outcomes file moves this learner to another iPad (Import file) and is your backup. ${SY.on?'Scores are also shared with signed-in ACT staff.':'Everything here is saved on this device only.'}</span></div></div>`};
  const save=()=>{A.upd=Date.now();msg(OUT.save()?'Saved on this device':'Not saved: this device is out of storage. Export the CSV now.')};
  const redraw=()=>{const y=st.scrollTop,o=st.querySelector('.odl'),x=o?[o.scrollLeft,o.scrollTop]:null;draw();st.scrollTop=y;const n=st.querySelector('.odl');if(n&&!x)n.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});if(x&&n){n.scrollLeft=x[0];n.scrollTop=x[1]}lvShow()};
  const focusBack=q=>{const el=st.querySelector(q);if(el)el.focus({preventScroll:true})};
@@ -1495,7 +1569,7 @@ R.outcomes=()=>{
   if(a==='edit'){edit=!edit;form=del=false;redraw();focusBack('[data-a=edit]')}
   if(a==='cancel'){form=del=false;redraw()}
   if(a==='del'){del=true;redraw()}
-  if(a==='delyes'){lrec.asm[SKIN]=lrec.asm[SKIN].filter(y=>y!==A);const ok=OUT.save();go();msg(ok?'Assessment deleted':'Could not save the change')}
+  if(a==='delyes'){(lrec.del=lrec.del||{})[A.id]=1;lrec.asm[SKIN]=lrec.asm[SKIN].filter(y=>y!==A);const ok=OUT.save();go();msg(ok?'Assessment deleted':'Could not save the change')}
   if(a==='done'){A.done=!A.done;redraw();save()}
   if(a==='rmsample'){delete OUT.all[K];OUT.save();$('#learner').value='';store.set('learner','');go()}
   if(a==='plan'){const old=planList();planSet(items.filter(i=>A.t[i.code]).map(i=>({c:i.code,n:(old.find(x=>x.c===i.code)||{}).n||''})));location.hash='plan'}
@@ -1604,7 +1678,7 @@ R.data=()=>{
  const rec2=m=>{const l=$('#last');if(l)l.textContent=m};
  const copy=async txt=>{$('#out').value=txt;try{await navigator.clipboard.writeText(txt);rec2('Copied')}catch(e){$('#out').select();rec2('Selected — press Ctrl/Cmd+C')}};
  const shareCsv=async txt=>{try{const nm=`stimulus-kit-${($('#learner').value||'learner').replace(/[^A-Za-z0-9]+/g,'')}-${new Date().toLocaleDateString('en-CA')}.csv`;const f=new File([txt],nm,{type:'text/csv'});await navigator.share({files:[f],title:nm});rec2('Shared '+nm)}catch(e){if(e&&e.name==='AbortError')return;copy(txt)}};
- st.onchange=e=>{const r=e.target.closest('.retag');if(!r||!r.value)return;const [d,task]=r.dataset.k.split('|');let n=0;S.log.forEach(x=>{if(x.domain===d&&x.task===task&&!x.ms){x.ms=r.value;x.inst=SKIN;n++}});store.set('log',S.log);go();rec2(`Tagged ${n} entr${n===1?'y':'ies'} as ${r.value}`)};
+ st.onchange=e=>{const r=e.target.closest('.retag');if(!r||!r.value)return;const [d,task]=r.dataset.k.split('|');let n=0;S.log.forEach(x=>{if(x.domain===d&&x.task===task&&!x.ms){x.ms=r.value;x.inst=SKIN;n++}});store.set('log',S.log);SY.touch();go();rec2(`Tagged ${n} entr${n===1?'y':'ies'} as ${r.value}`)};
  st.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='csv')copy(csv());if(a==='share')shareCsv(csv());if(a==='sum')copy(sum());
   if(a==='new')$('#conf').innerHTML=`<div class="dlg"><span>Clear ${L.length} entries and start a new session? Share or copy the CSV first if you need it.</span><button class="b no" data-a="yes">Clear and start new</button><button class="b" data-a="no">Cancel</button></div>`;
   if(a==='no')$('#conf').innerHTML='';
@@ -1636,7 +1710,7 @@ function go(){
 window.addEventListener('hashchange',go);
 window.addEventListener('keydown',e=>{if($('#lvs'))return;if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const m={'1':'+','2':'P','3':'-','4':'NR'};if(m[e.key]&&KEYS.score){e.preventDefault();KEYS.score(m[e.key])}else if(e.key==='ArrowRight'&&KEYS.right){KEYS.right()}else if(e.key==='ArrowLeft'&&KEYS.left){KEYS.left()}else if(e.key===' '&&KEYS.space){e.preventDefault();KEYS.space()}});
 window.__vbk={PH:()=>PH,SEL:()=>SEL,setPool,isHidden,allItems,BANK:()=>BANK,BMAP};
-updCount();go();libReady.then(()=>{if(PH.length&&!['data','outcomes','own','plan'].includes(CUR))go()});bankReady.then(()=>{if(BANK.items.length&&!['data','outcomes','own','plan','play','mand','routines','pref'].includes(CUR))go()});
+updCount();SY.start();go();libReady.then(()=>{if(PH.length&&!['data','outcomes','own','plan'].includes(CUR))go()});bankReady.then(()=>{if(BANK.items.length&&!['data','outcomes','own','plan','play','mand','routines','pref'].includes(CUR))go()});
 }
 </script>
 </body></html>
