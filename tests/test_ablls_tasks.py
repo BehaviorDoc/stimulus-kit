@@ -92,6 +92,11 @@ async def main():
     await pg.click('[data-lv=C17]');await pg.set_input_files('#olvf',pdf(3));await pg.wait_for_function("document.querySelector('#olvm').textContent.includes('93-page')");ok(True,'a different PDF is refused')
     await pg.set_input_files('#olvf',pdf(93));await pg.wait_for_selector('.olc canvas');await pg.reload();await pg.wait_for_selector('.oas');await pg.wait_for_timeout(200);await pg.click('[data-lv=C18]');await pg.wait_for_selector('.olc canvas');ok(await pg.locator('.olc canvas').count()==1,'levels shown, file kept after a reload')
     n=await pg.evaluate("performance.getEntriesByType('resource').filter(r=>!r.name.startsWith(location.origin)&&!r.name.startsWith('blob:')&&!r.name.includes('fonts.g')).length");ok(n==0,'nothing sent elsewhere')
+    # the same row opens over the task page while scoring
+    await pg.click('[data-pr=C17]');await pg.click('[data-tn=lv]');await pg.wait_for_selector('#lvs .olc canvas');await pg.keyboard.press('1')
+    ok(await pg.locator('#lvs').is_visible() and 'C17' in await pg.inner_text('#lvs h2'),'goal and levels open on the task page')
+    await pg.click('#lvs [data-l=score]');await pg.wait_for_selector('.oas');ok(await pg.locator('#lvs').count()==0 and await pg.is_visible('#oi-C17'),'sheet leads to the item score')
+    await pg.click('[data-lv=C18]');await pg.wait_for_selector('.olc canvas')
     await pg.click('[data-a=lvdrop]');await pg.wait_for_selector('#olvf',state='attached');ok(True,'file removed from the device')
     await pg.evaluate("location.hash='plan'");await pg.wait_for_timeout(100);await pg.screenshot(path='tests/shots/task-plan.png')
     print('ERRORS:',*errs,sep='\n');await b.close();assert not errs
