@@ -30,9 +30,23 @@ async def main():
     ok('Open it' in await pg.inner_text('#tnote'),'offers the matching task instead')
     await item('C',15);await item('G',42);await pg.evaluate("location.hash='listener'");await pg.wait_for_timeout(100);ok(await pg.inner_text('#mspill')=='C15','the page left behind keeps its own tag')
     # no pictures for it
-    await item('B',2);ok(await hash_()=='#listener' and 'real items' in await pg.inner_text('#tnote'),'B2 has no ready-made task')
-    await pg.click('[data-tn=open]');await pg.wait_for_selector('#otgt');ok(await pg.inner_text('.ocode')=='B2','plain scorer opens with the tag')
+    await item('B',2);await pg.wait_for_selector('#otgt');ok(await hash_()=='#own' and await pg.inner_text('.ocode')=='B2' and 'real items' in await pg.inner_text('#tnote'),'B2 has no ready-made task, so the plain scorer opens')
     await pg.fill('#otgt','cube');await pg.click('#score [data-r="+"]');await pg.click('#score [data-r="-"]');ok('1 of 2' in await pg.inner_text('#otal'),'own-material trials counted')
+    for n,by in [(17,'fn'),(18,'feat'),(19,'class')]:
+      await item('B',n);await pg.wait_for_selector('.bin .bs');ok(await hash_()=='#vpmts' and await val('by')==by and await pg.locator('.bs').count()==3 and await pg.locator('.chip').count()==9,f'B{n} opens sorting by {by}')
+    await pg.select_option('[data-k=bins]','4');await pg.select_option('[data-k=per]','5')
+    for by in ['fn','feat','class']:
+      await pg.select_option('[data-k=by]',by);ok(await pg.locator('.bin').count()==4 and await pg.locator('.chip').count()==20,f'4 groups of 5 by {by}')
+    # sort a whole set: try bins until each picture stays
+    await pg.select_option('[data-k=by]','fn');await pg.select_option('[data-k=bins]','2');await pg.select_option('[data-k=per]','2')
+    for _ in range(20):
+      n=await pg.locator('.chip').count()
+      if not n: break
+      for k in range(2):
+        await pg.click('.chip >> nth=0');await pg.click(f'.bin >> nth={k}');await pg.wait_for_timeout(420)
+        if await pg.locator('.chip').count()<n: break
+    ok('Done' in await pg.inner_text('#stage'),'a sort can be finished')
+    await pg.select_option('[data-k=bins]','3');await pg.select_option('[data-k=per]','3')
     # every mapped item opens without error and matches its own settings
     codes=await pg.evaluate("""()=>{const o=[];for(let i=65;i<91;i++)for(let n=1;n<58;n++)o.push(String.fromCharCode(i)+n);return o}""")
     await pg.evaluate("location.hash='bank'");await pg.wait_for_timeout(600);seen=0

@@ -60,7 +60,7 @@ Each task suggests the areas that usually fit it, and every area of the instrume
 
 ## ABLLS-R items and tasks
 
-Picking a skill and item opens the kit task that fits it and fills in the settings; the field size stays with the assessor. The same tasks open from a score row, a target or the session list. Items with no ready-made task open **Your own materials**. The item-to-task list is `ABL_TK` in `index.html` (codes and the kit's own task names only).
+Picking a skill and item opens the kit task that fits it and fills in the settings; the field size stays with the assessor. The same tasks open from a score row, a target or the session list. Items with no ready-made task open **Your own materials**. That includes picking one on a task page, so the last task's pictures never stay up under another item's code. **Sort into groups** sorts by category, function or feature (`SORTS`, the kit's own groups). The item-to-task list is `ABL_TK` in `index.html` (codes and the kit's own task names only).
 
 A session list link (`#plan?ablls=C17~4,G4`) holds item codes and field sizes, never the learner. An iPad home-screen app does not share data with Safari, so there the therapist pastes the link into **Session list**.
 
