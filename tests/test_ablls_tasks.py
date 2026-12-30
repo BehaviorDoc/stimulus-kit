@@ -47,17 +47,19 @@ async def main():
         if await pg.locator('.chip').count()<n: break
     ok('Done' in await pg.inner_text('#stage'),'a sort can be finished')
     await pg.select_option('[data-k=bins]','3');await pg.select_option('[data-k=per]','3')
+    await pg.evaluate("location.hash='bank'");await pg.wait_for_timeout(600);await item('B',17);await pg.wait_for_selector('.bin .bs');ok(await hash_()=='#vpmts' and await val('by')=='fn','picking B17 in the picture bank opens its task too')
+    await pg.click('[data-tn=stay]');await pg.wait_for_timeout(150);ok(await hash_()=='#bank' and await pg.inner_text('#mspill')=='B17','and leads back to the photos with the tag kept')
     # every mapped item opens without error and matches its own settings
     codes=await pg.evaluate("""()=>{const o=[];for(let i=65;i<91;i++)for(let n=1;n<58;n++)o.push(String.fromCharCode(i)+n);return o}""")
     await pg.evaluate("location.hash='bank'");await pg.wait_for_timeout(600);seen=0
     for a in 'ABCDEFGHIJKLMNPQRSTUVWXYZ':
       await pg.evaluate("location.hash='bank'");await pg.wait_for_timeout(60);await pg.select_option('[data-tg=A]',a);N=await pg.locator('[data-tg=N] option').count()-1
       for n in range(1,N+1):
-        await pg.select_option('[data-tg=N]',str(n));t=await pg.inner_text('#tnote')
-        if 'goes with' not in t: continue
-        seen+=1
-        if a in 'LMN' and n>2: continue
-        await pg.click('[data-tn=open]');await pg.wait_for_timeout(40);t=await pg.inner_text('#tnote');st=await pg.inner_text('#stage')
+        if a in 'LMN' and n>2: seen+=1;continue
+        await pg.select_option('[data-tg=N]',str(n));await pg.wait_for_timeout(40)
+        if await hash_()=='#own':
+          await pg.evaluate("location.hash='bank'");await pg.wait_for_timeout(40);await pg.select_option('[data-tg=A]',a);continue
+        seen+=1;t=await pg.inner_text('#tnote');st=await pg.inner_text('#stage')
         opts=await pg.evaluate("[...document.querySelectorAll('#tools select[data-k]')].every(s=>s.selectedIndex>=0&&[...s.options].some(o=>o.defaultSelected||s.options.length))")
         bad=await pg.evaluate("()=>{const c=JSON.parse(localStorage.getItem('vbk:cfg'))[location.hash.slice(1)]||{};return [...document.querySelectorAll('#tools select[data-k]')].filter(s=>c[s.dataset.k]!==undefined&&String(c[s.dataset.k])!==s.value).map(s=>s.dataset.k+'='+c[s.dataset.k])}")
         if f'Set up for {a}{n}:' not in t or 'went wrong' in st or not st.strip() and not await pg.locator('#stage *').count() or await pg.inner_text('#mspill')!=f'{a}{n}' or bad: errs.append(f'{a}{n}: {t[:60]} | {st[:60]} | {bad}')

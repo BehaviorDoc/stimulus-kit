@@ -602,13 +602,13 @@ const setTag=(d,code)=>{if(SKIN==='vbmapp'){setCfg(d,'ms',code);return}const dom
 function openTask(code,trip,n){const t=tkOf(code),p=t?t[0]:SKIN==='ablls'?'own':practicePage(codeDomain(code))||'own';
  setTag(p,code);if(t){Object.entries(t[2]).forEach(([k,v])=>setCfg(p,k,v));if(n&&t[3])setCfg(p,'n',+n)}
  TRIP=trip?{...trip,p,code}:null;if(location.hash==='#'+p)go();else location.hash=p}
-/* picking a skill fills the item list; picking an item opens its task, or the plain scorer when it has none. The picture bank stays put and offers it instead. */
+/* picking a skill fills the item list; picking an item opens its task, or the plain scorer when it has none, with a way back to the page they were on. */
 function tagAbl(d,g,v){
  if(g==='A'){if(!TAGWAS||TAGWAS.d!==d)TAGWAS={d,A:cfg(d,'tA:ablls',''),N:cfg(d,'tN:ablls','')};setCfg(d,'tA:ablls',v);setCfg(d,'tN:ablls','');$('#tools [data-tg=N]').innerHTML=numOpts('',v?ABL_PTS[v].length:0)}
  else setCfg(d,'tN:ablls',v);
  setCfg(d,'tag:ablls',composeTag(d));
  const code=cfg(d,'tag:ablls',''),t=g==='N'&&v?tkOf(code)||['own']:null,was=TAGWAS;if(g==='N')TAGWAS=null;
- if(t&&d!=='bank'&&(d!=='own'||t[0]!=='own')){if(t[0]!==d&&was&&was.d===d){setCfg(d,'tA:ablls',was.A);setCfg(d,'tN:ablls',was.N);setCfg(d,'tag:ablls',composeTag(d))}openTask(code,t[0]===d?TRIP:{from:'page',d});return}
+ if(t&&(d!=='own'||t[0]!=='own')){if(t[0]!==d&&was&&was.d===d){setCfg(d,'tA:ablls',was.A);setCfg(d,'tN:ablls',was.N);setCfg(d,'tag:ablls',composeTag(d))}openTask(code,t[0]===d?TRIP:{from:'page',d});return}
  if(TRIP)TRIP=null;const p=$('#mspill');if(p)p.outerHTML=msPill();$('#tnote').innerHTML=tagNote(d);if(d==='own')go()}
 const pageName=d=>(navList().find(x=>x[0]===d)||[])[1]||(DOMAINS.find(x=>x.id===d)||{}).name||'the last page';
 function tagNote(d){const code=curMs(),t=tkOf(code),b=(k,l)=>` <button type="button" class="b sm" data-tn="${k}">${esc(l)}</button>`;let h='';
