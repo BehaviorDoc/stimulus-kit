@@ -107,7 +107,7 @@ main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;height
 .bins{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:12px;width:100%}
 .bin{background:var(--panel);border:2px dashed var(--line);border-radius:16px;min-height:170px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;cursor:pointer}
 .bin h3{flex-basis:100%;margin:0 0 4px;font-size:16px}
-.bin .emo{font-size:40px}
+.bin .emo{font-size:40px}.bs{border:4px solid var(--ink);border-radius:12px;background:var(--card);color:var(--cink);display:grid;place-items:center;min-width:58px;min-height:58px;padding:2px}
 .tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .chip{background:var(--card);color:var(--cink);border:3px solid transparent;border-radius:14px;width:86px;height:86px;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 14px -10px rgba(0,0,0,.4)}
 .chip .emo{font-size:52px}.chip.sel{border-color:var(--acc)}.chip.shake{animation:sh .35s}
@@ -570,7 +570,7 @@ const C=(d,k,def)=>cfg(d,k,def);
    Items that are not listed need real items, people or places; they open the plain trial scorer (R.own). */
 const TK={
  inset:['vpmts','Inset puzzle',{mode:'puzzle'}],ident:['vpmts','Match identical pictures',{mode:'identical',cat:'all'},1],nonid:['vpmts','Match different pictures of the same item',{mode:'nonid'},1],
- block:['vpmts','Block design',{mode:'block'}],goes:['bank','What goes with it?',{topic:'associations',sub:'all',mode:'pairs'},1],sort:['vpmts','Sort into categories',{mode:'sort'}],pattern:['vpmts','Continue a pattern',{mode:'pattern'}],size:['vpmts','Order by size',{mode:'seriation'}],steps:['sequence','Put steps in order',{r:'any'}],
+ block:['vpmts','Block design',{mode:'block'}],goes:['bank','What goes with it?',{topic:'associations',sub:'all',mode:'pairs'},1],sort:['vpmts','Sort into categories',{mode:'sort',by:'class'}],sfn:['vpmts','Sort by function',{mode:'sort',by:'fn'}],sfeat:['vpmts','Sort by feature',{mode:'sort',by:'feat'}],pattern:['vpmts','Continue a pattern',{mode:'pattern'}],size:['vpmts','Order by size',{mode:'seriation'}],steps:['sequence','Put steps in order',{r:'any'}],
  dir1:['listener','One-step directions',{mode:'dir',lvl:'1'}],dir2:['listener','Directions with objects',{mode:'dir',lvl:'2'}],dir3:['listener','Multi-step directions',{mode:'dir',lvl:'3'}],bodyown:['listener','Touch body parts',{mode:'body'}],bodypic:['bank','Touch the named body part (photos)',{topic:'body',sub:'all',mode:'lr'},1],
  lrobj:['listener','Touch the named picture',{mode:'array',set:'objects',cat:'all'},1],lract:['listener','Touch the named action',{mode:'array',set:'actions'},1],lradj:['listener','Touch the one described',{mode:'array',set:'adjectives'}],lrprep:['listener','Touch the position',{mode:'array',set:'preps'},1],lremo:['listener','Touch the emotion',{mode:'array',set:'emotions'},1],lrhelp:['listener','Touch the community helper',{mode:'array',set:'helpers'},1],
  fn:['lrffc','Find it by function',{type:'fn'},1],feat:['lrffc','Find it by feature',{type:'feat'},1],cls:['lrffc','Find it by class',{type:'class'},1],find:['scenes','Find it in a scene',{mode:'find'}],same:['frames','Same or different',{task:'same'}],
@@ -586,7 +586,7 @@ const TK={
  free:['academic','Draw on a blank screen',{task:'trace',guide:'blank'}],trline:['academic','Trace lines',{task:'trace',guide:'lines',faint:true}],trlet:['academic','Trace letters',{task:'trace',guide:'upper',faint:true}],cpline:['academic','Copy lines',{task:'trace',guide:'lines',faint:false}],cpshape:['academic','Copy shapes',{task:'trace',guide:'shape',faint:false}],cplet:['academic','Write letters',{task:'trace',guide:'upper',faint:false}],cpnum:['academic','Write numbers',{task:'trace',guide:'num',faint:false}],
  ...Object.fromEntries([['rpants','Put on pants'],['rshirt','Put on a shirt'],['rsocks','Put on socks and shoes'],['rspoon','Eat with a spoon'],['rpour','Pour a drink'],['rwipe','Wipe the table'],['rhands','Wash hands'],['rface','Wash face'],['rhair','Brush hair'],['rteeth','Brush teeth'],['rtoilet','Use the toilet']].map(([k,n])=>[k,['routines','Routine: '+n.toLowerCase(),{r:n,mode:'score'}]]))};
 const ABL_TK={};
-('inset B1|ident B5 B7|nonid B8|block B12|goes B16 C36 G14|sort B19|pattern B22|size B25|steps B26|dir1 C9|dir2 C32|dir3 C50|bodyown C15|bodypic C21|lrobj C14 C17 C19|lract C35|lradj C24|lrprep C51|lremo C54|lrhelp C42|fn C37 G15|feat C38 G16|cls C39 G17|find C43|same C55'
+('inset B1|ident B5 B7|nonid B8|block B12|goes B16 C36 G14|sfn B17|sfeat B18|sort B19|pattern B22|size B25|steps B26|dir1 C9|dir2 C32|dir3 C50|bodyown C15|bodypic C21|lrobj C14 C17 C19|lract C35|lradj C24|lrprep C51|lremo C54|lrhelp C42|fn C37 G15|feat C38 G16|cls C39 G17|find C43|same C55'
 +'|mobj D1 D2|mgross D3 D4 D5 D8 D9|moral D10 D11|mfine D12|mseq D19 D20 D24|esound E1|esyl E8|erep E9|eword E12|ephr E13|epros E16 E17|mand F1 F2 F3 F4 F5 F6 F13 F29|mandact F8 F12 F15'
 +'|tobj G4 G9 G11 G25|tcloth G6|tact G8 J4|tadj G13|tprep G35 G36 J12|temo G42|thelp G31|tbody G5|sname G40|sfree G39 J1 J2|iv1 H1 H2 H4|iv2 H5 H6 H8 H9 H10 H11 H12 H13 H14 H17 H18 H23 H24 H25 H28|iv3 H15 H26 H27 H32 H33 H34 H38'
 +'|oplay K1 K3 K4 K5 K6 K7|osoc K2 K8 K9 K10 K11 K12 K13 K14 K15'+Array.from({length:34},(_,i)=>' L'+(i+1)).join('')+'|ogrp'+Array.from({length:12},(_,i)=>' M'+(i+1)).join('')+Array.from({length:10},(_,i)=>' N'+(i+1)).join('')
@@ -601,18 +601,18 @@ const setTag=(d,code)=>{if(SKIN==='vbmapp'){setCfg(d,'ms',code);return}const dom
 function openTask(code,trip,n){const t=tkOf(code),p=t?t[0]:SKIN==='ablls'?'own':practicePage(codeDomain(code))||'own';
  setTag(p,code);if(t){Object.entries(t[2]).forEach(([k,v])=>setCfg(p,k,v));if(n&&t[3])setCfg(p,'n',+n)}
  TRIP=trip?{...trip,p,code}:null;if(location.hash==='#'+p)go();else location.hash=p}
-/* picking a skill fills the item list; picking an item sets up its task. The picture bank and the plain scorer stay put and offer it instead. */
+/* picking a skill fills the item list; picking an item opens its task, or the plain scorer when it has none. The picture bank stays put and offers it instead. */
 function tagAbl(d,g,v){
  if(g==='A'){if(!TAGWAS||TAGWAS.d!==d)TAGWAS={d,A:cfg(d,'tA:ablls',''),N:cfg(d,'tN:ablls','')};setCfg(d,'tA:ablls',v);setCfg(d,'tN:ablls','');$('#tools [data-tg=N]').innerHTML=numOpts('',v?ABL_PTS[v].length:0)}
  else setCfg(d,'tN:ablls',v);
  setCfg(d,'tag:ablls',composeTag(d));
- const code=cfg(d,'tag:ablls',''),t=g==='N'&&v?tkOf(code):null,was=TAGWAS;if(g==='N')TAGWAS=null;
- if(t&&d!=='bank'&&d!=='own'){if(t[0]!==d&&was&&was.d===d){setCfg(d,'tA:ablls',was.A);setCfg(d,'tN:ablls',was.N);setCfg(d,'tag:ablls',composeTag(d))}openTask(code,t[0]===d?TRIP:{from:'page',d});return}
+ const code=cfg(d,'tag:ablls',''),t=g==='N'&&v?tkOf(code)||['own']:null,was=TAGWAS;if(g==='N')TAGWAS=null;
+ if(t&&d!=='bank'&&(d!=='own'||t[0]!=='own')){if(t[0]!==d&&was&&was.d===d){setCfg(d,'tA:ablls',was.A);setCfg(d,'tN:ablls',was.N);setCfg(d,'tag:ablls',composeTag(d))}openTask(code,t[0]===d?TRIP:{from:'page',d});return}
  if(TRIP)TRIP=null;const p=$('#mspill');if(p)p.outerHTML=msPill();$('#tnote').innerHTML=tagNote(d);if(d==='own')go()}
 const pageName=d=>(navList().find(x=>x[0]===d)||[])[1]||(DOMAINS.find(x=>x.id===d)||{}).name||'the last page';
 function tagNote(d){const code=curMs(),t=tkOf(code),b=(k,l)=>` <button type="button" class="b sm" data-tn="${k}">${esc(l)}</button>`;let h='';
  if(SKIN==='ablls'&&code&&codeItem(code)){const fits=t&&t[0]===d&&Object.entries(t[2]).every(([k,v])=>String(cfg(d,k))===String(v));
-  h=!t?(d==='own'?'':`${esc(code)} has no ready-made task here, so use real items or activities.`+b('open','Score with your own materials')):fits?`<b>Set up for ${esc(code)}: ${esc(t[1])}.</b>${t[3]?' You choose the field size.':''}`:`${esc(code)} goes with: ${esc(t[1])}.`+b('open','Open it')}
+  h=!t?(d==='own'?`<b>${esc(code)} needs real items or activities, so there are no pictures for it here.</b>`:`${esc(code)} has no ready-made task here, so use real items or activities.`+b('open','Score with your own materials')):fits?`<b>Set up for ${esc(code)}: ${esc(t[1])}.</b>${t[3]?' You choose the field size.':''}`:`${esc(code)} goes with: ${esc(t[1])}.`+b('open','Open it')}
  if(TRIP&&TRIP.p===d){if(TRIP.from==='page')h+=b('stay','Back to '+pageName(TRIP.d));if(TRIP.from==='score')h+=b('score','‹ Back to scoring '+TRIP.code);
   if(TRIP.from==='plan'){const L=planList(),i=L.findIndex(x=>x.c===TRIP.code),nx=L[i+1];h+=b('plan','‹ Session list')+(nx?b('next','Next: '+nx.c+' ›'):'')}}
  if(SKIN==='ablls'&&code&&codeItem(code)&&ablMax(code)>0)h=`<button type="button" class="b sm acc" data-tn="lv">${esc(code)}: goal and score levels</button> `+h;
@@ -745,7 +745,7 @@ R.listener=()=>{
 
 R.vpmts=()=>{
  const d='vpmts',mode=C(d,'mode','identical');
- const modeCtl={type:'sel',k:'mode',label:'Task',opts:[['identical','Match identical pictures'],['nonid','Match non-identical (same item, different picture)'],['color','Match by color'],['shape','Match by shape'],['sort','Sort into categories'],['pattern','Continue a pattern'],['block','Block design'],['seriation','Order by size'],['puzzle','Inset puzzle']],def:'identical'};
+ const modeCtl={type:'sel',k:'mode',label:'Task',opts:[['identical','Match identical pictures'],['nonid','Match non-identical (same item, different picture)'],['color','Match by color'],['shape','Match by shape'],['sort','Sort into groups'],['pattern','Continue a pattern'],['block','Block design'],['seriation','Order by size'],['puzzle','Inset puzzle']],def:'identical'};
  const fs=fieldCtl(4);
  if(mode==='identical'){
   tools(d,[modeCtl,{type:'sel',k:'cat',label:'Category',opts:CATOPTS,def:'all'},fs,fbCtl],'The learner matches the card in the dark border to the same picture among the choices.');
@@ -765,7 +765,7 @@ R.vpmts=()=>{
    const bead=i=>byS?shapeSVG(ss[i],'#3b5bdb'):shapeSVG('circle',cs[i][1]);const idx=ch=>ch.charCodeAt(0)-65;const len=Math.max(6,p.length*2+(p.length<3?2:1));const seq=[];for(let i=0;i<=len;i++)seq.push(idx(p[i%p.length]));const ans=seq.pop();
    const choices=shuf([...Array(Math.min(4,Math.max(3,k+1))).keys()]);return{prompt:'What comes next?',wide:1,sample:`<div style="display:flex;gap:1.2cqw;align-items:center;justify-content:center;flex-wrap:wrap">${seq.map(i=>`<span style="width:9cqw">${bead(i)}</span>`).join('')}<span style="width:9cqw;height:9cqw;border:3px dashed #999;border-radius:50%;display:grid;place-items:center;font-size:5cqw;color:#999">?</span></div>`,target:p+' pattern',opts:choices.map(i=>`<span class="svg">${bead(i)}</span>`),names:choices.map(i=>byS?ss[i]:cs[i][0]),ci:choices.indexOf(ans)}}});
  }else if(mode==='sort'){
-  tools(d,[modeCtl,{type:'sel',k:'bins',label:'Categories',opts:[[2,'2'],[3,'3'],[4,'4']],def:3},{type:'sel',k:'per',label:'Items per category',opts:[[2,'2'],[3,'3'],[4,'4']],def:3}],'Tap a picture, then tap the bin it belongs in. Wrong placements bounce back and are counted.');
+  tools(d,[modeCtl,{type:'sel',k:'by',label:'Sort by',opts:[['class','Category'],['fn','Function'],['feat','Feature']],def:'class'},{type:'sel',k:'bins',label:'Groups',opts:[[2,'2'],[3,'3'],[4,'4']],def:3},{type:'sel',k:'per',label:'Items in each',opts:[[2,'2'],[3,'3'],[4,'4'],[5,'5']],def:3}],'The bordered picture in each bin is the sample. Tap a picture, then tap the bin it belongs in. Wrong placements bounce back and are counted.');
   sortTask(d);
  }else if(mode==='block'){
   tools(d,[modeCtl,{type:'sel',k:'g',label:'Grid',opts:[[2,'2 × 2'],[3,'3 × 3'],[4,'4 × 4']],def:2},{type:'sel',k:'nc',label:'Colors',opts:[[2,'2'],[3,'3'],[4,'4']],def:2}],'Copy the model: choose a color, then tap squares. Tap Check when done.');
@@ -778,13 +778,20 @@ R.vpmts=()=>{
   puzzleTask(d);
  }
 };
+const SORTS={
+ fn:[['Things you eat','apple,banana,grapes,strawberry,orange,watermelon,carrot,corn,bread,cheese,pizza,sandwich,cookie,hamburger'],['Things you drink','milk,juice box,coffee,tea,water'],['Things you wear','shirt,pants,dress,coat,scarf,shorts,socks,shoes,boots,hat,gloves'],['Things you ride','car,bus,bike,motorcycle,train,airplane,scooter,skateboard,taxi,helicopter'],['Things that make music','trumpet,drum,guitar,piano,bell'],['Things you play with','ball,basketball,teddy bear,kite,yo-yo,puzzle,dice,balloon'],['Things you clean with','soap,toothbrush,sponge,broom'],['Things you write or draw with','pencil,crayon,paintbrush']],
+ feat:[['Has wings','chicken,duck,bee,butterfly,ladybug,bird,owl,turkey,flamingo'],['Has wheels','scooter,skateboard,car,bus,fire truck,ambulance,police car,taxi,truck,tractor,bike,motorcycle,train'],['Has four legs','dog,cat,horse,cow,pig,sheep,lion,tiger,bear,elephant,giraffe,zebra,goat,mouse'],['Is hot','coffee,tea,frying pan,candle,sun,fire'],['Is sharp','knife,pencil,scissors,cactus'],['Has pages or keys','book,notebook,piano,computer']]};
+/* groups for a sort: [heading, pictures] */
+function sortGroups(by){const P=setPool('objects','all');return by==='class'?['animal','food','clothing','toy','vehicle','body','school','drink','household'].map(c=>[CLS[c],P.filter(o=>o.cls===c)]):SORTS[by].map(([h,l])=>{const w=l.split(',');return [h,P.filter(o=>w.includes(o.label))]})}
 function sortTask(d){
- const nb=+C(d,'bins',3),per=+C(d,'per',3),st=$('#stage');
- const POOL=setPool('objects','all');const cats=take(['animal','food','clothing','toy','vehicle','body','school','drink','household'].filter(c=>POOL.filter(o=>o.cls===c).length>=per),nb);
- let items=shuf(cats.flatMap(c=>take(POOL.filter(o=>o.cls===c),per))),sel=null,err=0,placed=0;const t0=Date.now();const placedIn={};cats.forEach(c=>placedIn[c]=[]);
- const draw=()=>{st.innerHTML=`<div class="board"><div class="prompt">Put them where they go</div><div class="bins" style="--c:${Math.min(nb,cols(nb))}">${cats.map(c=>`<div class="bin" data-c="${c}"><h3>${esc(CLS[c])}</h3>${placedIn[c].map(o=>stim(o)).join('')}</div>`).join('')}</div><div class="tray">${items.map((o,k)=>`<button class="chip${sel===k?' sel':''}" data-k="${k}">${stim(o)}</button>`).join('')}</div>${!items.length?`<p class="ans">Done · ${err} error${err===1?'':'s'} · ${fmt(Date.now()-t0)}</p><button class="b acc" data-a="again">New set</button>`:''}</div>`};
- st.onclick=e=>{if(e.target.closest('[data-a=again]')){sortTask(d);return}const ch=e.target.closest('.chip');if(ch){sel=+ch.dataset.k;draw();return}const b=e.target.closest('.bin');if(b&&sel!=null){const o=items[sel];if(o.cls===b.dataset.c){placedIn[o.cls].push(o);items.splice(sel,1);sel=null;placed++;draw();if(!items.length)rec(d,'Sort '+nb+' categories',cats.map(c=>CLS[c]).join(' / '),err?'-':'+',`${err} errors, ${fmt(Date.now()-t0)}`)}else{err++;const el=st.querySelector(`.chip[data-k="${sel}"]`);el&&el.classList.add('shake');later(()=>{sel=null;draw()},360)}}};
- scoreBar(r=>{rec(d,'Sort (assessor)',cats.map(c=>CLS[c]).join(' / '),r);sortTask(d)},'<button class="b" data-x="new">New set</button>',x=>sortTask(d));
+ const nb=+C(d,'bins',3),per=+C(d,'per',3),by=C(d,'by','class'),st=$('#stage'),kind={class:'',fn:' by function',feat:' by feature'}[by];
+ /* one more picture than is sorted goes in each bin first, as the sample */
+ const G=take(sortGroups(by).filter(g=>g[1].length>per),nb).map(([h,p])=>{const t=take(p,per+1);return{h,s:t[0],p:t.slice(1)}}),name='Sort'+kind+' '+G.length+' '+(by==='class'?'categories':'groups'),heads=G.map(g=>g.h).join(' / ');
+ if(G.length<2){st.innerHTML='<p class="note">Not enough pictures for this many items. Choose fewer items in each group.</p>';$('#score').innerHTML='';return}
+ let items=shuf(G.flatMap((g,k)=>g.p.map(o=>({o,k})))),sel=null,err=0;const t0=Date.now(),placed=G.map(()=>[]);
+ const draw=()=>{st.innerHTML=`<div class="board"><div class="prompt">Put them where they go</div><div class="bins" style="--c:${Math.min(G.length,cols(G.length))}">${G.map((g,k)=>`<div class="bin" data-c="${k}"><h3>${esc(g.h)}</h3><span class="bs">${stim(g.s)}</span>${placed[k].map(o=>stim(o)).join('')}</div>`).join('')}</div><div class="tray">${items.map((x,k)=>`<button class="chip${sel===k?' sel':''}" data-k="${k}">${stim(x.o)}</button>`).join('')}</div>${!items.length?`<p class="ans">Done · ${err} error${err===1?'':'s'} · ${fmt(Date.now()-t0)}</p><button class="b acc" data-a="again">New set</button>`:''}</div>`};
+ st.onclick=e=>{if(e.target.closest('[data-a=again]')){sortTask(d);return}const ch=e.target.closest('.chip');if(ch){sel=+ch.dataset.k;draw();return}const b=e.target.closest('.bin');if(b&&sel!=null){const x=items[sel];if(x.k===+b.dataset.c){placed[x.k].push(x.o);items.splice(sel,1);sel=null;draw();if(!items.length)rec(d,name,heads,err?'-':'+',`${err} errors, ${fmt(Date.now()-t0)}`)}else{err++;const el=st.querySelector(`.chip[data-k="${sel}"]`);el&&el.classList.add('shake');later(()=>{sel=null;draw()},360)}}};
+ scoreBar(r=>{rec(d,name+' (assessor)',heads,r);sortTask(d)},'<button class="b" data-x="new">New set</button>',x=>sortTask(d));
  draw();
 }
 function blockTask(d){
