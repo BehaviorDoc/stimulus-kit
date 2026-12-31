@@ -15,6 +15,7 @@ async def main():
       b=await p.chromium.launch();errs=[]
       async def dev(cfg=True):
         c=await b.new_context(viewport={'width':1180,'height':820},service_workers='block');g=await c.new_page();g.on('pageerror',lambda e:errs.append(str(e)))
+        if not cfg: await c.route('**/sync-config.js',lambda r:r.fulfill(content_type='text/javascript',body="window.STIMKIT_SYNC={signIn:'',api:''}"))
         if cfg: await c.route('**/sync-config.js',lambda r:r.fulfill(content_type='text/javascript',body=f"window.STIMKIT_SYNC={{signIn:'{P}/page',api:'{P}/api'}}"))
         await g.goto('http://localhost:8765/index.html#outcomes');await g.select_option('#skin','ablls');await g.evaluate("location.hash='outcomes'");await g.wait_for_timeout(200);return g
       async def code(g): await g.click('#sybtn');await g.fill('#lvs [name=c]',get('/code'));await g.click('#lvs form button');await g.wait_for_selector('#lvs',state='detached')
@@ -59,6 +60,7 @@ async def main():
       get('/me/someone@else.test');ok(get('/code')=='refused' and 'id="b"' not in get('/page'),'other accounts cannot sign in');get('/me/lauren@act.test');ok('lauren@act.test' in get('/page'),'staff can')
       await A.fill('#learner','');await A.wait_for_timeout(200);await A.click('[data-a=sample]');await settle(A);ok(not any(r[0]=='SAMPLE' for r in json.loads(get('/tabs'))['Data']),'sample learner never shared')
       tok=json.loads(await A.evaluate("localStorage.getItem('vbk:sync')"))['t'];ok(tok not in json.dumps(json.loads(get('/tabs'))),'the sheet holds no usable token')
+      ok(all(len(r[0])==65 and r[0][0]=='h' for r in json.loads(get('/tabs'))['Devices'][1:]),'the sheet cannot read a device id as a formula or number')
       post({'op':'sync','token':tok,'learner':'Q','asm':[{'id':'z1','sk':'ablls','date':'2026-12-01','label':'=HYPERLINK("x")','by':'','s':{'A1':1}}]});ok([r for r in json.loads(get('/tabs'))['Data'] if r[0]=='Q'][0][5].startswith("'="),'typed text cannot run as a formula')
       get('/block');await B.fill('#learner','KEL');await settle(B);ok('Sign in again' in await B.inner_text('#synote') and await B.evaluate("localStorage.getItem('vbk:sync')")=='null','a blocked device is signed out')
       await A.click('#sybtn');await A.screenshot(path='tests/shots/sync.png')

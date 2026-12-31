@@ -18,7 +18,7 @@ const ctx = vm.createContext({
   console: { error() {}, log() {} }, Map, Set, Date, JSON,
   SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => tabs[n] || null, insertSheet: n => tabs[n] = new Sheet(n) }) },
   Session: { getActiveUser: () => ({ getEmail: () => me }), getEffectiveUser: () => ({ getEmail: () => 'owner@act.test' }) },
-  Utilities: { DigestAlgorithm: { SHA_256: 1 }, computeDigest: (_, t) => crypto.createHash('sha256').update(t).digest(), base64Encode: b => Buffer.from(b).toString('base64'), getUuid: () => crypto.randomUUID() },
+  Utilities: { DigestAlgorithm: { SHA_256: 1 }, computeDigest: (_, t) => crypto.createHash('sha256').update(t).digest().reduce((a, b) => a.concat(b > 127 ? b - 256 : b), []), base64Encode: b => Buffer.from(b).toString('base64'), getUuid: () => crypto.randomUUID() },
   CacheService: { getScriptCache: () => ({ get: k => cache.get(k) || null, put: (k, v) => cache.set(k, v), remove: k => cache.delete(k) }) },
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
   ContentService: { MimeType: { JSON: 1 }, createTextOutput: t => ({ t, setMimeType() { return this; } }) },

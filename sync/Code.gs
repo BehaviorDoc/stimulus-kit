@@ -29,7 +29,8 @@ function staff_() {
   const me = Session.getActiveUser().getEmail(), owner = Session.getEffectiveUser().getEmail();
   return me && domainOf_(me) === domainOf_(owner) ? me : '';
 }
-const hash_ = t => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t));
+/** Starts with a letter: a cell that starts with + or looks like a number would be changed by the sheet, and that device refused. */
+const hash_ = t => 'h' + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
 const secret_ = () => (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
 /** Text a person typed must never run as a formula in the sheet. */
 const plain_ = v => { const s = String(v == null ? '' : v).slice(0, 200); return /^[=+\-@']/.test(s) ? "'" + s : s; };
